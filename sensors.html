@@ -9,6 +9,23 @@
 
   <!-- Chart.js（图表引擎） -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Sensors 图表面板：右侧 REAL TIME 状态标（仅本页） -->
+  <style>
+    .sensors-page .sensor-grid .panel-title{
+      position:relative;
+      padding-right:64px;
+    }
+    .sensors-page .sensor-grid .panel-title::after{
+      content:"REAL TIME";
+      position:absolute;
+      right:0;
+      top:2px;
+      font-size:8px;
+      letter-spacing:1.5px;
+      color:#6f93a8;
+    }
+  </style>
 </head>
 
 <!-- polar-ambient：极地氛围（极光/雾效/雪花/扫描线）；sensors-page：本页专属样式 -->
@@ -124,16 +141,26 @@
     /* 全图表统一科研风格：细线、圆滑曲线、小尺寸低透明数据点、渐变填充 */
     if (ctx && cfg && ctx.id && ctx.id.indexOf('chart') === 0) {
       var palette = {
-        chartInTemp: '#8ceaff',
-        chartOutTemp: '#8ceaff',
-        chartInHum: '#7fd8c9',
-        chartOutHum: '#7fd8c9',
-        chartSolar: '#f5b942',
-        chartCurrent: '#00e5a8',
-        chartVoltage: '#62d9ff',
-        chartWind: '#9fb8c8'
+        chartInTemp: '#63C7FF',
+        chartOutTemp: '#63C7FF',
+        chartInHum: '#45E6D0',
+        chartOutHum: '#45E6D0',
+        chartSolar: '#FFD166',
+        chartCurrent: '#56F2A8',
+        chartVoltage: '#8CD9FF',
+        chartWind: '#A7C7E7'
       };
       var color = palette[ctx.id] || '#8ceaff';
+
+      /* 颜色提亮（hover 增亮 / 光晕） */
+      function lighten(hex, amt) {
+        var n = parseInt(hex.slice(1), 16);
+        var r = ((n >> 16) & 255), g = ((n >> 8) & 255), b = (n & 255);
+        r = Math.round(r + (255 - r) * amt);
+        g = Math.round(g + (255 - g) * amt);
+        b = Math.round(b + (255 - b) * amt);
+        return 'rgb(' + r + ',' + g + ',' + b + ')';
+      }
       cfg.options = cfg.options || {};
       cfg.options.scales = cfg.options.scales || {};
       cfg.options.scales.x = cfg.options.scales.x || {};
@@ -156,9 +183,14 @@
       ds.borderWidth = 2;
       ds.tension = 0.45;
       ds.pointRadius = 0;        /* 隐藏常规数据点，仅 hover 显示 */
-      ds.pointHoverRadius = 4;
+      ds.pointHoverRadius = 5;
       ds.pointBackgroundColor = color;
       ds.pointBorderWidth = 0;
+      ds.pointHoverBorderWidth = 2;
+      ds.pointHoverBorderColor = color;
+      ds.pointHoverBackgroundColor = '#eafcff';
+      ds.hoverBorderColor = lighten(color, 0.35);
+      ds.hoverBorderWidth = 2;
       ds.pointHitRadius = 4;
       ds.spanGaps = true;
       ds.fill = true;
@@ -167,7 +199,7 @@
         var area = chart.chartArea;
         if (!area) return hexToRgba(color, 0.10);
         var g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-        g.addColorStop(0, hexToRgba(color, 0.24));
+        g.addColorStop(0, hexToRgba(color, 0.20));
         g.addColorStop(1, hexToRgba(color, 0));
         return g;
       };
@@ -246,15 +278,41 @@
       var narrow = canvasW > 0 ? canvasW < 560 : (window.innerWidth || 0) < 768;
       cfg.options.scales.x.ticks.maxTicksLimit = narrow ? 6 : 12;
       cfg.options.scales.x.ticks.autoSkip = true;
-      cfg.options.scales.x.ticks.maxRotation = 0;
-      cfg.options.scales.x.ticks.minRotation = 0;
+      cfg.options.scales.x.ticks.maxRotation = narrow ? 30 : 45;
+      cfg.options.scales.x.ticks.minRotation = narrow ? 30 : 45;
+      cfg.options.scales.x.ticks.font = { size: 9 };
+      cfg.options.scales.x.ticks.color = '#8FA8B8';
+
+      /* Y 轴刻度：小字号低亮灰蓝 */
+      cfg.options.scales.y.ticks = cfg.options.scales.y.ticks || {};
+      cfg.options.scales.y.ticks.font = { size: 9 };
+      cfg.options.scales.y.ticks.color = '#8FA8B8';
+
+      /* Y 轴单位标题（科研仪器感） */
+      var unitTitle = {
+        chartInTemp: '°C',
+        chartOutTemp: '°C',
+        chartInHum: '%RH',
+        chartOutHum: '%RH',
+        chartSolar: 'W/m²',
+        chartCurrent: 'mA',
+        chartVoltage: 'V',
+        chartWind: 'm/s'
+      };
+      if (unitTitle[ctx.id]) {
+        cfg.options.scales.y.title = cfg.options.scales.y.title || {};
+        cfg.options.scales.y.title.display = true;
+        cfg.options.scales.y.title.text = unitTitle[ctx.id];
+        cfg.options.scales.y.title.color = '#8FA8B8';
+        cfg.options.scales.y.title.font = { size: 9 };
+      }
 
       /* ---------- Tooltip：完整时间 + 自动单位 ---------- */
       var units = {
         chartInTemp: ' °C',
         chartOutTemp: ' °C',
-        chartInHum: ' %',
-        chartOutHum: ' %',
+        chartInHum: ' %RH',
+        chartOutHum: ' %RH',
         chartSolar: ' W/m²',
         chartCurrent: ' mA',
         chartVoltage: ' V',
@@ -326,19 +384,19 @@
 
       /* 4. 浅蓝曲线 + 面积渐变填充 */
       var ds = cfg.data.datasets[0];
-      ds.borderColor = '#8ceaff';
-      ds.borderWidth = 1.5;
-      ds.pointRadius = 1.5;
-      ds.pointBackgroundColor = '#bfefff';
-      ds.tension = 0.35;
+      ds.borderColor = '#FFD166';
+      ds.borderWidth = 2;
+      ds.pointRadius = 0;
+      ds.pointBackgroundColor = '#ffe9b8';
+      ds.tension = 0.45;
       ds.fill = true;
       ds.backgroundColor = function (context) {
         var chart = context.chart;
         var area = chart.chartArea;
-        if (!area) return 'rgba(98,217,255,.12)';
+        if (!area) return 'rgba(255,209,102,.10)';
         var g = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-        g.addColorStop(0, 'rgba(98,217,255,.30)');
-        g.addColorStop(1, 'rgba(98,217,255,0)');
+        g.addColorStop(0, 'rgba(255,209,102,.20)');
+        g.addColorStop(1, 'rgba(255,209,102,0)');
         return g;
       };
     }
