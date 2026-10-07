@@ -7,13 +7,25 @@
   const viewport=document.getElementById('earthViewport');viewport.setAttribute('aria-label',tr('三维地球，方向键旋转，加减键缩放','3D Earth. Arrow keys rotate, plus and minus zoom.'));
   const startupClock=typeof performance!=='undefined'?()=>performance.now():()=>0;
   viewport.dataset.runtimeStartMs=startupClock().toFixed(1);
+  function presentation(state){
+    const root=document.documentElement;
+    if(state==='ready'){root.classList.add('earth-presented');root.classList.remove('earth-unavailable');}
+    else if(state==='unavailable')root.classList.add('earth-unavailable');
+    viewport.setAttribute('aria-busy',String(state==='loading'));
+    document.querySelectorAll('[data-earth-view]').forEach(button=>button.disabled=state!=='ready');
+    if(viewport.dataset.readyState===state)return;
+    viewport.dataset.readyState=state;
+    if(parent!==window&&typeof parent.postMessage==='function')parent.postMessage({type:'dms:earth-ready',state},location.origin);
+  }
+  function unavailable(message){fallback.hidden=false;status.textContent=message;presentation('unavailable');}
+  presentation('loading');
   let renderer;
   try{
     if(!T||!N||!window.EarthSurface)throw Error('runtime');
     try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});}
     catch(error){renderer=new T.WebGLRenderer({alpha:true,antialias:false});viewport.dataset.contextMode='compatible';}
   }
-  catch(e){fallback.hidden=false;status.textContent=tr('三维场景不可用','3D unavailable');document.querySelectorAll('button').forEach(b=>b.disabled=true);return;}
+  catch(e){unavailable(tr('三维场景不可用','3D unavailable'));return;}
   const budget=window.PolarRenderBudget?.create({navigator:window.navigator,mode:'globe'});
   function pixelRatio(w,h){return budget?.pixelRatio(w,h,devicePixelRatio||1)??Math.min(devicePixelRatio||1,1.5,Math.sqrt(2000000/Math.max(1,w*h)));}
   function applyRenderSize(w=innerWidth,h=innerHeight){const ratio=pixelRatio(w,h);renderer.setPixelRatio(ratio);renderer.setSize(w,h);viewport.dataset.renderDpr=ratio.toFixed(2);viewport.dataset.renderTier=budget?.profile().tier||'balanced';}
@@ -137,13 +149,19 @@
       if(label.paint.transform!==transform){label.el.style.transform=transform;label.paint.transform=transform;}
       setLabelProperty(label,'--leader-origin',origin+'px');setLabelProperty(label,'--leader-length',Math.hypot(dx,dy).toFixed(2)+'px');setLabelProperty(label,'--leader-angle',Math.atan2(dy,dx).toFixed(4)+'rad');
     });
-    try{renderer.render(scene,camera);}catch(error){contextLost=true;fallback.hidden=false;status.textContent=tr('三维场景不可用','3D unavailable');viewport.dataset.runtimeActive='false';document.querySelectorAll('button').forEach(b=>b.disabled=true);return;}
+    try{renderer.render(scene,camera);}catch(error){contextLost=true;unavailable(tr('三维场景不可用','3D unavailable'));viewport.dataset.runtimeActive='false';return;}
     // A DOM-readable rolling sample for real-browser acceptance, never a
     // per-frame dataset write or a second timer/render loop.
     if(!metricsStart)metricsStart=now;else metricsFrames++;
     if(now-metricsStart>=1000){viewport.dataset.renderFps=(metricsFrames*1000/(now-metricsStart)).toFixed(1);const calls=renderer.info?.render?.calls;viewport.dataset.renderCalls=Number.isFinite(calls)?String(calls):'unavailable';metricsStart=now;metricsFrames=0;}
     if(!viewport.dataset.firstDrawMs)viewport.dataset.firstDrawMs=startupClock().toFixed(1);
-    if(map&&!viewport.dataset.visibleFrameMs){renderer.domElement.style.opacity='1';viewport.setAttribute('aria-busy','false');viewport.dataset.visibleFrameMs=startupClock().toFixed(1);}
+    // One successful mapped draw releases the globe, its already-positioned
+    // labels and controls together. Download completion alone is not a frame.
+    if(viewport.dataset.readyState!=='ready'){
+      renderer.domElement.style.opacity='1';fallback.hidden=true;status.textContent=mapStatus;
+      if(!viewport.dataset.visibleFrameMs)viewport.dataset.visibleFrameMs=startupClock().toFixed(1);
+      presentation('ready');
+    }
     if(!reduced.matches||target||dragging)raf=requestAnimationFrame(frame);
   }
   function setLabelProperty(label,key,value){if(label.paint[key]!==value){label.el.style.setProperty(key,value);label.paint[key]=value;}}
@@ -152,8 +170,9 @@
   function visibility(){if(!pageActive||document.hidden||!inView||contextLost){touchControls?.clear();dragging=false;}resetClock();wake();}
   window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='dms:earth-visibility')return;inView=e.data.visible===true;visibility();});
   if(reduced.addEventListener)reduced.addEventListener('change',visibility);else reduced.addListener?.(visibility);
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;fallback.hidden=false;visibility();});canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;fallback.hidden=!!map;document.querySelectorAll('button').forEach(b=>b.disabled=false);visibility();});
-  const abort=typeof AbortController==='function'?new AbortController():null,releasedTextures=new WeakSet();let map,pendingMap,mapMode='',primarySettled=false,surfaceDeadline=0,geographyDeadline=0,geographyStarted=false;
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;unavailable(tr('三维场景暂时中断，正在等待恢复','3D temporarily interrupted; waiting for recovery'));visibility();});
+  canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;visibility();});
+  const abort=typeof AbortController==='function'?new AbortController():null,releasedTextures=new WeakSet();let map,pendingMap,mapMode='',mapStatus='',primarySettled=false,surfaceDeadline=0,geographyDeadline=0,geographyStarted=false;
   function delay(callback,ms){if(typeof setTimeout!=='function')return 0;const timer=setTimeout(callback,ms);timer?.unref?.();return timer;}
   function clearDelay(timer){if(timer&&typeof clearTimeout==='function')clearTimeout(timer);}
   function releaseTexture(texture){if(texture&&!releasedTextures.has(texture)){releasedTextures.add(texture);texture.dispose();}}
@@ -164,13 +183,15 @@
     // the callback, so fallback disposal cannot break a later full-quality map.
     if(previous!==map&&(previous!==pendingMap||primarySettled))releaseTexture(previous);
     material.color.set(0xffffff);material.needsUpdate=true;viewport.dataset.surfaceSource=mode;
-    status.textContent=complete?tr('蓝线地球 / 本地地理数据','BLUE-LINE EARTH / LOCAL GEOGRAPHY'):tr('地理边界暂未加载','GEOGRAPHIC BOUNDARIES UNAVAILABLE');
-    fallback.hidden=contextLost?false:true;wake();
+    mapStatus=complete?tr('蓝线地球 / 本地地理数据','BLUE-LINE EARTH / LOCAL GEOGRAPHY'):tr('地理边界暂未加载','GEOGRAPHIC BOUNDARIES UNAVAILABLE');
+    if(!contextLost)status.textContent=mapStatus;
+    // A recovery texture must not remove the failure explanation before its
+    // first successful render, including while a cached route is offscreen.
+    wake();
   }
   function stalledSurface(){
     if(disposed||map)return;
-    fallback.hidden=false;viewport.setAttribute('aria-busy','false');
-    status.textContent=tr('地理背景加载较慢，正在尝试本地数据','Geographic background delayed; trying local data');
+    unavailable(tr('地理背景加载较慢，正在尝试本地数据','Geographic background delayed; trying local data'));
   }
   function geographyFallback(){
     if(disposed||geographyStarted||mapMode==='precompiled')return;geographyStarted=true;
@@ -178,7 +199,7 @@
     function paintGeography(){
       if(disposed||mapMode==='precompiled')return;
       try{installMap(EarthSurface.texture(T,renderer,geography),!!geography.countries,'runtime');}
-      catch(error){if(!map){fallback.hidden=false;viewport.setAttribute('aria-busy','false');status.textContent=tr('地理背景暂不可用，数据与导航仍可使用','Geographic background unavailable; data and navigation remain accessible');}}
+      catch(error){if(!map)unavailable(tr('地理背景暂不可用，数据与导航仍可使用','Geographic background unavailable; data and navigation remain accessible'));}
     }
     // One stalled JSON must not block an otherwise valid country map. A late
     // complete response may refine this bounded preview, but never replace a
@@ -194,7 +215,7 @@
   pendingMap=new T.TextureLoader().load('./assets/geo/earth-surface-v1.webp',texture=>{
     primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;clearDelay(geographyDeadline);geographyDeadline=0;
     installMap(EarthSurface.configure(T,renderer,texture),true,'precompiled');
-  },undefined,()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;geographyFallback();});
+  },undefined,()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();});
   // Warm exactly the mapped material variant during the download/decode window.
   // compile() creates programs only: no empty Earth is drawn or texture uploaded.
   if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;try{renderer.compile(scene,camera);viewport.dataset.shaderWarmMs=startupClock().toFixed(1);}catch(error){viewport.dataset.shaderWarmMs='unavailable';}}
