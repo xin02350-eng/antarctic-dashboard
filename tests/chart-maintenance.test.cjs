@@ -108,6 +108,7 @@ test('legacy desktop links open the corresponding current route without changing
     vm.runInNewContext(code,{matchMedia,location,URLSearchParams});
     const params=new URLSearchParams(calls[0].split('?')[1]);
     assert.equal(params.get('view'),page);assert.equal(params.get('station'),suffix?suffix.slice(1):'a01');
+    assert.equal(params.get('client'),'desktop');
     calls.length=0;location.search='?client=mobile';vm.runInNewContext(code,{matchMedia,location,URLSearchParams});assert.equal(calls.length,0);
     location.search='';vm.runInNewContext(code,{matchMedia:()=>({matches:true}),location,URLSearchParams});assert.equal(calls.length,0);
   }
