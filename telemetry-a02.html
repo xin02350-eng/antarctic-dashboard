@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
   <script>
-    if (matchMedia('(min-width:769px)').matches && !matchMedia('(pointer:coarse)').matches && new URLSearchParams(location.search).get('client') !== 'mobile') {
+    if (!matchMedia('(pointer:coarse)').matches && new URLSearchParams(location.search).get('client') !== 'mobile') {
       var currentEntry = new URLSearchParams(location.search); currentEntry.set('view','telemetry');
+      currentEntry.set('client','desktop');
       if (!currentEntry.has('station')) currentEntry.set('station','a02');
       location.replace('./expedition.html?' + currentEntry.toString());
     }

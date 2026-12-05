@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const client=window.ExpeditionClient;
-  const clientQuery=client?.mobile?'&client=mobile':'';
+  const clientQuery=client?.mobile?'&client=mobile':new URLSearchParams(location.search).get('client')==='desktop'?'&client=desktop':'';
   let viewRoot=null;
   const D=window.ExpeditionData, globalIds=new Set(['view','content','appHeader','appFooter','stationSelect','clock','recordWorkspace','telemetryData','mapStyle']);
   const $=id=>globalIds.has(id)?document.getElementById(id):viewRoot?.querySelector('#'+id);
@@ -423,7 +423,7 @@
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}
   setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!refreshing)load(true);},60000);
   function useMobileLayout(){
-    if(client?.mobile)return false;
+    if(client?.mobile||clientQuery==='&client=desktop')return false;
     if(window.matchMedia('(min-width:769px)').matches)return false;
     const family=['dashboard','location','sensors','telemetry','hardware','analysis'].includes(active);
     const destination=active==='globe'?'index.html?view=globe':family?active+(station==='a01'?'':'-'+station)+'.html':active+'.html';
