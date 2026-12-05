@@ -90,7 +90,7 @@
     return list.map((r,i)=>{
       const newer=i?list[i-1]:previous;
       const gap=!client?.mobile&&newer&&D.time(newer.time)-D.time(r.time)>4*86400000;
-      const maintenance=gap?`<tr class="maintenance-table-row"><td colspan="${keys.length+1}"><div class="maintenance-row-content"><strong>${t('正在维护中','Maintenance period')}</strong><span>${date(r.time,true)} — ${date(newer.time,true)}</span><small>${t('V2 设备升级调试','V2 device commissioning')}</small></div></td></tr>`:'';
+      const maintenance=gap?`<tr class="maintenance-table-row"><td colspan="${keys.length+1}"><div class="maintenance-row-content"><span>${date(r.time,true)} — ${date(newer.time,true)}</span><small>${t('V2 设备升级调试','V2 device commissioning')}</small></div></td></tr>`:'';
       return maintenance+`<tr><th scope="row">${date(r.time,true)}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`;
     }).join('');
   }
