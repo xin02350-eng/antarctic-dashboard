@@ -27,7 +27,7 @@ test('interactive surface reflection has keyboard and pointer parity', () => {
 test('every changed visual module has a matching fresh parent cache boundary', () => {
   const html = read('expedition.html');
   const versions = {
-    'css/expedition-studio.css': '20261008r',
+    'css/expedition-studio.css': '20261205j',
     'css/expedition-actions.css': '20261004g',
     'js/expedition-client.js': '20261004m',
     'css/expedition-mobile.css': '20261008t'
