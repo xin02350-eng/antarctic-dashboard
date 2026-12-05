@@ -190,6 +190,8 @@ html[data-lang=en] .hero-manifesto { font-family: "Segoe UI", Arial, sans-serif;
 .overview-chart { position: relative; padding: .6rem 0 0 1.5rem; border-left: 1px solid var(--line); min-width: 0; }
 .overview-chart .section-heading b { font: 1rem var(--mono); color: #d6e5ec; }
 .chart-box { position: relative; height: 235px; min-width: 0; }
+.chart-maintenance { position: absolute; z-index: 1; top: .75rem; right: .75rem; max-width: calc(100% - 4rem); margin: 0; padding: .375rem .625rem; border: 1px solid #b9d6e326; border-radius: .375rem; background: #11212fec; color: #c3d8e5; font-size: .8125rem; line-height: 1.6; text-align: right; overflow-wrap: anywhere; pointer-events: none; }
+.record-maintenance { margin: 0 var(--gutter) .875rem; color: #c3d8e5; font-size: .875rem; letter-spacing: .04em; }
 .chart-load-state { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 1rem; color: var(--muted); font-size: .8125rem; text-align: center; background: #13222cec; border-radius: .375rem; }
 .detail-strip { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin: 0 var(--gutter); padding: 2rem 0 4rem; gap: 2rem; border-top: 1px solid var(--line); }
 .detail-strip .metric strong { font-size: 1.5rem; }

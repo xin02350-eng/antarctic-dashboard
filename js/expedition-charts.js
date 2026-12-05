@@ -8,6 +8,65 @@
   const can=(ctx,names)=>ctx&&names.every(name=>typeof ctx[name]==='function');
   const finiteArea=area=>area&&['left','right','top','bottom'].every(key=>Number.isFinite(area[key]))&&area.right>area.left&&area.bottom>area.top;
   const clip=(ctx,area)=>{ctx.beginPath();ctx.rect(area.left,area.top,area.right-area.left,area.bottom-area.top);ctx.clip();};
+  const maintenanceAfter=4*24*60*60*1000;
+  const observedTime=value=>typeof value==='string'?Date.parse(value.trim().replace(' ','T')):NaN;
+  // Input follows the chart's oldest-to-newest order. Reasons are project copy;
+  // timestamps and the four-day threshold always come from actual records.
+  function gapIntervals(observations,now=Date.now()){
+    const gaps=[];let previous=null;
+    for(const row of observations){
+      const time=observedTime(row?.time);if(!Number.isFinite(time))continue;
+      if(previous&&time-previous.time>maintenanceAfter)gaps.push({from:previous.value,to:row.time});
+      previous={time,value:row.time};
+    }
+    if(previous&&now-previous.time>maintenanceAfter)gaps.push({from:previous.value,to:null});
+    return gaps;
+  }
+  function gapSeries(observations,values,labels){
+    const data=[],ticks=[],spans=[];
+    for(let i=0;i<observations.length;i++){
+      if(i&&observedTime(observations[i]?.time)-observedTime(observations[i-1]?.time)>maintenanceAfter){
+        const from=data.length-1;data.push(null);ticks.push('');spans.push({from,to:data.length});
+      }
+      data.push(values[i]);ticks.push(labels[i]);
+    }
+    return {data,labels:ticks,spans};
+  }
+  function annotateGaps(canvas,gaps,language='zh',area,width){
+    const plot=canvas?.parentElement,document=canvas?.ownerDocument;
+    if(!plot||!document?.createElement)return;
+    let note=Array.from(plot.children).find(node=>node.getAttribute('data-gap-chart')===canvas.id);
+    const noteId=canvas.id+'-maintenance';
+    if(!gaps.length){note?.remove();if(canvas.getAttribute?.('aria-describedby')===noteId)canvas.removeAttribute('aria-describedby');return;}
+    if(!note){
+      note=document.createElement('p');note.className='chart-maintenance';note.setAttribute('role','note');note.setAttribute('data-gap-chart',canvas.id);
+      note.id=noteId;plot.appendChild(note);
+    }
+    canvas.setAttribute?.('aria-describedby',noteId);
+    const period=value=>String(value).slice(0,10);
+    const text=(language==='en'?'V2 device commissioning':'V2 设备升级调试中')+' · '+gaps.map(gap=>period(gap.from)+' — '+(gap.to?period(gap.to):language==='en'?'present':'至今')).join(language==='en'?'; ':'；');
+    if(note.textContent!==text)note.textContent=text;
+    if(finiteArea(area)){
+      note.style.top=(area.top+6)+'px';
+      note.style.right=Math.max(6,(Number(width)||area.right)-area.right+6)+'px';
+      note.style.maxWidth=Math.max(0,(area.right-area.left)*.82-12)+'px';
+    }
+  }
+  function shadeGaps(chart){
+    const area=chart?.chartArea,ctx=chart?.ctx,settings=chart?.options?.plugins?.polarOptics,x=chart?.scales?.x;
+    if(!settings?.gaps?.length||!finiteArea(area)||typeof x?.getPixelForValue!=='function'||!can(ctx,['save','restore','beginPath','rect','clip','fillRect','moveTo','lineTo','stroke','setLineDash']))return;
+    const bands=(settings.spans||[]).map(span=>[x.getPixelForValue(span.from),x.getPixelForValue(span.to)]);
+    if(settings.gaps.some(gap=>gap.to===null))bands.push([area.right-16,area.right]);
+    ctx.save();
+    try{
+      clip(ctx,area);ctx.fillStyle='#bed9e70b';ctx.strokeStyle='#bed9e755';ctx.lineWidth=1;ctx.setLineDash([3,4]);
+      for(const [left,right] of bands){
+        if(!Number.isFinite(left)||!Number.isFinite(right))continue;
+        ctx.fillRect(left,area.top,Math.max(2,right-left),area.bottom-area.top);
+        ctx.beginPath();ctx.moveTo(left,area.top);ctx.lineTo(left,area.bottom);ctx.stroke();
+      }
+    }finally{ctx.restore();}
+  }
   function fill(context,lineColor,mini=false){
     const ink=color(lineColor),chart=context&&context.chart,ctx=chart&&chart.ctx,area=chart&&chart.chartArea;
     if(!area||!Number.isFinite(area.top)||!Number.isFinite(area.bottom)||area.bottom<=area.top||!can(ctx,['createLinearGradient']))return ink+'10';
@@ -62,7 +121,11 @@
     }
     return config;
   }
-  function finish(mini=false){return {id:'polarOptics',beforeInit(chart){
+  function finish(mini=false){return {id:'polarOptics',beforeDatasetsDraw(chart){if(!mini)shadeGaps(chart);},afterDraw(chart){
+    if(mini)return;
+    const settings=chart?.options?.plugins?.polarOptics;
+    annotateGaps(chart?.canvas,settings?.gaps||[],settings?.language||'zh',chart?.chartArea,chart?.width);
+  },beforeInit(chart){
     if(typeof chart?._doResize!=='function'||typeof chart.update!=='function')return;
     // Chart.js 4.4.1 leaves its private resize debounce alive after destroy().
     // Own that timer from before the first resize, and release it with the canvas.
@@ -128,5 +191,5 @@
       ctx.setLineDash([]);ctx.strokeStyle='#cfdee9b8';ctx.beginPath();ctx.moveTo(opticalX,area.bottom-5);ctx.lineTo(opticalX,area.bottom);ctx.moveTo(area.left,opticalY);ctx.lineTo(area.left+5,opticalY);ctx.stroke();
     }finally{ctx.restore();}
   }};}
-  return {fill,finish,configure,palette};
+  return {fill,finish,configure,palette,gapIntervals,gapSeries,annotateGaps};
 });
