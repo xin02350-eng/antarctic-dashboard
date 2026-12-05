@@ -20,6 +20,7 @@ const SOURCE_GROUPS = Object.freeze({
     'js/expedition-dependencies.js',
     'js/expedition-data.js',
     'js/telemetry-access.js',
+    'js/observation-loader.js',
     'js/expedition-charts.js',
     'js/expedition-atmosphere.js',
     'js/expedition-specular.js',
@@ -31,6 +32,7 @@ const SOURCE_GROUPS = Object.freeze({
   field: Object.freeze([
     'js/render-budget.js',
     'js/scene-touch.js',
+    'js/scene-transforms.js',
     'js/polar-power.js',
     'js/polar-mast.js',
     'js/polar-snow.js',
@@ -43,6 +45,7 @@ const SOURCE_GROUPS = Object.freeze({
   earth: Object.freeze([
     'js/render-budget.js',
     'js/scene-touch.js',
+    'js/scene-transforms.js',
     'js/earth-network.js',
     'js/earth-surface.js',
     'js/expedition-globe.js'

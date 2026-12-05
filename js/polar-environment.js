@@ -5,12 +5,20 @@
   else root.PolarEnvironment = api;
 })(typeof window === 'undefined' ? globalThis : window, function () {
   'use strict';
+  // Reuse nearby integer noise hashes without changing a single terrain value.
+  // The bounded Float64 cache leaves distant samples on the original path.
+  var latticeValues=new Float64Array(256*256),latticeReady=new Uint8Array(256*256);
+  function latticeHash(a,b){
+    var local=a>=-128&&a<128&&b>=-128&&b<128,index=local?(a+128)*256+b+128:0;
+    if(local&&latticeReady[index])return latticeValues[index];
+    var n=Math.sin(a*127.1+b*311.7)*43758.5453,value=n-Math.floor(n);
+    if(local){latticeValues[index]=value;latticeReady[index]=1;}return value;
+  }
   function noise(x, z) {
     var ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
     fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
-    function hash(a, b) { var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
-    var a = hash(ix, iz) * (1 - fx) + hash(ix + 1, iz) * fx;
-    var b = hash(ix, iz + 1) * (1 - fx) + hash(ix + 1, iz + 1) * fx;
+    var a = latticeHash(ix, iz) * (1 - fx) + latticeHash(ix + 1, iz) * fx;
+    var b = latticeHash(ix, iz + 1) * (1 - fx) + latticeHash(ix + 1, iz + 1) * fx;
     return a * (1 - fz) + b * fz;
   }
   function fbm(x, z) {

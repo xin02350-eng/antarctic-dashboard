@@ -10,8 +10,11 @@ on:
       - 'js/**'
       - 'assets/runtime/**'
       - 'scripts/build-runtime-bundles.cjs'
+      - 'scripts/build-observation-feeds.cjs'
       - 'tests/runtime-bundles.test.cjs'
       - 'data.json'
+      - 'data02.json'
+      - 'data03.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -50,9 +53,13 @@ jobs:
       - name: Verify runtime bundles and entry URLs
         run: |
           node scripts/build-runtime-bundles.cjs --check
-          node --test tests/runtime-bundles.test.cjs
+          node --test tests/runtime-bundles.test.cjs tests/observation-performance.test.cjs tests/static-transforms.test.cjs tests/terrain-hash-cache.test.cjs tests/chart-maintenance.test.cjs
 
-      - name: Upload artifact
+      - name: Build latest-observation feeds
+        # Feeds are regenerated from this checkout, including data-only releases.
+        run: node scripts/build-observation-feeds.cjs
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'

@@ -52,8 +52,8 @@
     const next=Math.max(0,Math.min(limit,current+delta));
     if(next!==current)nav.scrollLeft=next;
   }
-  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261021c" loading="eager"></iframe>`;}
-  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261008t" loading="eager"></iframe>`;}
+  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261206p" loading="eager"></iframe>`;}
+  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261206p" loading="eager"></iframe>`;}
   function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
   function overview() {
     const s=D.summary(rows,station),c=D.channels(station),r=s.latest;
@@ -345,11 +345,14 @@
     }
     return true;
   }
+  function sameObservationPayload(left,right){return left===right||(!D.isSnapshot(left)&&!D.isSnapshot(right)&&sameObservations(left,right));}
+  function requiresHistory(){return ['telemetry','analysis'].includes(active)||(active==='sensors'&&range!=='100');}
   async function fetchObservations(id,signal){
     if(client?.native)return D.normalize(await client.readObservations(D.sources[id],signal));
     let timer;
     const timeout=new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('Observation request timed out')),15000);});
     const read=(async()=>{
+      if(window.ObservationLoader&&!client?.mobile)return window.ObservationLoader.read(id,{full:requiresHistory(),signal});
       const options={cache:'no-store'};if(signal)options.signal=signal;
       const response=await fetch('./'+D.sources[id],options);if(!response.ok)throw Error('HTTP '+response.status);
       return D.normalize(await response.json());
@@ -362,13 +365,13 @@
     try{
       const wasOffline=client?.offline(requestStation);
       const next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;
-      const unchanged=quiet&&status==='ready'&&wasOffline===client?.offline(requestStation)&&sameObservations(next,rows);
+      const unchanged=quiet&&status==='ready'&&wasOffline===client?.offline(requestStation)&&sameObservationPayload(next,rows);
       if(!unchanged)rows=next;networkRows[requestStation]=rows;status='ready';refreshing=false;if(!unchanged)render();
       else if(['dashboard','sensors'].includes(active))drawVisibleCharts();
       else if(active==='telemetry')syncRecordMaintenance();
       if(active==='network'||active==='location'){
         let networkChanged=false;
-        await Promise.all(Object.keys(D.sources).filter(id=>id!==requestStation).map(async id=>{try{const other=await fetchObservations(id,localController?.signal);if(request===generation&&!sameObservations(other,networkRows[id])){networkRows[id]=other;networkChanged=true;}}catch(e){if(request===generation&&networkRows[id]!==null){networkRows[id]=null;networkChanged=true;}}}));
+        await Promise.all(Object.keys(D.sources).filter(id=>id!==requestStation).map(async id=>{try{const other=await fetchObservations(id,localController?.signal);if(request===generation&&!sameObservationPayload(other,networkRows[id])){networkRows[id]=other;networkChanged=true;}}catch(e){if(request===generation&&networkRows[id]!==null){networkRows[id]=null;networkChanged=true;}}}));
         if(request===generation&&networkChanged)render();
       }
     }catch(e){if(request!==generation)return;localController?.abort();rows=[];status='error';refreshing=false;render();}
@@ -379,6 +382,7 @@
     const changed=node!==station;active=view;station=node;
     history.pushState({},'',url(view,node));
     if(changed){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}
+    else if(requiresHistory()&&D.isSnapshot(rows))load();
     else{render();if(['network','location'].includes(view))load(true);}
     $('content').focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -401,7 +405,7 @@
     const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();navigate(a.dataset.route,a.dataset.node||station);return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.channel&&b.dataset.channel!==channel){channel=b.dataset.channel;render();window.scrollTo({top:0,behavior:'smooth'});}
-    if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;render();}
+    if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;if(requiresHistory()&&D.isSnapshot(rows))load();else render();}
     if(b.dataset.device){deviceView=b.dataset.device;render();}
     if(b.dataset.photo!==undefined){photo=Number(b.dataset.photo)===1?1:0;render();viewQuery('.photo-original')?.focus({preventScroll:true});}
     if(b.dataset.action==='language'){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('anx-lang',lang);}catch(e){}document.documentElement.dataset.lang=lang;window.dispatchEvent(new Event('anx:langchange'));render();}
@@ -419,7 +423,7 @@
     if(e.data?.type==='dms:field-scroll'){const delta=e.data.deltaY;if(Number.isFinite(delta))window.scrollBy({top:Math.max(-innerHeight,Math.min(innerHeight,delta)),left:0,behavior:'instant'});}
   });
   window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){renderTable();finishSurfaces();}});
-  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else{render();if(['network','location'].includes(active))load(true);}});
+  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if(requiresHistory()&&D.isSnapshot(rows))load();else{render();if(['network','location'].includes(active))load(true);}});
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}
   setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!refreshing)load(true);},60000);
   function useMobileLayout(){
