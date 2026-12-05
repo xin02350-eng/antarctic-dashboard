@@ -190,7 +190,8 @@ html[data-lang=en] .hero-manifesto { font-family: "Segoe UI", Arial, sans-serif;
 .overview-chart { position: relative; padding: .6rem 0 0 1.5rem; border-left: 1px solid var(--line); min-width: 0; }
 .overview-chart .section-heading b { font: 1rem var(--mono); color: #d6e5ec; }
 .chart-box { position: relative; height: 235px; min-width: 0; }
-.chart-maintenance { position: absolute; z-index: 1; top: .75rem; right: .75rem; max-width: calc(100% - 4rem); margin: 0; padding: .375rem .625rem; border: 1px solid #b9d6e326; border-radius: .375rem; background: #11212fec; color: #c3d8e5; font-size: .8125rem; line-height: 1.6; text-align: right; overflow-wrap: anywhere; pointer-events: none; }
+.chart-maintenance { position: absolute; z-index: 1; inset: 0; margin: 0; pointer-events: none; }
+.chart-maintenance-period { position: absolute; box-sizing: border-box; padding: .5rem .625rem; border: 1px solid #bde4f590; border-top: 2px solid #c4e9fa; border-radius: .375rem; background: #142b3bf5; color: #e0f2fc; font-size: .875rem; font-weight: 500; line-height: 1.6; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
 .record-maintenance { margin: 0 var(--gutter) .875rem; color: #c3d8e5; font-size: .875rem; letter-spacing: .04em; }
 .chart-load-state { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 1rem; color: var(--muted); font-size: .8125rem; text-align: center; background: #13222cec; border-radius: .375rem; }
 .detail-strip { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); margin: 0 var(--gutter); padding: 2rem 0 4rem; gap: 2rem; border-top: 1px solid var(--line); }
@@ -253,6 +254,11 @@ body[data-view=sensors] .page-title { padding: 1.25rem 0 1rem; }
 .table-scroll tbody tr:nth-child(even)>td { background: #ffffff02; }
 .table-scroll tbody tr:hover>* { background: #243e51; color: #f0f8fc; }
 .table-scroll tbody tr:hover>th { box-shadow: inset 2px 0 0 #b3d0e0; }
+.table-scroll tbody tr.maintenance-table-row>td { padding: .9375rem 1.15rem; text-align: left; border-block: 1px solid #b7dff35c; background: #294b62b3; color: #d9eef9; font-family: "Segoe UI","Microsoft YaHei",sans-serif; }
+.maintenance-row-content { position: sticky; left: 1.15rem; display: inline-flex; align-items: center; flex-wrap: wrap; gap: .375rem 1.25rem; max-width: calc(100vw - 2*var(--gutter) - 4rem); white-space: normal; }
+.maintenance-row-content strong { color: #ecf8ff; font-size: .9375rem; font-weight: 600; }
+.maintenance-row-content span { font-family: var(--mono); }
+.maintenance-row-content small { color: #b8d3e3; font-size: .8125rem; }
 .mode-label { display: inline-block; font-size: .75rem; color: #aacdc7; }
 .table-pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; color: #a4b9c8; font: .75rem var(--mono); }
 .table-pager>div { display: flex; align-items: center; gap: 1.5rem; }

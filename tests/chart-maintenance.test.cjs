@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const {gapIntervals,gapSeries,annotateGaps,finish}=require('../js/expedition-charts.js');
+const {gapIntervals,gapSeries,annotateGaps,finish,gapBands,gapLabelPositions}=require('../js/expedition-charts.js');
 const day=86400000;
 const row=(days,value=0)=>({time:new Date(Date.UTC(2026,10,1)+days*day).toISOString(),t:value});
 
@@ -27,26 +27,26 @@ test('empty, malformed and future-only timestamps do not produce maintenance per
 test('rendering breaks at the gap without altering observations or real sample values',()=>{
   const records=Object.freeze([Object.freeze(row(0,0)),Object.freeze(row(5,-27))]);
   const data=Object.freeze([0,-27]),labels=Object.freeze(records.map(r=>r.time.slice(0,16)));
-  assert.deepEqual(gapSeries(records,data,labels),{data:[0,null,-27],labels:[labels[0],'',labels[1]],spans:[{from:0,to:2}]});
+  assert.deepEqual(gapSeries(records,data,labels),{data:[0,null,-27],labels:[labels[0],'',labels[1]],spans:[{from:0,to:2}],times:[Date.parse(records[0].time),Date.parse(records[0].time)+2.5*day,Date.parse(records[1].time)]});
   assert.deepEqual(data,[0,-27]);assert.equal(records.length,2);
   assert.deepEqual(gapSeries([row(0),row(4)],data,labels).data,[0,-27]);
 });
 
 function surface(){
-  const plot={children:[],appendChild(note){this.children.push(note);}},attributes={};
-  const document={createElement:()=>({style:{},attributes:{},setAttribute(n,v){this.attributes[n]=v;},getAttribute(n){return this.attributes[n];},remove(){plot.children.splice(plot.children.indexOf(this),1);}})};
+  const element=()=>({children:[],style:{},attributes:{},appendChild(node){node.parent=this;this.children.push(node);},get lastElementChild(){return this.children.at(-1);},setAttribute(n,v){this.attributes[n]=v;},getAttribute(n){return this.attributes[n];},remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}});
+  const plot=element(),attributes={},document={createElement:element};
   return {host:plot,canvas:{id:'signalChart',parentElement:plot,ownerDocument:document,setAttribute(n,v){attributes[n]=v;},getAttribute(n){return attributes[n];},removeAttribute(n){delete attributes[n];}}};
 }
 
 test('one compact explanation updates in place and disappears after ongoing gaps resolve',()=>{
   const {host,canvas}=surface(),last=row(0);
-  annotateGaps(canvas,[{from:last.time,to:null}],'zh',{top:10,bottom:180,left:40,right:400},420);
+  annotateGaps(canvas,[{from:last.time,to:null}],'zh',{top:10,bottom:180,left:40,right:400},420,[{left:200,right:400}]);
   assert.equal(host.children.length,1);
-  const note=host.children[0];assert.equal(note.textContent,'V2 设备升级调试中 · 2026-11-01 — 至今');
+  const note=host.children[0];assert.equal(note.children[0].textContent,'V2 设备升级调试中\n2026-11-01 — 至今');
   assert.equal(canvas.getAttribute('aria-describedby'),note.id);
-  assert.equal(note.style.top,'16px');assert.equal(note.style.right,'26px');
+  assert.equal(note.children[0].style.top,'18px');
   annotateGaps(canvas,[{from:last.time,to:row(6).time}],'en');
-  assert.equal(host.children[0],note);assert.match(note.textContent,/2026-11-01 — 2026-11-07/);
+  assert.equal(host.children[0],note);assert.match(note.children[0].textContent,/2026-11-01 — 2026-11-07/);
   annotateGaps(canvas,[]);assert.equal(host.children.length,0);assert.equal(canvas.getAttribute('aria-describedby'),undefined);
 });
 
@@ -54,7 +54,7 @@ test('historical and ongoing gaps both remain explained without adding site-stat
   const {host,canvas}=surface(),records=[row(0),row(6),row(12)];
   annotateGaps(canvas,gapIntervals(records,Date.parse(row(20).time)));
   assert.equal(host.children.length,1);
-  assert.equal(host.children[0].textContent,'V2 设备升级调试中 · 2026-11-01 — 2026-11-07；2026-11-07 — 2026-11-13；2026-11-13 — 至今');
+  assert.deepEqual(host.children[0].children.map(child=>child.textContent),['V2 设备升级调试中\n2026-11-01 — 2026-11-07','V2 设备升级调试中\n2026-11-07 — 2026-11-13','V2 设备升级调试中\n2026-11-13 — 至今']);
   assert.doesNotThrow(()=>annotateGaps({},[]));
 });
 
@@ -76,4 +76,39 @@ test('archive heading appears only for an ongoing desktop interruption longer th
   context.rows=[row(0)];context.client.mobile=true;assert.equal(context.recordMaintenance(),'');
   context.client.mobile=false;context.status='error';assert.equal(context.recordMaintenance(),'');
   context.status='ready';context.rows=[];assert.equal(context.recordMaintenance(),'');
+});
+
+test('all-trend maintenance band width reflects elapsed time, not one sample slot',()=>{
+  const start=Date.parse(row(0).time),chart={chartArea:{left:10,right:1010,top:0,bottom:300},scales:{x:{type:'linear',getPixelForValue:time=>10+(time-start)/day*10}},options:{plugins:{polarOptics:{gaps:[{from:row(20).time,to:row(60).time}]}}}};
+  assert.deepEqual(gapBands(chart),[{left:210,right:610}]);
+  const positions=gapLabelPositions([{left:210,right:250},{left:250,right:400}],chart.chartArea);
+  assert.ok(positions.every(p=>p.left>=chart.chartArea.left&&p.left+p.width<=chart.chartArea.right));
+  assert.notEqual(positions[0].lane,positions[1].lane,'nearby labels use separate lanes');
+});
+
+test('ledger inserts a separate spanning row at a gap, including across append batches',()=>{
+  const source=fs.readFileSync(require('node:path').join(__dirname,'../js/expedition-app.js'),'utf8');
+  const helper=source.slice(source.indexOf('  function tableRows('),source.indexOf('  function renderTable('));
+  const context=vm.createContext({client:{mobile:false},D:require('../js/expedition-data.js'),date:value=>value,t:zh=>zh,esc:String,mode:String});
+  vm.runInContext(helper,context);
+  const records=[row(8,-20),row(0,-30)],html=context.tableRows(records,['t']);
+  assert.match(html,/maintenance-table-row/);assert.match(html,/正在维护中/);assert.match(html,/colspan="2"/);
+  assert.equal((html.match(/<tr>/g)||[]).length,2,'the note is not an observation row');
+  const tail=context.tableRows([records[1]],['t'],records[0]);assert.match(tail,/maintenance-table-row/);
+  context.client.mobile=true;assert.doesNotMatch(context.tableRows(records,['t']),/maintenance-table-row/);
+});
+
+test('legacy desktop links open the corresponding current route without changing mobile entry',()=>{
+  const path=require('node:path');
+  for(const page of ['sensors','telemetry'])for(const suffix of ['','-a02','-a03']){
+    const html=fs.readFileSync(path.join(__dirname,'..',page+suffix+'.html'),'utf8');
+    const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const calls=[],location={search:'',replace:url=>calls.push(url)};
+    const matchMedia=query=>({matches:query.includes('min-width')});
+    vm.runInNewContext(code,{matchMedia,location,URLSearchParams});
+    const params=new URLSearchParams(calls[0].split('?')[1]);
+    assert.equal(params.get('view'),page);assert.equal(params.get('station'),suffix?suffix.slice(1):'a01');
+    calls.length=0;location.search='?client=mobile';vm.runInNewContext(code,{matchMedia,location,URLSearchParams});assert.equal(calls.length,0);
+    location.search='';vm.runInNewContext(code,{matchMedia:()=>({matches:true}),location,URLSearchParams});assert.equal(calls.length,0);
+  }
 });

@@ -86,19 +86,25 @@
     if(tableRenderJob.idle)window.cancelIdleCallback(tableRenderJob.id);else clearTimeout(tableRenderJob.id);
     tableRenderJob=null;
   }
-  function tableRows(list,keys){
-    return list.map(r=>`<tr><th scope="row">${date(r.time,true)}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`).join('');
+  function tableRows(list,keys,previous){
+    return list.map((r,i)=>{
+      const newer=i?list[i-1]:previous;
+      const gap=!client?.mobile&&newer&&D.time(newer.time)-D.time(r.time)>4*86400000;
+      const maintenance=gap?`<tr class="maintenance-table-row"><td colspan="${keys.length+1}"><div class="maintenance-row-content"><strong>${t('正在维护中','Maintenance period')}</strong><span>${date(r.time,true)} — ${date(newer.time,true)}</span><small>${t('V2 设备升级调试','V2 device commissioning')}</small></div></td></tr>`:'';
+      return maintenance+`<tr><th scope="row">${date(r.time,true)}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`;
+    }).join('');
   }
   function renderTable() {
     cancelTableRender();
     const allowed=window.DMS_TELEMETRY_ACCESS.visibleRows(rows),keys=D.tableKeys(rows,station);
+    const maintenanceCount=client?.mobile?0:window.ExpeditionCharts.gapIntervals(allowed.slice().reverse()).filter(gap=>gap.to).length;
     const meta=Object.fromEntries(D.channels(station).map(c=>[c.key,c]));
     Object.assign(meta,{mode:{zh:'模式',en:'Mode'},x:{zh:'纬度',en:'Latitude',unit:'°'},y:{zh:'经度',en:'Longitude',unit:'°'},n:{zh:'卫星数',en:'Satellites'}});
     const count=$('recordCount');if(count)count.textContent=t(`可查看 ${allowed.length} 条 / 共 ${rows.length} 条`,`Available ${allowed.length} / ${rows.length} records`);
     // The complete public allowance is present immediately in one continuous table.
     let cursor=Math.min(100,allowed.length);
     const host=$('telemetryData'),revision=tableRenderGeneration;
-    host.innerHTML=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+1}" aria-busy="${cursor<allowed.length}"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${tableRows(allowed.slice(0,cursor),keys)}</tbody></table>${!allowed.length?`<div class="empty-state">${note()}<p>${t('不会用模拟记录填充表格。','The table is never filled with simulated records.')}</p></div>`:''}</div>`;
+    host.innerHTML=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+maintenanceCount+1}" aria-busy="${cursor<allowed.length}"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${tableRows(allowed.slice(0,cursor),keys)}</tbody></table>${!allowed.length?`<div class="empty-state">${note()}<p>${t('不会用模拟记录填充表格。','The table is never filled with simulated records.')}</p></div>`:''}</div>`;
     if(cursor===allowed.length)return;
     const table=host.querySelector('table'),body=host.querySelector('tbody');
     const schedule=()=>{
@@ -110,7 +116,7 @@
       tableRenderJob=null;
       // Yield between small batches after unlocking thousands of observations.
       const end=Math.min(cursor+200,allowed.length);
-      body.insertAdjacentHTML('beforeend',tableRows(allowed.slice(cursor,end),keys));cursor=end;
+      body.insertAdjacentHTML('beforeend',tableRows(allowed.slice(cursor,end),keys,allowed[cursor-1]));cursor=end;
       if(cursor<allowed.length)schedule();else table.setAttribute('aria-busy','false');
     };
     schedule();
@@ -261,17 +267,19 @@
     const previous=existing&&chartStates.get(existing);
     const ordered=preparedRows||list.slice().reverse();
     const maintenanceEnabled=!window.ExpeditionClient?.mobile&&!mini;
+    const timeAxis=maintenanceEnabled&&!!window.ExpeditionCharts?.gapSeries&&ordered.length>0&&id==='signalChart'&&range==='all';
+    const timeLabel=(value,full=false)=>{const d=new Date(Number(value)),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+(full?' '+p(d.getHours())+':'+p(d.getMinutes()):'');};
     const gaps=maintenanceEnabled?window.ExpeditionCharts?.gapIntervals(ordered)||[]:[],gapKey=JSON.stringify(gaps);
     if(previous?.rows===rows&&previous.signature===signature){
       if(existing.options.plugins?.polarOptics)existing.options.plugins.polarOptics.gaps=gaps;
-      if(maintenanceEnabled)window.ExpeditionCharts?.annotateGaps(canvas,gaps,lang,existing.chartArea,existing.width);
+      if(maintenanceEnabled)window.ExpeditionCharts?.annotateGaps(canvas,gaps,lang,existing.chartArea,existing.width,window.ExpeditionCharts.gapBands(existing));
       if(previous.gapKey!==gapKey){existing.draw?.();previous.gapKey=gapKey;}
       return;
     }
     const rawValues=ordered.map(r=>D.valid(r[c.key])?Number(r[c.key]):null),rawLabels=preparedLabels||ordered.map(r=>String(r.time).slice(0,16));
     const series=maintenanceEnabled&&window.ExpeditionCharts?.gapSeries?window.ExpeditionCharts.gapSeries(ordered,rawValues,rawLabels):{data:rawValues,labels:rawLabels,spans:[]};
     const config={type:'line',plugins:window.ExpeditionCharts?[window.ExpeditionCharts.finish(mini)]:[],
-      data:{labels:series.labels,datasets:[{
+      data:{labels:timeAxis?series.times:series.labels,datasets:[{
         label:c[lang]+' / '+c.unit,data:series.data,
         borderColor:c.color,backgroundColor:context=>window.ExpeditionCharts?window.ExpeditionCharts.fill(context,c.color):c.color+'0c',
         borderWidth:mini?1.4:1.8,pointRadius:0,pointHoverRadius:4,pointHoverBackgroundColor:'#e2fffa',pointHoverBorderColor:c.color,
@@ -283,6 +291,11 @@
           y:{display:!mini,title:{display:!mini,text:axisValue},grid:{color:'#bbd4e610'},border:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:5}}}
       }
     };
+    if(timeAxis){
+      Object.assign(config.options.scales.x,{type:'linear',min:series.times[0],max:gaps.some(gap=>gap.to===null)?Date.now():series.times[series.times.length-1]});
+      config.options.scales.x.ticks.callback=value=>timeLabel(value);
+      config.options.plugins.tooltip.callbacks={title:items=>items.length?timeLabel(items[0].parsed.x,true):''};
+    }
     if(existing){
       const next=window.ExpeditionCharts?.configure(config,c.key,mini)||config;
       existing.data=next.data;existing.options=next.options;existing.update('none');
