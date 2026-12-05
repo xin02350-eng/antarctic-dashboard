@@ -92,7 +92,7 @@ test('ledger inserts a separate spanning row at a gap, including across append b
   const context=vm.createContext({client:{mobile:false},D:require('../js/expedition-data.js'),date:value=>value,t:zh=>zh,esc:String,mode:String});
   vm.runInContext(helper,context);
   const records=[row(8,-20),row(0,-30)],html=context.tableRows(records,['t']);
-  assert.match(html,/maintenance-table-row/);assert.match(html,/正在维护中/);assert.match(html,/colspan="2"/);
+  assert.match(html,/maintenance-table-row/);assert.doesNotMatch(html,/正在维护中/);assert.match(html,/V2 设备升级调试/);assert.match(html,/colspan="2"/);
   assert.equal((html.match(/<tr>/g)||[]).length,2,'the note is not an observation row');
   const tail=context.tableRows([records[1]],['t'],records[0]);assert.match(tail,/maintenance-table-row/);
   context.client.mobile=true;assert.doesNotMatch(context.tableRows(records,['t']),/maintenance-table-row/);
