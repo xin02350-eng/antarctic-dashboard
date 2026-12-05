@@ -56,7 +56,29 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Wait for Pages artifact visibility
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          node --input-type=module <<'NODE'
+          for (let attempt = 0; attempt < 12; attempt++) {
+            const response = await fetch(`${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts`, {
+              headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' }
+            });
+            if (!response.ok) throw new Error(`Artifact lookup failed: HTTP ${response.status}`);
+            const result = await response.json();
+            const matches = result.artifacts.filter(item => item.name === process.env.PAGES_ARTIFACT_NAME && !item.expired);
+            if (matches.length === 1) { console.log('Pages artifact is visible.'); process.exit(0); }
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          throw new Error('Pages artifact did not become visible in time.');
+          NODE
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
