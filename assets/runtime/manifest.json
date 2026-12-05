@@ -7,12 +7,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.d14a79e43e9c.js",
-      "src": "./assets/runtime/app.d14a79e43e9c.js",
-      "url": "./assets/runtime/app.d14a79e43e9c.js",
-      "sha256": "d14a79e43e9c9815ed9f17a6d2e3e2c64406191c160253e208069d2ed4933934",
-      "bytes": 121409,
-      "gzipBytes": 38643,
+      "file": "assets/runtime/app.1136b6f91607.js",
+      "src": "./assets/runtime/app.1136b6f91607.js",
+      "url": "./assets/runtime/app.1136b6f91607.js",
+      "sha256": "1136b6f916072dc5c32077827625eb5bf33372a27a57b7e3a1b6f215181ec996",
+      "bytes": 126780,
+      "gzipBytes": 40251,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -31,8 +31,8 @@
         },
         {
           "file": "js/expedition-charts.js",
-          "sha256": "a461ca1369fc3ab13fa8eb1e2b16d1c350ed57a27094ae24cdad1b665362f288",
-          "bytes": 9865
+          "sha256": "c5c52b3c0ecca21614f099f88d5e9e9ec95c190f7349044ab4a4ed2fa187b17a",
+          "bytes": 13673
         },
         {
           "file": "js/expedition-atmosphere.js",
@@ -61,8 +61,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "b49fc11c1939dade1e35f94ef71eeda929d039155d59cf0b3ffd3d58e41643f9",
-          "bytes": 49347
+          "sha256": "fe84484dae9f9e20d309486f37ccd049e3855a9f9d8c8986d082bfdeb1dab5d3",
+          "bytes": 50910
         }
       ]
     },

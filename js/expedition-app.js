@@ -69,7 +69,16 @@
     return `${title()}<div class="trend-workspace"><aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index">${String(i+1).padStart(2,'0')}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n((rows[0]||{})[c.key],c.key==='v'?3:1)}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity"><h2>${selected[lang]}</h2><div class="signal-value">${n((rows[0]||{})[channel],channel==='v'?3:1)}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近100','Last 100')],['24h',t('最近24小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="chart-box featured-chart"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${values.length?'':`<p class="chart-empty">${t('等待有效观测数据','Awaiting valid observations')}</p>`}</div><div class="signal-stats">${metric(t('区间最低','Minimum'),values.length?n(Math.min(...values),channel==='v'?3:1):'—',selected.unit)}${metric(t('区间最高','Maximum'),values.length?n(Math.max(...values),channel==='v'?3:1):'—',selected.unit)}${metric(t('有效采样','Valid samples'),values.length.toLocaleString())}<span>${badge()}</span></div></section></div>`;
   }
   function archive() {
-    return `${title()}<div class="archive-toolbar"><div>${badge()}<span id="recordCount"></span></div><button class="outline-button" data-action="refresh">${refreshing?'…':'↻'} ${t('刷新记录','Refresh')}</button></div>`;
+    return `${title()}${recordMaintenance()}<div class="archive-toolbar"><div>${badge()}<span id="recordCount"></span></div><button class="outline-button" data-action="refresh">${refreshing?'…':'↻'} ${t('刷新记录','Refresh')}</button></div>`;
+  }
+  function recordMaintenance(){
+    if(client?.mobile||status!=='ready'||!rows.length||!window.ExpeditionCharts?.gapIntervals([rows[0]]).some(gap=>gap.to===null))return '';
+    return `<p class="record-maintenance" role="status">${t('V2 设备升级调试中','V2 device commissioning')}</p>`;
+  }
+  function syncRecordMaintenance(){
+    const toolbar=active==='telemetry'&&viewQuery('.archive-toolbar');if(!toolbar)return;
+    const existing=viewQuery('.record-maintenance'),markup=recordMaintenance();
+    if(!markup)existing?.remove();else if(!existing)toolbar.insertAdjacentHTML('beforebegin',markup);
   }
   function cancelTableRender(){
     tableRenderGeneration++;
@@ -250,17 +259,26 @@
     canvas.setAttribute?.('aria-label',mini?c[lang]:c[lang]+(lang==='zh'?'折线图；横轴：':' trend; horizontal axis: ')+axisTime+(lang==='zh'?'；纵轴：':'; vertical axis: ')+axisValue);
     const existing=charts.find(chart=>chart.canvas===canvas),signature=[station,lang,range,c.key,mini].join(':');
     const previous=existing&&chartStates.get(existing);
-    if(previous?.rows===rows&&previous.signature===signature)return;
     const ordered=preparedRows||list.slice().reverse();
+    const maintenanceEnabled=!window.ExpeditionClient?.mobile&&!mini;
+    const gaps=maintenanceEnabled?window.ExpeditionCharts?.gapIntervals(ordered)||[]:[],gapKey=JSON.stringify(gaps);
+    if(previous?.rows===rows&&previous.signature===signature){
+      if(existing.options.plugins?.polarOptics)existing.options.plugins.polarOptics.gaps=gaps;
+      if(maintenanceEnabled)window.ExpeditionCharts?.annotateGaps(canvas,gaps,lang,existing.chartArea,existing.width);
+      if(previous.gapKey!==gapKey){existing.draw?.();previous.gapKey=gapKey;}
+      return;
+    }
+    const rawValues=ordered.map(r=>D.valid(r[c.key])?Number(r[c.key]):null),rawLabels=preparedLabels||ordered.map(r=>String(r.time).slice(0,16));
+    const series=maintenanceEnabled&&window.ExpeditionCharts?.gapSeries?window.ExpeditionCharts.gapSeries(ordered,rawValues,rawLabels):{data:rawValues,labels:rawLabels,spans:[]};
     const config={type:'line',plugins:window.ExpeditionCharts?[window.ExpeditionCharts.finish(mini)]:[],
-      data:{labels:preparedLabels||ordered.map(r=>String(r.time).slice(0,16)),datasets:[{
-        label:c[lang]+' / '+c.unit,data:ordered.map(r=>D.valid(r[c.key])?Number(r[c.key]):null),
+      data:{labels:series.labels,datasets:[{
+        label:c[lang]+' / '+c.unit,data:series.data,
         borderColor:c.color,backgroundColor:context=>window.ExpeditionCharts?window.ExpeditionCharts.fill(context,c.color):c.color+'0c',
         borderWidth:mini?1.4:1.8,pointRadius:0,pointHoverRadius:4,pointHoverBackgroundColor:'#e2fffa',pointHoverBorderColor:c.color,
         pointHoverBorderWidth:2,pointHitRadius:12,fill:'start',spanGaps:false,tension:.12
       }]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
-        plugins:{legend:{display:false},tooltip:{enabled:!mini,backgroundColor:'#111e2af5',titleColor:'#adbfca',bodyColor:'#e1ebf1',padding:12,cornerRadius:9,borderColor:'#d3e5ef2e',borderWidth:1,titleFont:{family:'Consolas',size:11,weight:'normal'},bodyFont:{family:'Segoe UI',size:13}}},
+        plugins:{polarOptics:{gaps,spans:series.spans,language:lang},legend:{display:false},tooltip:{enabled:!mini,backgroundColor:'#111e2af5',titleColor:'#adbfca',bodyColor:'#e1ebf1',padding:12,cornerRadius:9,borderColor:'#d3e5ef2e',borderWidth:1,titleFont:{family:'Consolas',size:11,weight:'normal'},bodyFont:{family:'Segoe UI',size:13}}},
         scales:{x:{display:!mini,title:{display:!mini,text:axisTime},grid:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:6,maxRotation:0,callback:function(value){return this.getLabelForValue(value).slice(5,16);}}},
           y:{display:!mini,title:{display:!mini,text:axisValue},grid:{color:'#bbd4e610'},border:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:5}}}
       }
@@ -268,10 +286,10 @@
     if(existing){
       const next=window.ExpeditionCharts?.configure(config,c.key,mini)||config;
       existing.data=next.data;existing.options=next.options;existing.update('none');
-      chartStates.set(existing,{rows,signature});
+      chartStates.set(existing,{rows,signature,gapKey});
     }else{
       const chart=new Chart(canvas,window.ExpeditionCharts?.configure(config,c.key,mini)||config);
-      charts.push(chart);chartStates.set(chart,{rows,signature});
+      charts.push(chart);chartStates.set(chart,{rows,signature,gapKey});
     }
   }
   function mapLoadState(host,state){
@@ -333,6 +351,8 @@
       const next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;
       const unchanged=quiet&&status==='ready'&&wasOffline===client?.offline(requestStation)&&sameObservations(next,rows);
       if(!unchanged)rows=next;networkRows[requestStation]=rows;status='ready';refreshing=false;if(!unchanged)render();
+      else if(['dashboard','sensors'].includes(active))drawVisibleCharts();
+      else if(active==='telemetry')syncRecordMaintenance();
       if(active==='network'||active==='location'){
         let networkChanged=false;
         await Promise.all(Object.keys(D.sources).filter(id=>id!==requestStation).map(async id=>{try{const other=await fetchObservations(id,localController?.signal);if(request===generation&&!sameObservations(other,networkRows[id])){networkRows[id]=other;networkChanged=true;}}catch(e){if(request===generation&&networkRows[id]!==null){networkRows[id]=null;networkChanged=true;}}}));
