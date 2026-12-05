@@ -22,7 +22,7 @@
   let renderer;
   try{
     if(!T||!N||!window.EarthSurface)throw Error('runtime');
-    try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});}
+    try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:q.get('client')==='mobile'||document.documentElement.dataset.client==='mobile'?'low-power':'high-performance'});}
     catch(error){renderer=new T.WebGLRenderer({alpha:true,antialias:false});viewport.dataset.contextMode='compatible';}
   }
   catch(e){unavailable(tr('三维场景不可用','3D unavailable'));return;}
@@ -81,6 +81,7 @@
   function circle(radius,opacity){const points=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;points.push(new T.Vector3(Math.cos(a)*radius,0,Math.sin(a)*radius));}const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0x77b3d1,transparent:true,opacity}));line.rotation.set(.42,0,.22);orbit.add(line);}
   circle(127,.21);circle(130,.06);const ticks=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2,r=i%6?130.8:133.8;ticks.push(Math.cos(a)*130,0,Math.sin(a)*130,Math.cos(a)*r,0,Math.sin(a)*r);}const tickGeo=new T.BufferGeometry();tickGeo.setAttribute('position',new T.Float32BufferAttribute(ticks,3));const tickLines=new T.LineSegments(tickGeo,new T.LineBasicMaterial({color:0xa4c8dd,transparent:true,opacity:.26}));tickLines.rotation.set(.42,0,.22);orbit.add(tickLines);
   let distance=390,dragging=false,x=0,y=0,inView=true,pageActive=true,contextLost=false,disposed=false,target=null;
+  if(window.SceneTransforms){const dynamic=[earth,...beacons.map(beacon=>beacon.ring),...streams.flatMap(stream=>stream.tail||[])];viewport.dataset.staticTransforms=String(window.SceneTransforms.freeze(earth,dynamic)+window.SceneTransforms.freeze(orbit));}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),orbitSpeed=Math.PI*2/60;earth.rotation.set(.48,-2.05,0);
   let raf=0,last=0,time=0,renderPhase=0,lastRenderAt=0,metricsStart=0,metricsFrames=0;
   const world=new T.Vector3(),normal=new T.Vector3(),toCamera=new T.Vector3();

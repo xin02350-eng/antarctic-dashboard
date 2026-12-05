@@ -10,8 +10,8 @@
   const definitions = {
     charts: [{ key: 'chart', url: './assets/chart.umd.min.js', ready: () => typeof root.Chart === 'function' }],
     map: [
-      { key: 'map-style', url: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', css: true, id: 'mapStyle' },
-      { key: 'leaflet', url: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', ready: () => !!root.L?.map }
+      { key: 'map-style', url: './assets/vendor/leaflet-1.9.4/leaflet.css', css: true, id: 'mapStyle' },
+      { key: 'leaflet', url: './assets/vendor/leaflet-1.9.4/leaflet.js', ready: () => !!root.L?.map }
     ]
   };
   function asset(definition) {

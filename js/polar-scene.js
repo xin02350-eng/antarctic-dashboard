@@ -218,6 +218,7 @@
   host.dataset.cameraProfile = composition ? composition.name : 'standard';
   var selectedPreset = 'wide';
   var current = Object.assign({}, presets.wide), destination = Object.assign({}, presets.wide), detailMode = false;
+  if(window.SceneTransforms)host.dataset.staticTransforms=String(window.SceneTransforms.freeze(station,[model.cups].concat(rings,packets)));
   var lookAt = new T.Vector3(), dragging = false, pointerX = 0, pointerY = 0;
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;

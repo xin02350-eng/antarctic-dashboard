@@ -9,11 +9,18 @@
   const excluded = ['2026-09-03 20:43', '2026-09-03 20:37', '2026-09-03 20:27'];
   const valid = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
   const time = value => typeof value === 'string' ? Date.parse(value.trim().replace(' ', 'T')) : NaN;
+  const snapshotSummaries=new WeakMap();
   function normalize(data) {
     if (!Array.isArray(data)) throw new TypeError('Expected a telemetry array');
-    return data.filter(row => row && Number.isFinite(time(row.time)) && !excluded.some(x => row.time.startsWith(x)))
-      .map((row, order) => ({ ...row, _order: order })).sort((a,b) => time(b.time) - time(a.time) || b._order - a._order);
+    const prepared=[];let order=0;
+    for(const row of data){
+      const timestamp=time(row?.time);
+      if(row&&Number.isFinite(timestamp)&&!excluded.some(x=>row.time.startsWith(x)))prepared.push({row:{...row,_order:order++},timestamp});
+    }
+    return prepared.sort((a,b)=>b.timestamp-a.timestamp||b.row._order-a.row._order).map(item=>item.row);
   }
+  function attachSummary(rows,station,summary){snapshotSummaries.set(rows,{station,summary});return rows;}
+  function isSnapshot(rows){return snapshotSummaries.has(rows);}
   function channels(station) {
     const other = station !== 'a01';
     return [
@@ -35,6 +42,8 @@
     return (thresholds.find(([v]) => Number(value) >= v) || [0,0])[1];
   }
   function summary(rows, station, now = Date.now()) {
+    const snapshot=snapshotSummaries.get(rows);
+    if(snapshot&&snapshot.station===station)return {...snapshot.summary,latest:rows[0]||{},days:rows.length?Math.max(1,Math.round((time(rows[0].time)-time(snapshot.summary.first.time))/86400000)):null,state:!rows.length?'empty':now-time(rows[0].time)>86400000?'historical':'updated'};
     const latest = rows[0] || {}, first = rows[rows.length-1] || {};
     const gps = rows.find(r => valid(r.x) && valid(r.y) && Math.abs(r.x) <= 90 && Math.abs(r.y) <= 180);
     const battery = rows.find(r => valid(r.soc) || ['v','voltage','batt','battery'].some(k => valid(r[k]))) || {};
@@ -60,5 +69,5 @@
     if (!['dashboard','location','network','sensors','telemetry','hardware','analysis','download','globe'].includes(view)) return null;
     return {view,station:/a02/.test(file)?'a02':/a03/.test(file)?'a03':'a01'};
   }
-  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route};
+  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot};
 });
