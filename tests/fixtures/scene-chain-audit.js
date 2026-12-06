@@ -1,7 +1,9 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[];let output,firstScene=null,firstReadyAt=null;
-  if(new URLSearchParams(location.search).has('pixelAudit'))document.addEventListener('load',event=>{
+  const longTasks=[],changes=[],uploads=[];let output,firstScene=null,firstReadyAt=null;
+  const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
+  if(!uploadAudit&&parent!==window)try{uploadAudit=new URLSearchParams(parent.location.search).has('uploadAudit');}catch(error){}
+  if(pixelAudit||uploadAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
     function AuditedRenderer(...args){
@@ -13,7 +15,14 @@
       }
       const renderer=new Original(...args),render=renderer.render;let captured=false;
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
-      renderer.render=function(scene,camera){
+      if(uploadAudit&&typeof renderer.initTexture==='function'){
+        const init=renderer.initTexture;renderer.domElement.dataset.preuploadCount='0';
+        renderer.initTexture=function(texture){
+          const host=document.getElementById('polarScene'),entry={start:performance.now(),source:texture.image?.currentSrc||texture.image?.src||'',active:host?.dataset.runtimeActive,pageVisible:!document.hidden};uploads.push(entry);
+          try{return init.call(this,texture);}finally{entry.duration=performance.now()-entry.start;renderer.domElement.dataset.preuploadCount=String(uploads.length);report();}
+        };
+      }
+      if(pixelAudit)renderer.render=function(scene,camera){
         const result=render.call(this,scene,camera),host=document.getElementById('polarScene');
         if(!captured&&host?.dataset.environment==='ready'&&host?.dataset.brandStatus==='ready'&&scene.getObjectByName?.('original-polar-panorama')){
           captured=true;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
@@ -36,7 +45,7 @@
     const resources=performance.getEntriesByType('resource');
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }

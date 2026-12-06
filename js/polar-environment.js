@@ -90,7 +90,11 @@
       // Keep all image bytes, mipmaps and configured sampling parameters intact.
       // WebGL1 retains the original path: its early-upload pixel probe differs.
       if (T.REVISION !== '128' || !renderer.capabilities || renderer.capabilities.isWebGL2 !== true || typeof renderer.initTexture !== 'function' || !texture.image || !texture.version) return;
-      try { renderer.initTexture(texture); }
+      try {
+        // Keep ready images for normal rendering when an inactive scene returns.
+        if (options.canPreupload && !options.canPreupload()) return;
+        renderer.initTexture(texture);
+      }
       catch (error) { texture.needsUpdate = true; } // The ordinary render path can retry an optional warm-up.
     }
     function rebuildReflection() {

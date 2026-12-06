@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 226 automated checks cover cache boundaries, content integrity, failed installs,
+- 235 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -410,3 +410,14 @@ field `91e23c500a55`, unchanged Earth `80768ba71f35`, and worker
 `53011ffad8d945abf9e9`. Live browser acceptance verified that field bundle with
 ready quality, network ready and mission restoration, with no captured console
 errors. The current startup probe server was stopped after acceptance.
+
+## Inactive field texture preparation
+
+The optional image-ready GPU preparation now checks scene initialization,
+visibility/context eligibility and the embedding iframe's actual viewport bounds.
+This fixes uploads continuing after a visitor leaves a still-loading field scene.
+Source images, sampler settings, readiness and ordinary rendering on return are
+preserved. Foreground WebGL 2 preparation still performs its original three
+uploads; WebGL 1 retains its prior path. All 235 checks pass. Detailed operation
+traces, pixel comparisons and scope limits are in
+[hidden-texture-work-20261206.md](hidden-texture-work-20261206.md).
