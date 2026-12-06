@@ -403,3 +403,10 @@ script. Pixel mode is opt-in on field-frame.html using `pixelAudit=1`; add
 `webgl1=1` for the old context. Use reduced motion for a fixed-pose raw readback.
 The helper is never imported by production pages. Temporary CPU/network/media
 overrides were cleared after acceptance, and no screenshots were committed.
+
+Published as `8d26d82b604ab08bdc3ff8cdb45db02ed1c8a336`; Pages run
+`47645521127` completed successfully. Public entries load app `1896375c7b97`,
+field `91e23c500a55`, unchanged Earth `80768ba71f35`, and worker
+`53011ffad8d945abf9e9`. Live browser acceptance verified that field bundle with
+ready quality, network ready and mission restoration, with no captured console
+errors. No local probe server remains running after acceptance.
