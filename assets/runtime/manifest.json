@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.3df59a27ba01.js",
-      "src": "./assets/runtime/app.3df59a27ba01.js",
-      "url": "./assets/runtime/app.3df59a27ba01.js",
-      "sha256": "3df59a27ba014dd73a3138927b88e3580e182987feb64ca8fb2abfe31df5133b",
-      "bytes": 130044,
-      "gzipBytes": 41501,
+      "file": "assets/runtime/app.82be29027e0a.js",
+      "src": "./assets/runtime/app.82be29027e0a.js",
+      "url": "./assets/runtime/app.82be29027e0a.js",
+      "sha256": "82be29027e0a9d2933010294d9e0db6e6fca0c5dc5c4e500cc27c59e4f7b011a",
+      "bytes": 130698,
+      "gzipBytes": 41618,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,8 +89,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "fb4a4a4796477aae18b67305eb0ada171bc2ef7652052ad4146401c3b8cfa5a2",
-          "bytes": 59771
+          "sha256": "d7c62449258642f13a0f318a96eecb89b2e3f45564a42607934c5bd0ccf86174",
+          "bytes": 60458
         }
       ]
     },
@@ -165,12 +165,12 @@
       ]
     },
     "earth": {
-      "file": "assets/runtime/earth.80768ba71f35.js",
-      "src": "./assets/runtime/earth.80768ba71f35.js",
-      "url": "./assets/runtime/earth.80768ba71f35.js",
-      "sha256": "80768ba71f350f72a50f8443411edc125381a3c691d5bc070eca7b18aad4a4b8",
-      "bytes": 32664,
-      "gzipBytes": 11168,
+      "file": "assets/runtime/earth.e300447217bd.js",
+      "src": "./assets/runtime/earth.e300447217bd.js",
+      "url": "./assets/runtime/earth.e300447217bd.js",
+      "sha256": "e300447217bdf8db9596039307945e678e4c76504a7802b041154fa81736fb93",
+      "bytes": 34081,
+      "gzipBytes": 11508,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -204,8 +204,8 @@
         },
         {
           "file": "js/expedition-globe.js",
-          "sha256": "fd075c65a798a5fc09d7f9c8f23fe12d36657d0ea9e2d7de093bc5a32ed150f0",
-          "bytes": 24576
+          "sha256": "e76a58989451c8bea1f271cb962d4e90849bad5ddb60aedae4efa00c071e0cdb",
+          "bytes": 26265
         }
       ]
     }

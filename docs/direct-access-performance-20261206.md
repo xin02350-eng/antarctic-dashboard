@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 235 automated checks cover cache boundaries, content integrity, failed installs,
+- 264 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -421,3 +421,13 @@ preserved. Foreground WebGL 2 preparation still performs its original three
 uploads; WebGL 1 retains its prior path. All 235 checks pass. Detailed operation
 traces, pixel comparisons and scope limits are in
 [hidden-texture-work-20261206.md](hidden-texture-work-20261206.md).
+
+## Earth preparation during weak-network switching
+
+Earth shader warming and fallback geography painting now wait for an eligible
+visible view. Hidden geography updates coalesce, and identical final revisions
+are not painted twice. Late full-quality maps still supersede queued fallback
+work. Parent visibility has a passive, deduplicated scroll fallback when
+IntersectionObserver is unavailable. All 264 checks pass; normal and fallback
+map pixels match the baseline on both measured WebGL versions. See
+[earth-preparation-20261206.md](earth-preparation-20261206.md).

@@ -55,7 +55,7 @@
     if(next!==current)nav.scrollLeft=next;
   }
   function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261206v" loading="eager"></iframe>`;}
-  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261206p" loading="eager"></iframe>`;}
+  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261206w" loading="eager"></iframe>`;}
   function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
   function overview() {
     const s=D.summary(rows,station),c=D.channels(station),r=s.latest;
@@ -223,23 +223,30 @@
   function observeEarth(){
     const frame=viewQuery('.earth-frame');if(!frame)return;
     const send=visible=>frame.contentWindow?.postMessage({type:'dms:earth-visibility',visible},location.origin);
-    const sync=()=>{const r=frame.getBoundingClientRect();send(!document.hidden&&document.documentElement.dataset.clientPortrait!=='true'&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight);};
+    let lastVisibility;
+    const measure=()=>{const r=frame.getBoundingClientRect();return !document.hidden&&document.documentElement.dataset.clientPortrait!=='true'&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;};
+    const sync=()=>{lastVisibility=measure();send(lastVisibility);};
     frame.onload=sync;sync();
-    if('IntersectionObserver' in window){earthObserver=new IntersectionObserver(sync,{threshold:0});earthObserver.observe(frame);}
+    if(typeof window.IntersectionObserver==='function'){earthObserver=new IntersectionObserver(sync,{threshold:0});earthObserver.observe(frame);}
+    else{const onScroll=()=>{if(measure()!==lastVisibility)sync();};window.addEventListener('scroll',onScroll,{passive:true});earthObserver={disconnect(){window.removeEventListener('scroll',onScroll);}};}
   }
-  function fieldVisibility(frame){
+  function fieldVisibility(frame,notify=true){
     const r=frame.getBoundingClientRect(), coveredTop=$('appHeader').getBoundingClientRect().bottom;
-    frame.contentWindow?.postMessage({type:'dms:field-visibility',visible:!document.hidden&&document.documentElement.dataset.clientPortrait!=='true'&&r.width>0&&r.height>0&&r.bottom>coveredTop&&r.top<innerHeight},location.origin);
+    const visible=!document.hidden&&document.documentElement.dataset.clientPortrait!=='true'&&r.width>0&&r.height>0&&r.bottom>coveredTop&&r.top<innerHeight;
+    if(notify)frame.contentWindow?.postMessage({type:'dms:field-visibility',visible},location.origin);
+    return visible;
   }
   function observeField(){
     const frame=viewQuery('.field-frame');if(!frame)return;
+    let lastVisibility;
     const sync=()=>{
-      fieldVisibility(frame);
+      lastVisibility=fieldVisibility(frame);
       const doc=frame.contentDocument, state=doc?.getElementById('polarScene')?.dataset.readyState;
       if(['ready','degraded','unavailable'].includes(state)||doc?.getElementById('sceneFallback')?.hidden===false)frame.closest('.mission-stage')?.classList.add('is-ready');
     };
     frame.onload=sync;sync();
-    if('IntersectionObserver' in window){fieldObserver=new IntersectionObserver(()=>fieldVisibility(frame),{threshold:0,rootMargin:`-${Math.ceil($('appHeader').getBoundingClientRect().height)}px 0px 0px 0px`});fieldObserver.observe(frame);}
+    if(typeof window.IntersectionObserver==='function'){fieldObserver=new IntersectionObserver(()=>fieldVisibility(frame),{threshold:0,rootMargin:`-${Math.ceil($('appHeader').getBoundingClientRect().height)}px 0px 0px 0px`});fieldObserver.observe(frame);}
+    else{const onScroll=()=>{if(fieldVisibility(frame,false)!==lastVisibility)lastVisibility=fieldVisibility(frame);};window.addEventListener('scroll',onScroll,{passive:true});fieldObserver={disconnect(){window.removeEventListener('scroll',onScroll);}};}
   }
   function instrumentChannels(){
     const gps=D.summary(rows,station).gps;
