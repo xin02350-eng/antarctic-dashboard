@@ -3,6 +3,61 @@
   'use strict';
   var host = document.getElementById('polarScene'), fallback = document.getElementById('sceneFallback');
   if (!host) return;
+  // A delayed script may arrive after its route was hidden. Keep that route cold
+  // without polling; the ordinary visible path still initializes synchronously.
+  var initialized = false, listening = false, pageActive = true, parentAllowed = true, disposed = false, bootObserver, pendingStation;
+  function canInitialize() {
+    if (disposed || !pageActive || document.hidden || !parentAllowed) return false;
+    try {
+      var frame = window.frameElement;
+      if (!frame) return true;
+      var bounds = frame.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.right > 0 && bounds.top < window.parent.innerHeight && bounds.left < window.parent.innerWidth;
+    } catch (error) { return true; }
+  }
+  function stopWaiting() {
+    if (bootObserver) bootObserver.disconnect();
+    if (!listening) return;
+    listening = false;
+    window.removeEventListener('message', bootVisibility);
+    window.removeEventListener('polar:station', rememberStation);
+    window.removeEventListener('resize', startScene);
+    window.removeEventListener('pagehide', bootHide);
+    window.removeEventListener('pageshow', bootShow);
+    document.removeEventListener('visibilitychange', startScene);
+  }
+  function startScene() {
+    if (initialized || !canInitialize()) return;
+    initialized = true;
+    stopWaiting();
+    initializeScene();
+    if (pendingStation) window.dispatchEvent(new CustomEvent('polar:station', { detail: pendingStation }));
+  }
+  function bootVisibility(event) {
+    if (event.origin !== window.location.origin || event.source !== window.parent || !event.data || event.data.type !== 'dms:field-visibility' || typeof event.data.visible !== 'boolean') return;
+    parentAllowed = event.data.visible;
+    startScene();
+  }
+  function rememberStation(event) { if (/^a0[123]$/.test(event.detail)) pendingStation = event.detail; }
+  function bootHide(event) { pageActive = false; if (!event.persisted) { disposed = true; stopWaiting(); } }
+  function bootShow() { pageActive = true; startScene(); }
+  startScene();
+  if (!initialized) {
+    listening = true;
+    window.addEventListener('message', bootVisibility);
+    window.addEventListener('polar:station', rememberStation);
+    window.addEventListener('resize', startScene);
+    window.addEventListener('pagehide', bootHide);
+    window.addEventListener('pageshow', bootShow);
+    document.addEventListener('visibilitychange', startScene);
+    try {
+      if (window.IntersectionObserver && window.frameElement) {
+        bootObserver = new window.IntersectionObserver(startScene);
+        bootObserver.observe(window.frameElement);
+      }
+    } catch (error) { /* Parent visibility messages remain available. */ }
+  }
+  function initializeScene() {
   var startupClock = typeof performance !== 'undefined' ? function () { return performance.now(); } : function () { return 0; };
   host.dataset.runtimeStartMs = startupClock().toFixed(1);
   var cameraProfile = new URLSearchParams(window.location.search).get('profile');
@@ -433,4 +488,5 @@
   window.addEventListener('pagehide', function () { if (activity) activity.page(false); updateActivity(); });
   window.addEventListener('pageshow', function () { if (activity) activity.page(!document.hidden); updateActivity(); });
   sceneInitialized = true; updateActivity();
+  }
 })();

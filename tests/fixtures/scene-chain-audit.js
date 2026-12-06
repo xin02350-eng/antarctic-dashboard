@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
   const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
   let contextAudit=query.has('contextAudit');
   if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit');}catch(error){}
@@ -24,13 +24,14 @@
     }
   });
   const earthAudit=location.pathname.endsWith('/globe-frame.html');
+  const fieldAudit=location.pathname.endsWith('/field-frame.html');
   function workState(kind){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();return {kind,start:performance.now(),active:document.getElementById('earthViewport')?.dataset.runtimeActive,displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};}
   if(earthAudit)Object.defineProperty(window,'EarthSurface',{configurable:true,set(api){
     const paint=api.texture;api.texture=function(...args){const entry=workState('paint');entry.inputs=Object.keys(args[2]||{}).filter(key=>args[2][key]).sort();earthWork.push(entry);try{return paint.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};
     Object.defineProperty(window,'EarthSurface',{value:api,writable:true,configurable:true});
   }});
   if(!uploadAudit&&parent!==window)try{uploadAudit=new URLSearchParams(parent.location.search).has('uploadAudit');}catch(error){}
-  if(pixelAudit||uploadAudit||earthAudit||contextAudit)document.addEventListener('load',event=>{
+  if(pixelAudit||uploadAudit||earthAudit||contextAudit||fieldAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
     if(contextAudit){
@@ -45,7 +46,8 @@
         if(!context)throw Error('WebGL1 unavailable in this pixel probe');
         args[0]={...params,canvas,context};
       }
-      const renderer=new Original(...args),render=renderer.render;let captured=false;
+      const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
+      const renderer=new Original(...args),render=renderer.render;creation.duration=performance.now()-creation.start;let captured=false;
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
       if(earthAudit){const compile=renderer.compile;renderer.compile=function(...args){const entry=workState('compile');earthWork.push(entry);try{return compile.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};}
@@ -78,12 +80,13 @@
     if(!document.body)return;
     if(!output){output=document.createElement('script');output.type='application/json';output.id='sceneChainAudit';document.body.appendChild(output);}
     const scene=document.querySelector('#polarScene,#earthViewport');
+    if(fieldAudit&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
     if(!firstScene&&scene?.dataset.readyState==='ready'){firstScene={...scene.dataset};firstReadyAt=performance.now();}
     const resources=performance.getEntriesByType('resource');
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
@@ -93,7 +96,7 @@
       for(const command of ['lose','restore']){const button=document.createElement('button');button.textContent=command==='lose'?'Test: lose field context':'Test: restore field context';button.addEventListener('click',()=>{const frame=document.querySelector('[data-route-page="dashboard"] iframe.field-frame');if(frame)frame.contentWindow.postMessage({type:'dms:audit-context-command',command},location.origin);else contextCommand(command);});controls.appendChild(button);}
       document.body.appendChild(controls);
     }
-    new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='data-ready-state'))report();}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state']});
+    new MutationObserver(()=>report()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state','data-static-transforms']});
     document.addEventListener('click',event=>{const route=event.target.closest('a[data-route]');if(!route)return;const change={view:route.dataset.route,start:performance.now()};changes.push(change);output?.removeAttribute('data-route-ready');function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');if(scene?.dataset.readyState==='ready'){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
     report();setInterval(report,1000);
   }

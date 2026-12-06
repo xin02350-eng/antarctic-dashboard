@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.102eb0573f3a.js",
-      "src": "./assets/runtime/app.102eb0573f3a.js",
-      "url": "./assets/runtime/app.102eb0573f3a.js",
-      "sha256": "102eb0573f3aeda4e5c0ed0dfe812ca7ddf6bc7faf6560031208e9b7cd3b496f",
+      "file": "assets/runtime/app.0f1c0e81e443.js",
+      "src": "./assets/runtime/app.0f1c0e81e443.js",
+      "url": "./assets/runtime/app.0f1c0e81e443.js",
+      "sha256": "0f1c0e81e44303685921e40029b6ec8ceb6fccacda42c9321044c85823f23f92",
       "bytes": 130698,
-      "gzipBytes": 41618,
+      "gzipBytes": 41619,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "84f4ed3c0b536521bbc2b6cbff0cc669a5a47e91b53effc19becf93665884f7c",
+          "sha256": "8dfdcd2a7f660690a28a1f51b54217f4e76a3741a6bdc71817136b1283d8ec97",
           "bytes": 60458
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.742cad19054f.js",
-      "src": "./assets/runtime/field.742cad19054f.js",
-      "url": "./assets/runtime/field.742cad19054f.js",
-      "sha256": "742cad19054f1ee379d0b34aa55e36cf3bc954f65a9bd2aff2c47d50c79b9aae",
-      "bytes": 72891,
-      "gzipBytes": 21794,
+      "file": "assets/runtime/field.a158eb658c04.js",
+      "src": "./assets/runtime/field.a158eb658c04.js",
+      "url": "./assets/runtime/field.a158eb658c04.js",
+      "sha256": "a158eb658c04569062dcf60ad7f30c3d3bb5975f3bb3f60e0d15a9463b6fe41d",
+      "bytes": 75029,
+      "gzipBytes": 22242,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -154,8 +154,8 @@
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "af5ac16d0c62b270e8fff951fb4fa246c8458c601dd7a1080ae0b1a3ba32971f",
-          "bytes": 33808
+          "sha256": "e0a89d24b051dff466e0d5178b9664ce1f4f14d2a0b549650bf0ed93c86a637a",
+          "bytes": 36579
         },
         {
           "file": "js/field-frame.js",
