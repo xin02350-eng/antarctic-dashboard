@@ -15,10 +15,10 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.d4aa8ca0b882.js",
-      "src": "./assets/runtime/app.d4aa8ca0b882.js",
-      "url": "./assets/runtime/app.d4aa8ca0b882.js",
-      "sha256": "d4aa8ca0b882c2cf5c7305b7a90a2bac20ae26cc215360a08cc93a4672d3a32b",
+      "file": "assets/runtime/app.a405e7e4cf8d.js",
+      "src": "./assets/runtime/app.a405e7e4cf8d.js",
+      "url": "./assets/runtime/app.a405e7e4cf8d.js",
+      "sha256": "a405e7e4cf8da8e014712c360366aee1dd3bf39a990f4ef3232de15ad8bc9e95",
       "bytes": 136147,
       "gzipBytes": 42875,
       "sources": [
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "f635270d2e2c167005eb669a02eb2a0689c23f785c8c40f471864a8917556a70",
+          "sha256": "ce5b6b8eb30642947ad97f377c8df8a902f1b68a049639b7fdcf4315cc38d6df",
           "bytes": 60558
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.64d2abea99bc.js",
-      "src": "./assets/runtime/field.64d2abea99bc.js",
-      "url": "./assets/runtime/field.64d2abea99bc.js",
-      "sha256": "64d2abea99bc11ab5ce21032e827b796e33672775551585a75c2055cd6e75963",
-      "bytes": 83373,
-      "gzipBytes": 24632,
+      "file": "assets/runtime/field.92445087a22e.js",
+      "src": "./assets/runtime/field.92445087a22e.js",
+      "url": "./assets/runtime/field.92445087a22e.js",
+      "sha256": "92445087a22e93db4efd7ab919165f5840fb3453635b82ad9ad76b97c8c05902",
+      "bytes": 84338,
+      "gzipBytes": 24884,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -159,8 +159,8 @@
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "1a11e307c181ccd58b19fbe5614628b0501505c0f778e7b95428644e60013f99",
-          "bytes": 37638
+          "sha256": "2886878ad25d111910c039f01a53258b75228449126f72b4cd94f795cc4d1173",
+          "bytes": 39092
         },
         {
           "file": "js/field-frame.js",
