@@ -409,4 +409,4 @@ Published as `8d26d82b604ab08bdc3ff8cdb45db02ed1c8a336`; Pages run
 field `91e23c500a55`, unchanged Earth `80768ba71f35`, and worker
 `53011ffad8d945abf9e9`. Live browser acceptance verified that field bundle with
 ready quality, network ready and mission restoration, with no captured console
-errors. No local probe server remains running after acceptance.
+errors. The current startup probe server was stopped after acceptance.
