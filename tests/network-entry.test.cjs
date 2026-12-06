@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const shell = require('../js/polar-shell.js');
-const source = fs.readFileSync(path.join(__dirname, '../network.html'), 'utf8');
+// The original entry is retained intact; the direct modern shell is checked in
+// home-entry.test.cjs, including navigation away from its initial route.
+const source = fs.readFileSync(path.join(__dirname, '../network-legacy.html'), 'utf8');
 const entry = source.match(/<script id="network-entry">([\s\S]*?)<\/script>/)[1];
 
 function route({ width = 1280, height = 720, coarse = false, search = '', replace = true } = {}) {

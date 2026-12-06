@@ -17,7 +17,7 @@ setting changes are part of this work.
 - Register the optional desktop scene cache only after a settled scene, an
   eight-second head start for initial switching/preloads, and an idle callback.
   Skip registration for mobile, hidden pages, data saver, 2G and unsupported APIs.
-- Cache 22 explicitly listed static resources, about 7.97 MB uncompressed,
+- Cache 22 explicitly listed static resources, about 7.86 MB uncompressed,
   including the complete shell, scene documents, pinned Three/chart runtimes and
   original textures. Never intercept observation JSON, latest feeds, uploads,
   APKs, unknown paths or external services.
@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 197 automated checks cover cache boundaries, content integrity, failed installs,
+- 205 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -72,3 +72,38 @@ an accessible hosting destination supplied or approved by the user.
 Implementation references: [HTML preload keys](https://html.spec.whatwg.org/),
 [Service worker caching](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching),
 [Worker update cache policy](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache).
+
+## Direct entry follow-up
+
+The normal desktop root previously downloaded a retired home and navigated to
+`expedition.html` before the actual mission could start. Its speculative requests
+still downloaded the retired ThreeGlobe library and font: 178,949 encoded bytes
+in the controlled browser run. It also referenced external Google font services.
+The `network.html` bookmark similarly loaded an old document before redirecting.
+
+Both entries now derive their complete modern DOM, styles and app runtime from
+`expedition.html`. Ordinary desktop and landscape-client visits stay on their
+initial entry. The network bookmark starts the Earth preload lane immediately.
+Its fixed entry view applies only while the URL is `network.html`; later SPA
+navigation and Back/Forward remain free to select other views and stations.
+
+The previous files are retained as `index-legacy.html` and `network-legacy.html`.
+Exact opt-out (`legacy=1`) and the previous narrow mouse-window policy still
+select them. Original content hashes are checked after line-ending normalization;
+the shared legacy shell understands the retained filenames. Mobile layout and
+the APK are not redesigned or rebuilt.
+
+Browser acceptance at the same 120 ms / 10 Mbps test setting confirms direct root
+and network loading, the original view/body, three station parameters, the global
+globe query, narrow-window fallback, language, cache reopening, node selection,
+mission/network switching, analysis totals, Back and bookmark-view restoration.
+The root sample removed a top-level document navigation and reduced entry HTML
+transfer from about 22.3 KB (two documents) to about 2.4 KB; network entry HTML
+fell from about 13.2 KB to about 2.4 KB. The initial root trace
+no longer requested the retired library or font. This reduces entry overhead; the
+original full-quality 3D texture bytes and GPU initialization remain necessary.
+
+Build/verification order: runtime bundles, `build-home-entry.cjs`, then scene
+cache. CI checks all generated entries against the canonical app and verifies
+their actual hashes. Scene runtimes, model geometry, textures, camera settings,
+visible layout/copy and data behavior remain unchanged in this follow-up.

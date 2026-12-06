@@ -5,11 +5,13 @@
   else api.start(root.document, root);
 })(typeof window === 'undefined' ? globalThis : window, function () {
   'use strict';
+  function originalFile(file){return (file||'index.html').replace(/^(index|network)-legacy\.html$/,'$1.html');}
   function isMobileClient(win) {
     if (new URLSearchParams(win.location.search || '').get('client') === 'mobile') return true;
     return !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches && Math.min(win.innerWidth, win.innerHeight) <= 768);
   }
   function desktopRoute(file, query, mobile) {
+    file=originalFile(file);
     var params = new URLSearchParams(query || '');
     if (params.get('legacy') === '1') return null;
     var view = (file || 'index.html').replace(/\.html$/, '').replace(/-a0[23]$/, '');
@@ -30,7 +32,7 @@
   }
   function mount(doc, win) {
     if (doc.querySelector('.polar-shell')) return;
-    var file = win.location.pathname.split('/').pop() || 'index.html';
+    var file = originalFile(win.location.pathname.split('/').pop());
     if (file === 'observatory.html' || file === 'test.html') return;
     var desktop = win.matchMedia('(min-width: 769px)');
     // Only legacy/diagnostic desktop surfaces need the presentation shell.

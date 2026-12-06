@@ -12,6 +12,7 @@ on:
       - 'scripts/build-runtime-bundles.cjs'
       - 'scripts/build-observation-feeds.cjs'
       - 'scripts/build-scene-cache.cjs'
+      - 'scripts/build-home-entry.cjs'
       - 'scene-cache-worker.js'
       - 'tests/runtime-bundles.test.cjs'
       - 'data.json'
@@ -55,8 +56,9 @@ jobs:
       - name: Verify runtime bundles and entry URLs
         run: |
           node scripts/build-runtime-bundles.cjs --check
+          node scripts/build-home-entry.cjs --check
           node scripts/build-scene-cache.cjs --check
-          node --test tests/runtime-bundles.test.cjs tests/scene-cache.test.cjs tests/observation-performance.test.cjs tests/presentation-performance.test.cjs tests/static-transforms.test.cjs tests/terrain-hash-cache.test.cjs tests/chart-maintenance.test.cjs
+          node --test tests/runtime-bundles.test.cjs tests/home-entry.test.cjs tests/scene-cache.test.cjs tests/observation-performance.test.cjs tests/presentation-performance.test.cjs tests/static-transforms.test.cjs tests/terrain-hash-cache.test.cjs tests/chart-maintenance.test.cjs
 
       - name: Build latest-observation feeds
         # Feeds are regenerated from this checkout, including data-only releases.
