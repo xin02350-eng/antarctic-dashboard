@@ -2,28 +2,52 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PresentationPreload=api;})(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   function create(env,station){
-    const images=new Map(),attempts=new Map();let queued=null,settled=false,stopped=false;
+    const images=new Map(),attempts=new Map(),primed=new Set();let queued=null,settled=false,stopped=false,waiting=false,deadline=0;
     function eligible(){const n=env.navigator||{};return !stopped&&!env.document.hidden&&!env.ExpeditionClient?.mobile&&!n.connection?.saveData&&!['slow-2g','2g'].includes(n.connection?.effectiveType);}
     function attempt(key,work){const now=Date.now();if(attempts.has(key)&&now-attempts.get(key)<10000)return;attempts.set(key,now);try{Promise.resolve(work()).catch(()=>{});}catch(error){}}
+    function photos(node=station()){
+      if(node!=='a01'||!env.Image)return;
+      for(const source of ['./assets/hardware/01-2.jpg','./assets/hardware/01-3.jpg']){
+        if(images.has(source)||attempts.has(source)&&Date.now()-attempts.get(source)<10000)continue;attempts.set(source,Date.now());const image=new env.Image();images.set(source,image);image.decoding='async';image.fetchPriority='low';image.src=source;
+        image.decode?.().catch(()=>images.delete(source));
+      }
+    }
     function intent(view,node=station()){
       if(!eligible())return;
       if(['analysis','telemetry'].includes(view))attempt('history:'+node,()=>env.ObservationLoader?.warm(node));
       if(view==='sensors')attempt('charts',()=>env.ExpeditionDependencies?.warm('charts'));
       if(view==='location')attempt('map',()=>env.ExpeditionDependencies?.warm('map'));
       if(['network','globe'].includes(view))attempt('earth',()=>env.ExpeditionPreload?.('network',true));
-      if(view==='hardware')attempt('instrument',()=>env.ExpeditionPreload?.('dashboard',true));
-      if(view==='hardware'&&node==='a01'&&env.Image)for(const source of ['./assets/hardware/01-2.jpg','./assets/hardware/01-3.jpg']){
-        if(images.has(source)||attempts.has(source)&&Date.now()-attempts.get(source)<10000)continue;attempts.set(source,Date.now());const image=new env.Image();images.set(source,image);image.decoding='async';image.fetchPriority='low';image.src=source;
-        image.decode?.().catch(()=>images.delete(source));
-      }
+      if(['dashboard','hardware'].includes(view))attempt('instrument',()=>env.ExpeditionPreload?.('dashboard',true));
+      if(view==='hardware')photos(node);
+    }
+    function visibleScene(){
+      const frame=env.document.querySelector?.('.route-page:not([hidden]) .field-frame:not([hidden]),.route-page:not([hidden]) .earth-frame:not([hidden])');
+      if(!frame){const page=env.document.querySelector?.('.route-page:not([hidden])');return {view:null,ready:page?.dataset.observationState!=='loading'};}
+      const earth=frame.classList.contains('earth-frame');
+      try{const state=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene')?.dataset.readyState;return {view:earth?'network':'dashboard',ready:['ready','degraded','unavailable'].includes(state)};}
+      catch(error){return {view:earth?'network':'dashboard',ready:false};}
+    }
+    function queue(work){
+      if(queued||!eligible()||!visibleScene().ready)return;
+      const idle=typeof env.requestIdleCallback==='function';queued={idle,id:idle?env.requestIdleCallback(()=>{queued=null;if(eligible()&&visibleScene().ready)work();},{timeout:3000}):env.setTimeout(()=>{queued=null;if(eligible()&&visibleScene().ready)work();},300)};
+    }
+    function remaining(){for(const view of ['sensors','network','hardware','location','telemetry'])intent(view);}
+    function primary(view){
+      if(primed.has(view)){remaining();return;}
+      waiting=true;let finished=false;
+      const finish=()=>{if(finished||stopped)return;finished=true;waiting=false;if(deadline)env.clearTimeout(deadline);deadline=0;primed.add(view);queue(remaining);};
+      if(typeof env.setTimeout==='function')deadline=env.setTimeout(finish,1500);
+      attempts.set(view==='dashboard'?'instrument':'earth',Date.now());
+      try{Promise.resolve(env.ExpeditionPreload?.(view,true)).then(finish,finish);}catch(error){finish();}
     }
     function schedule(){
-      if(!settled||!eligible()||queued)return;
-      const run=()=>{queued=null;if(!eligible())return;for(const view of ['sensors','network','hardware','location','telemetry'])intent(view);};
-      const idle=typeof env.requestIdleCallback==='function';queued={idle,id:idle?env.requestIdleCallback(run,{timeout:3000}):env.setTimeout(run,300)};
+      if(!settled||!eligible()||queued||waiting)return;
+      const scene=visibleScene();if(!scene.ready)return;if(scene.view)primed.add(scene.view);
+      queue(()=>{intent('sensors');primary(visibleScene().view==='network'?'dashboard':'network');photos();});
     }
     function ready(){settled=true;schedule();env.SceneCache?.ready();}
-    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);queued=null;images.clear();}
+    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();}
     return {intent,ready,resume(){schedule();if(settled)env.SceneCache?.ready();},dispose};
   }
   return {create};

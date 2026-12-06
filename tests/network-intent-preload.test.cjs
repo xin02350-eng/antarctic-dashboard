@@ -26,6 +26,11 @@ test('no speculative downloads or renderer is created before navigation intent',
   for(const route of ['dashboard','hardware','sensors','telemetry','analysis','location','download',null])h.emit('pointerover',route);
   h.emit('focusin','network',{target:{}});assert.equal(h.links.length,0);
 });
+test('inline scene readiness shares existing links and settles on every preload completion',async()=>{
+  const h=harness(),ready=h.window.ExpeditionPreload('network',true);assert.equal(h.links.length,4);let finished=false;ready.then(()=>{finished=true;});await Promise.resolve();assert.equal(finished,false);
+  h.links.slice(0,3).forEach(link=>link.onload());await Promise.resolve();assert.equal(finished,false);h.links[3].onerror();assert.deepEqual(Array.from(await ready),[true,true,true,false]);
+  const second=h.window.ExpeditionPreload('network');assert.equal(h.links.length,4);assert.deepEqual(Array.from(await second),[true,true,true,false]);assert.ok(h.links.every(link=>link.fetchPriority==='high'));
+});
 test('mouse, pen, touch press and keyboard intent warm the same original globe resources',()=>{
   for(const [type,pointerType] of [['pointerover','mouse'],['pointerover','pen'],['pointerdown','touch'],['focusin','']]){
     const h=harness();h.emit(type,'network',{pointerType});assert.equal(h.links.length,4);

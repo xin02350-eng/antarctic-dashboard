@@ -270,6 +270,7 @@
     if(status==='error')draft.insertAdjacentHTML('afterbegin',`<div class="error-banner" role="alert">${t('未能读取观测数据，当前不展示过期读数。','Could not read data. Stale readings have been cleared.')} <button data-action="refresh">${t('重试','Retry')}</button></div>`);
     if(preserveCharts)preserveChartSurfaces(draft);
     viewRoot=window.ExpeditionView.route($('view'),active);
+    viewRoot.dataset.observationState=status;
     window.ExpeditionView.render(viewRoot,draft.innerHTML);
     renderedView=active;
     observeEarth();observeField();
@@ -279,6 +280,7 @@
     finishSurfaces();
     window.ExpeditionAtmosphere?.setView(active);
     tick();
+    if(status!=='loading')presentation?.resume();
   }
   function chartLoadState(canvas,state){
     const host=canvas?.parentElement;if(!host)return;
