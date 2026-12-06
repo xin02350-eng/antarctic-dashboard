@@ -1,0 +1,4 @@
+# Keep unmodified vendor distributions byte-identical across Windows and Linux.
+/assets/vendor/leaflet-1.9.4/* -text
+/assets/vendor/chart-4.6.2/* -text
+/assets/vendor/leaflet-1.9.4/leaflet.css whitespace=cr-at-eol

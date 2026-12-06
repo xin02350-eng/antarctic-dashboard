@@ -29,7 +29,8 @@ test('detected and explicit phones keep the shared landscape client without a re
 test('network bookmarks have the same current body and no legacy map dependencies',()=>{
   assert.equal(read('network.html').replace(marker,'').replace(entranceFor('network.html'),''),read('expedition.html'));
   assertCurrentBundle('network.html','app');assert.doesNotMatch(read('network.html'),/unpkg\.com|cdn\.jsdelivr|three-globe\.min\.js/);
-  assert.equal(crypto.createHash('sha256').update(read('network-legacy.html')).digest('hex'),'ba13456af919d466b71f2e2ae07c16699470248cfa93dd3400429feb3cc5a69a');
+  const retained=read('network-legacy.html').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.css','https://unpkg.com/leaflet/dist/leaflet.css').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.js','https://unpkg.com/leaflet/dist/leaflet.js');
+  assert.equal(crypto.createHash('sha256').update(retained).digest('hex'),'ba13456af919d466b71f2e2ae07c16699470248cfa93dd3400429feb3cc5a69a');
   assert.deepEqual(route({file:'network.html',search:'?station=a02'}),[]);
   assert.deepEqual(route({file:'network.html',width:640,search:'?station=a03'}),['./network-legacy.html?station=a03']);
 });
