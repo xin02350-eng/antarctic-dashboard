@@ -30,17 +30,17 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
   elements.polarScene.dataset.horizontalOffset = '0.18';
   const buttons = ['wide', 'close', 'top'].map(view => element({ view }));
   const windowEvents = new Map(), documentEvents = new Map(), mediaEvents = new Map(), frames = new Map();
-  const messages = [], motionEvents = [], paints = [], cancellations = [];
+  const messages = [], motionEvents = [], paints = [], cancellations = [], brandOps = [];let brandImage;
   let sequence = 0, time = 0, environmentStatus, restores = 0, renderer, prepared = 0, reflected = 0, reflectionPending = false;
   let resources = { panorama: 'loading', snow: 'loading', crust: 'loading' };
   const parent = { postMessage(message, origin) { messages.push({ ...message, origin, paints: paints.length }); } };
   const media = { matches: reduced, addEventListener(type, handler) { mediaEvents.set(type, handler); } };
-  const context2d = { save() {}, restore() {}, scale() {}, fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() {},
+  const context2d = { save() {}, restore() {}, scale() {}, fillRect(x,y,w,h) { if(w===1024&&h===1024)brandOps.push('clear'); }, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() { brandOps.push('fallback'); }, drawImage() { brandOps.push('brand'); },
     createRadialGradient: () => ({ addColorStop() {} }) };
   const document = {
     hidden: false, documentElement: { dataset: {} },
     getElementById(id) { return elements[id]; },
-    createElement() { return { width: 0, height: 0, getContext: () => context2d }; },
+    createElement(tag) { if(tag==='img'){brandImage={naturalWidth:1254};return brandImage;}return { width: 0, height: 0, getContext: () => context2d }; },
     querySelectorAll() { return buttons; },
     addEventListener(type, handler) { documentEvents.set(type, handler); }
   };
@@ -84,7 +84,8 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
     cancelAnimationFrame(id) { cancellations.push(id); frames.delete(id); }
   });
   return {
-    elements, buttons, messages, paints, motionEvents, media, frames, cancellations,
+    elements, buttons, messages, paints, motionEvents, media, frames, cancellations,brandOps,
+    brandLoaded(){brandImage.onload();},brandFailed(){brandImage.onerror();},station(value){windowEvents.get('polar:station')({detail:value});},
     renderer: () => renderer, restores: () => restores, prepared: () => prepared,
     failPaint(value) { paintError = value; },
     status(next) { if (resources.panorama !== 'ready' && next.panorama === 'ready') reflectionPending = true;
@@ -99,6 +100,21 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
 }
 const refining = { panorama: 'ready', snow: 'loading', crust: 'loading' };
 const ready = { panorama: 'ready', snow: 'ready', crust: 'ready' };
+
+test('unchanged station metadata keeps the shared brand texture intact while real artwork replaces its fallback once',()=>{
+  const h=sceneHarness({reduced:true});assert.deepEqual(h.brandOps,['clear','fallback']);h.station('a02');assert.deepEqual(h.brandOps,['clear','fallback']);
+  h.brandLoaded();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);h.status(ready);h.frame();
+  let printMap;h.paints[0].station.traverse(node=>{if(node.material?.customProgramCacheKey?.()==='polar-direct-print-v2')printMap=node.material.map;});assert.ok(printMap);const version=printMap.version;
+  const operations=h.brandOps.slice();h.station('a03');h.frame();h.brandLoaded();h.frame();assert.deepEqual(h.brandOps,operations);assert.equal(printMap.version,version,'unchanged ink must not trigger another GPU upload');assert.equal(h.elements.polarScene.dataset.brandStation,'DMS–A03');assert.equal(h.frames.size,0);
+});
+test('missing or late branding prepares fallback text before the first visible frame and replaces it once on success',()=>{
+  const h=sceneHarness({reduced:true});h.brandFailed();assert.deepEqual(h.brandOps,['clear','fallback']);h.status(ready);h.frame();assert.deepEqual(h.brandOps,['clear','fallback']);
+  h.station('a02');h.frame();assert.deepEqual(h.brandOps,['clear','fallback']);h.brandLoaded();h.frame();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.elements.polarScene.dataset.brandStatus,'ready');
+});
+test('hidden branding retains its original paint behavior and resumes without repainting unchanged art',()=>{
+  const h=sceneHarness({reduced:true});h.hidden(true);h.brandLoaded();h.status(ready);assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.frames.size,0);
+  h.hidden(false);h.frame();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.elements.polarScene.dataset.qualityState,'ready');
+});
 
 test('the first visible frame is fully textured instead of progressively revealing unfinished materials', () => {
   const h = sceneHarness();

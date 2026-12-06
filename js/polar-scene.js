@@ -141,10 +141,12 @@
   var decalCanvas = document.createElement('canvas'); decalCanvas.width = decalCanvas.height = 1024;
   var decalContext = decalCanvas.getContext('2d'), decalTexture = new T.CanvasTexture(decalCanvas); decalTexture.encoding = T.sRGBEncoding;
   if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) decalTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  var brandImage = document.createElement('img'), brandImageReady = false, decalStation = 'DMS–A01';
+  var brandImage = document.createElement('img'), brandImageReady = false, decalStation = 'DMS–A01', paintedBrandReady = null;
   function setDecal(name) {
     decalStation = name;
     host.dataset.brandStation = name;
+    // Station metadata changes, but the four faces share the same artwork.
+    if (paintedBrandReady === brandImageReady) return;
     decalContext.fillStyle = '#ffffff'; decalContext.fillRect(0, 0, 1024, 1024);
     if (brandImageReady) {
       var sourceScale = brandImage.naturalWidth / 1254;
@@ -161,6 +163,7 @@
       decalContext.fillText('寒域智测', 68, 565); decalContext.restore();
     }
     decalTexture.needsUpdate = true;
+    paintedBrandReady = brandImageReady;
   }
   setDecal(decalStation);
   m.decal = mat(0x24495e, 0.04, 0.56); m.decal.map = decalTexture;
