@@ -90,3 +90,13 @@ every constructor/resize operation, cancel every background download, guarantee
 every computer's frame rate, or make an unreachable first origin reachable.
 No domestic hosting or domain was added. Temporary browser overrides were
 restored, and no screenshots were committed.
+
+## Release acceptance
+
+Feature commit `90007938` was pushed after the data merge as
+`3ba226b4f34ca7c1fabc0aa64b376c3c6c893995`; Pages run `47658396970` succeeded.
+Public entries verified app `82be29027e0a`, Earth `e300447217bd`, unchanged field
+`6234728ed0a7`, and worker `c4d12a54485d0bf67e08`. Live acceptance verified that
+exact Earth bundle ready, polar-view selection, mission ready and network
+restoration, with no captured console errors. The public network displayed
+16,573 records. The current loopback probe server was stopped.
