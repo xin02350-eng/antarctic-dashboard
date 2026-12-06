@@ -43,3 +43,9 @@ No server/domain/routing changes. Domestic first-origin limits remain documented
 ## Rejected bootstrap-priority experiment
 
 The ES5 compatibility bootstrap must remain separate from the modern bundle. Raising its script priority was tested but restored: it already completed before other blocking dependencies. Network mapped-ready samples were before 4187.7/4166.0/4189.5 ms and candidate 4166.0/4203.9/4212.7 ms; no stable improvement. FCP varied by tens of milliseconds (1000/1008/1040 versus 968/976/1012). The final entry keeps the original bootstrap tag and execution order.
+
+## Published acceptance
+
+Feature `5316dd44` merged current observations and was published as `0b217745ca0fb9bb09d7fdc9baf03ea18d7ade00`. Pages run `47708057392`, job `146267046099`, completed all verification/artifact/deployment steps successfully. Public entry/frame/worker responses were HTTP 200 with the expected app, field and worker versions.
+
+Live browser confirmed app `a405e7e4cf8d` and field `92445087a22e`, ready branding and full-quality Mission. Close view was retained across ready Network and back; A02 selection retained the station-reuse capability and reached ready/full quality with DMS–A02 branding. Captured public-page errors were empty. No fixture imports exist in production; temporary tabs closed, test overrides reset and local probe stopped.
