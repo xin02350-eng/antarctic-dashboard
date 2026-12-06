@@ -42,7 +42,7 @@ function harness(options = {}) {
       mipmaps: texture.generateMipmaps, version: texture.version });
     if (options.preupload === 'throws') throw new Error('Optional upload unavailable');
   };
-  const api = environment.create(mock, renderer, scene,
+  const api = (options.environment || environment).create(mock, renderer, scene,
     state => statuses.push(state), accumulation, {
       quality: { tier: 'balanced', terrainSegments: 64 },
       canPreupload: options.canPreupload,
@@ -83,6 +83,42 @@ function assertDetailConfiguration(texture, repeat, anisotropy = 8) {
   assert.equal(texture.format, T.RGBAFormat); assert.equal(texture.type, T.UnsignedByteType);
   assert.deepEqual(texture.offset.toArray(), [0, 0]); assert.equal(texture.rotation, 0);
 }
+
+function standardShader(){return {vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};}
+test('shared bump center reuses raw red before decoding without changing offset samples or global chunks',()=>{
+  const map=T.ShaderChunk.map_fragment,bump=T.ShaderChunk.bumpmap_pars_fragment,h=harness();h.finish();
+  for(const material of [h.snow,h.apron,h.accumulation]){
+    const shader=standardShader();material.onBeforeCompile(shader,{});
+    assert.ok(shader.fragmentShader.startsWith('float polarSharedBumpRed;'));
+    assert.ok(shader.fragmentShader.indexOf('polarSharedBumpRed = texelColor.x;')<shader.fragmentShader.indexOf('texelColor = mapTexelToLinear( texelColor );'));
+    assert.ok(shader.fragmentShader.includes('float Hll = bumpScale * polarSharedBumpRed;'));
+    assert.ok(!shader.fragmentShader.includes('texture2D( bumpMap, vUv ).x'));
+    assert.ok(shader.fragmentShader.includes('texture2D( bumpMap, vUv + dSTdx ).x - Hll'));
+    assert.ok(shader.fragmentShader.includes('texture2D( bumpMap, vUv + dSTdy ).x - Hll'));
+    assert.equal(material.map,material.bumpMap);
+  }
+  assert.equal(T.ShaderChunk.map_fragment,map);assert.equal(T.ShaderChunk.bumpmap_pars_fragment,bump);
+});
+test('sample reuse composes original hooks and separates shared/distinct textures in dynamic program keys',()=>{
+  const h=harness(),material=h.accumulation,renderer={};let calls=0;
+  material.userData.revision='first';material.customProgramCacheKey=function(){return 'custom:'+this.userData.revision;};
+  material.onBeforeCompile=function(shader,passed){assert.equal(this,material);assert.equal(passed,renderer);calls++;shader.fragmentShader='/* retained hook */\n'+shader.fragmentShader;};
+  h.finish();const shared=material.customProgramCacheKey(),shader=standardShader();material.onBeforeCompile(shader,renderer);assert.equal(calls,1);assert.ok(shader.fragmentShader.includes('/* retained hook */'));assert.ok(shared.startsWith('custom:first|'));
+  material.userData.revision='second';assert.ok(material.customProgramCacheKey().startsWith('custom:second|'));
+  material.bumpMap=material.map.clone();const distinct=standardShader();material.onBeforeCompile(distinct,renderer);assert.ok(!distinct.fragmentShader.includes('polarSharedBumpRed'));assert.notEqual(material.customProgramCacheKey(),shared);
+  material.bumpMap=material.map;material.userData.revision='first';assert.equal(material.customProgramCacheKey(),shared);
+});
+test('older contexts, other revisions and mobile preserve the original sampling shaders',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../js/polar-environment.js'),'utf8');
+  const variants=[{webgl2:false},{revision:'future'}];
+  for(const mobile of [{document:{documentElement:{dataset:{client:'mobile'}}},location:{search:''}},{document:{documentElement:{dataset:{}}},location:{search:'?client=mobile'}}]){
+    const module={exports:{}};require('node:vm').runInNewContext(source,{module,window:mobile});variants.push({environment:module.exports});
+  }
+  for(const options of variants){const h=harness(options);h.finish();for(const material of [h.snow,h.apron,h.accumulation]){const shader=standardShader();material.onBeforeCompile(shader,{});assert.ok(!shader.fragmentShader.includes('polarSharedBumpRed'));}}
+});
+test('custom hooks that replace map includes keep their original shader without an unassigned shared value',()=>{
+  const h=harness();h.accumulation.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','/* custom map */');};h.finish();const shader=standardShader();h.accumulation.onBeforeCompile(shader,{});assert.ok(shader.fragmentShader.includes('/* custom map */'));assert.ok(!shader.fragmentShader.includes('polarSharedBumpRed'));
+});
 
 test('r128 polar color and bump reuse exactly three unchanged source texture objects', () => {
   const h = harness(); h.finish();

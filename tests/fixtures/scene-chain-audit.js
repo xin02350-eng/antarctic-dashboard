@@ -102,6 +102,7 @@
       const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
       const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false;
       if(pixelAudit&&fieldAudit)window.addEventListener('polar:station',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');});
+      if(pixelAudit&&fieldAudit)document.addEventListener('click',event=>{if(event.target?.closest?.('[data-view]')){captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');}},true);
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
       if(earthAudit){const compile=renderer.compile;renderer.compile=function(...args){const entry=workState('compile');earthWork.push(entry);try{return compile.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};}

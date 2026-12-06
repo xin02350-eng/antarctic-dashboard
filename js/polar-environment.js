@@ -88,6 +88,25 @@
       var bump = texture.clone(); bump.encoding = T.LinearEncoding; bump.needsUpdate = true;
       return bump;
     }
+    function reuseBumpCenter(material) {
+      if (T.REVISION !== '128' || !renderer.capabilities || renderer.capabilities.isWebGL2 !== true || !material.map || material.map !== material.bumpMap) return;
+      if (typeof window !== 'undefined' && (window.document && window.document.documentElement.dataset.client === 'mobile' || /(?:^|[?&])client=mobile(?:&|$)/.test(window.location && window.location.search || ''))) return;
+      var map = T.ShaderChunk.map_fragment, bump = T.ShaderChunk.bumpmap_pars_fragment;
+      var decode = 'texelColor = mapTexelToLinear( texelColor );', center = 'texture2D( bumpMap, vUv ).x';
+      if (map.indexOf(decode) === -1 || bump.indexOf(center) === -1) return;
+      map = map.replace(decode, 'polarSharedBumpRed = texelColor.x;\n\t' + decode);
+      bump = bump.replace(center, 'polarSharedBumpRed');
+      var compile = material.onBeforeCompile, key = material.customProgramCacheKey, defaultKey = T.Material.prototype.customProgramCacheKey;
+      material.onBeforeCompile = function (shader) {
+        compile.apply(this, arguments);
+        if (!this.map || this.map !== this.bumpMap || shader.fragmentShader.indexOf('#include <map_fragment>') === -1 || shader.fragmentShader.indexOf('#include <bumpmap_pars_fragment>') === -1) return;
+        // The shared r128 texture yields the same raw red at vUv. Save it before
+        // color decoding; retain both offset samples and all normal arithmetic.
+        shader.fragmentShader = 'float polarSharedBumpRed;\n' + shader.fragmentShader.replace('#include <map_fragment>', map).replace('#include <bumpmap_pars_fragment>', bump);
+      };
+      material.customProgramCacheKey = function () { return (key === defaultKey ? compile.toString() : key.call(this)) + '|polar-shared-bump:' + (!!this.map && this.map === this.bumpMap); };
+      material.needsUpdate = true;
+    }
     function uploadReadyTexture(texture) {
       // Upload the original ready image while the other downloads are pending,
       // instead of making the first visible draw upload every large map at once.
@@ -133,6 +152,7 @@
       accumulationMaterial.map = texture;
       var bump = bumpTexture(texture);
       accumulationMaterial.bumpMap = bump; accumulationMaterial.bumpScale = 0.035;
+      reuseBumpCenter(accumulationMaterial);
       accumulationMaterial.needsUpdate = true; uploadReadyTexture(texture); status('crust', 'ready');
     }, function () { status('crust', 'error'); }); }
 
@@ -190,6 +210,7 @@
       var bump = bumpTexture(texture);
       snowMaterial.bumpMap = bump; snowMaterial.bumpScale = 0.035; snowMaterial.needsUpdate = true;
       apronMaterial.bumpMap = bump; apronMaterial.bumpScale = 0.035; apronMaterial.needsUpdate = true;
+      reuseBumpCenter(snowMaterial); reuseBumpCenter(apronMaterial);
       uploadReadyTexture(texture);
       status('snow', 'ready');
     }, function () { status('snow', 'error'); }); }

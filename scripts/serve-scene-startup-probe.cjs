@@ -4,9 +4,9 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'..');
 const entries=['index.html','network.html','expedition.html','field-frame.html','globe-frame.html','observatory.html'];
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0}={}){
+function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,failSnowWebp=false,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0}={}){
   if(!/^[a-f0-9]{7,40}$/.test(before))throw Error('Use an explicit Git commit hash for --before.');
-  const audit=fs.readFileSync(path.join(root,'tests/fixtures/scene-chain-audit.js'),'utf8');
+  const audit=fs.readFileSync(path.join(root,'tests/fixtures/scene-chain-audit.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'tests/fixtures/scene-gpu-audit.js'),'utf8');
   const baseline=new Map([...entries,'js/polar-scene.js'].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root})]));
   const server=http.createServer((req,res)=>{
     const match=/^\/(run\d+|before\d+|after\d+)\/(.*)$/.exec(new URL(req.url,'http://localhost').pathname);
@@ -15,6 +15,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
     if(file==='scene-cache-worker.js'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failEarthSurface&&file==='assets/geo/earth-surface-v1.webp'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failBrand&&file==='assets/polar/hanyu-zhice-brand-v1.webp'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
+    if(failSnowWebp&&/^assets\/polar\/(?:wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     const publicPath=!file.includes('/')?/^(?:[\w-]+\.html|data(?:02|03)?\.json|manifest\.webmanifest)$/.test(file):/^(?:assets|css|js)\//.test(file);
     if(!target.startsWith(root+path.sep)||!publicPath||!type){res.writeHead(403).end();return;}
     // Compare native HTTP-cache visits without a previously installed worker.
@@ -32,4 +33,4 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
   return {server,listen(){server.listen(port,'127.0.0.1',()=>console.log('Startup probe: http://127.0.0.1:'+port+'/before1/expedition.html?view=dashboard&client=desktop and /after1/'));}};
 }
 module.exports={createServer};
-if(require.main===module){const args=process.argv.slice(2),options={};for(let i=0;i<args.length;i++){if(args[i]==='--before')options.before=args[++i];else if(args[i]==='--port')options.port=Number(args[++i]);else if(args[i]==='--fail-earth-surface')options.failEarthSurface=true;else if(args[i]==='--fail-brand')options.failBrand=true;else if(args[i]==='--delay-earth-runtime')options.earthRuntimeDelay=Number(args[++i]);else if(args[i]==='--delay-field-runtime')options.fieldRuntimeDelay=Number(args[++i]);else if(args[i]==='--delay-earth-surface')options.earthSurfaceDelay=Number(args[++i]);else if(args[i]==='--delay-countries')options.countriesDelay=Number(args[++i]);else throw Error('Unknown option: '+args[i]);}createServer(options).listen();}
+if(require.main===module){const args=process.argv.slice(2),options={};for(let i=0;i<args.length;i++){if(args[i]==='--before')options.before=args[++i];else if(args[i]==='--port')options.port=Number(args[++i]);else if(args[i]==='--fail-earth-surface')options.failEarthSurface=true;else if(args[i]==='--fail-brand')options.failBrand=true;else if(args[i]==='--fail-snow-webp')options.failSnowWebp=true;else if(args[i]==='--delay-earth-runtime')options.earthRuntimeDelay=Number(args[++i]);else if(args[i]==='--delay-field-runtime')options.fieldRuntimeDelay=Number(args[++i]);else if(args[i]==='--delay-earth-surface')options.earthSurfaceDelay=Number(args[++i]);else if(args[i]==='--delay-countries')options.countriesDelay=Number(args[++i]);else throw Error('Unknown option: '+args[i]);}createServer(options).listen();}
