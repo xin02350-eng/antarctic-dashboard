@@ -41,7 +41,7 @@ test('malformed columns fall back to the authoritative full endpoint',async t=>{
     f.feed.summary.tableKeys=columns;const h=harness(f);await h.context.load();assert.equal(h.context.rows.length,135);assert.deepEqual(h.requests,['./assets/observations/a01.latest.json','./data.json']);
   }
 });
-test('analysis and extended trends continue to require full history while empty archives remain empty',async t=>{
-  const f=fixture(t),h=harness(f);h.context.active='analysis';assert.equal(h.context.requiresHistory(),true);h.context.active='sensors';assert.equal(h.context.requiresHistory(),false);h.context.range='all';assert.equal(h.context.requiresHistory(),true);
+test('extended trends still require full history while empty archives remain empty',async t=>{
+  const f=fixture(t),h=harness(f);h.context.active='sensors';assert.equal(h.context.requiresHistory(),false);h.context.range='all';assert.equal(h.context.requiresHistory(),true);
   f.raw=[];f.feed.records=[];f.feed.summary={...D.summary([],'a01'),tableKeys:[]};const empty=harness(f);await empty.context.load();assert.deepEqual(empty.requests,['./assets/observations/a01.latest.json']);assert.equal(empty.renders.at(-1).total,0);
 });

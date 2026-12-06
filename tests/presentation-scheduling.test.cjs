@@ -19,6 +19,10 @@ test('a visible earth starts the field lane first, and explicit mission intent i
   const h=harness('network');h.p.ready();h.runIdle();assert.deepEqual(h.calls.slice(0,2),['charts','scene:dashboard:true']);
   const intent=harness('network');intent.p.intent('dashboard');assert.deepEqual(intent.calls,['scene:dashboard:true']);assert.equal(intent.idle.size,0);
 });
+
+test('analysis intent uses the current complete summary without competing full-history speculation',()=>{
+  const h=harness();h.p.intent('analysis');assert.deepEqual(h.calls,[]);h.p.intent('telemetry');assert.deepEqual(h.calls,['history:a01']);
+});
 test('new visible scene loading suspends automatic work while explicit data intent remains available',async()=>{
   const h=harness();h.p.ready();h.runIdle();h.scene('network','loading');h.pending.resolve();await flush();assert.equal(h.idle.size,0);h.p.resume();assert.equal(h.idle.size,0);
   h.p.intent('telemetry');assert.ok(h.calls.includes('history:a01'));h.scene('network');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));

@@ -69,6 +69,13 @@
     const stats={count,min:count?min:null,max:count?max:null};
     if(!valueCache.has(rows))valueCache.set(rows,new Map());valueCache.get(rows).set(key,{length:rows.length,stats});return {...stats};
   }
+  function analysisGroups(station){
+    return [{keys:[station==='a01'?'j':'t','k'],zh:'舱内温湿度',en:'Cabin environment'},{keys:[station==='a01'?'t':'j','h'],zh:'外部环境',en:'Outside environment'},{keys:[station==='a01'?'l':'s'],zh:'太阳辐射',en:'Solar irradiance'},{keys:['v','a'],zh:'电源状态',en:'Power system'},{keys:['x','y'],zh:'GPS定位',en:'GPS position'},{keys:['wind'],zh:'风速监测',en:'Wind speed'},{keys:['b'],zh:'大气压强',en:'Air pressure'},{keys:['d'],zh:'风向',en:'Wind direction'}];
+  }
+  function groupCoverage(rows,station){
+    const snapshot=snapshotSummaries.get(rows);if(snapshot?.station===station&&Array.isArray(snapshot.summary.groupCoverage))return snapshot.summary.groupCoverage.slice();
+    return analysisGroups(station).map(group=>rows.filter(row=>group.keys.some(key=>valid(row[key]))).length);
+  }
   function tableKeys(rows, station) {
     const snapshot=snapshotSummaries.get(rows);if(snapshot?.station===station&&Array.isArray(snapshot.summary.tableKeys))return snapshot.summary.tableKeys.slice();
     const cached=columnCache.get(rows)?.get(station);if(cached&&cached.length===rows.length)return cached.keys.slice();
@@ -84,5 +91,5 @@
     if (!['dashboard','location','network','sensors','telemetry','hardware','analysis','download','globe'].includes(view)) return null;
     return {view,station:/a02/.test(file)?'a02':/a03/.test(file)?'a03':'a01'};
   }
-  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange};
+  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange,analysisGroups,groupCoverage};
 });
