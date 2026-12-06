@@ -1,0 +1,26 @@
+{
+  "scope": "Single-browser loopback startup probe; rounded milliseconds, not a nationwide access or all-GPU guarantee",
+  "baselineCommit": "bb8b6eb0",
+  "network": { "addedLatencyMs": 120, "downloadBytesPerSecond": 1250000 },
+  "coldCpu4x": {
+    "beforeParentReadyMs": [5958.6, 6101.9, 6090.6],
+    "afterParentReadyMs": [5788.7, 5796.3, 5801.0],
+    "beforeAfterImageWaitMs": [562.2, 596.8, 581.6],
+    "afterAfterImageWaitMs": [319.9, 336.0, 325.5],
+    "allFirstQuality": "balanced"
+  },
+  "coldCpu1x": { "beforeParentReadyMs": [5789.0], "afterParentReadyMs": [5734.6] },
+  "cachedCpu4x": {
+    "beforeParentReadyMs": [1337.5, 1498.1, 1545.3, 1282.9],
+    "afterParentReadyMs": [1367.0, 1503.5, 1306.5, 1444.2],
+    "allFirstQuality": "balanced"
+  },
+  "rawFirstFrame": {
+    "width": 1885, "height": 1060, "rgbaBytes": 7992400,
+    "webgl2BeforeAndFinalSha256": "72d0250aa3d7a19b5df547e3a0d8ead902041a653bc4a39ddf4627ff40e653d1",
+    "webgl1BeforeAndFinalSha256": "ed7262116006de75693d1a37696de59b4207f94776edc32c1f1154dda966d9ac",
+    "rejectedWebgl1CandidateSha256": "4a76e94b6c108ca9bb101595c50eeb051f84ad5be26f76d9e100e4904e48a272",
+    "reducedMotion": true,
+    "finalPolicy": "Early upload only for pinned r128 WebGL2; WebGL1 keeps original upload timing"
+  }
+}

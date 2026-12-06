@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 222 automated checks cover cache boundaries, content integrity, failed installs,
+- 226 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -340,3 +340,66 @@ Published as `3c497fdd6588bdfe23424bec4c4b3cc5f097aa45`; Pages run
 `f94e1501124fdfb8d66b`. Live acceptance verified that exact field bundle with
 ready environment/quality, network ready and mission restoration, with no
 captured console errors.
+
+## Overlap ready texture uploads with remaining downloads
+
+Full-chain profiling found a large first-draw texture-upload burst after the
+last field texture finished downloading. A four-times CPU-throttled trace
+sampled about 570 ms inside texImage2D. Rather than lower any image resolution,
+filtering, model detail or render budget, the field now initializes each original
+ready texture after its final color/wrapping/anisotropy settings are applied.
+That work can overlap the remaining image downloads. There is no additional
+renderer, image request, placeholder material, timer or visible partial reveal.
+
+This uses the pinned [r128 initTexture implementation](https://github.com/mrdoob/three.js/blob/r128/src/renderers/WebGLRenderer.js#L1972),
+only for WebGL 2 with that revision and a supported API. Missing APIs and unknown
+revisions retain ordinary rendering. An optional initialization exception marks
+the same texture for normal-render retry; it neither triggers an image fallback
+download nor changes environment-ready state. Original PNG recovery, late
+duplicate callbacks and context restoration remain covered by tests.
+
+The initial WebGL 1 candidate produced a repeatable raw pixel difference, so
+early uploading is explicitly disabled there. Its cause is not established by
+this probe. WebGL 1 retains the original upload timing and texture versions.
+After that guard, before/after raw RGBA captures at 1885×1060 match for each
+tested API, with a fixed first pose and reduced motion:
+
+| Context | Before and final SHA-256, 7,992,400 raw RGBA bytes |
+| --- | --- |
+| WebGL 2 | `72d0250aa3d7a19b5df547e3a0d8ead902041a653bc4a39ddf4627ff40e653d1` |
+| WebGL 1, original path | `ed7262116006de75693d1a37696de59b4207f94776edc32c1f1154dda966d9ac` |
+
+Both readbacks contain roughly two million varied pixels, not a blank canvas.
+A separate JPEG capture pair was byte-identical; the raw GL readback is the
+pixel-level evidence. These checks apply to this browser/GPU and fixed pose,
+not every GPU driver. All 226 automated checks pass, including configured
+sampling values, optional API failure/retry and original PNG recovery. Full
+normal-motion acceptance covers mission, instrument hide/restore, network and
+returning to mission. Earth runtime, data behavior and all visible UI are
+unchanged.
+
+Controlled loopback samples used 120 ms added latency and 1,250,000 bytes/s
+download, fresh per-case asset paths, a foreground tab and the same balanced
+first-frame quality. With 4× CPU throttling, three cold parent-navigation-to-
+field-ready samples (ms) were:
+
+- Before: 5958.6, 6101.9, 6090.6; median 6090.6.
+- After: 5788.7, 5796.3, 5801.0; median 5796.3.
+
+The measured median difference is about 294 ms (4.8%) for this condition.
+The median wait after the final image response fell from about 582 to 326 ms.
+A normal-CPU cold pair was 5789.0 / 5734.6 ms; this single pair is insufficient
+for a general speedup claim. Four cached 4× CPU samples ranged from 1282.9 to
+1545.3 ms before and 1306.5 to 1503.5 ms after, with overlapping variability.
+No stable cached-visit speedup or regression is established by those small
+samples. These figures are not domestic ISP timings or an all-computer promise.
+
+For reproduction from a full Git checkout, run
+`node scripts/serve-scene-startup-probe.cjs --before bb8b6eb0 --port 8781`.
+The loopback-only tool injects an audit helper into before/after documents,
+keeps native HTTP caching and disables service-worker installation for the
+comparison. It exposes timing snapshots in the nonvisual `#sceneChainAudit`
+script. Pixel mode is opt-in on field-frame.html using `pixelAudit=1`; add
+`webgl1=1` for the old context. Use reduced motion for a fixed-pose raw readback.
+The helper is never imported by production pages. Temporary CPU/network/media
+overrides were cleared after acceptance, and no screenshots were committed.
