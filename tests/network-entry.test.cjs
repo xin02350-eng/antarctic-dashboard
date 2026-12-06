@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const shell = require('../js/polar-shell.js');
-// The original entry is retained intact; the direct modern shell is checked in
+// The original entry is retained with identical local map libraries; the direct modern shell is checked in
 // home-entry.test.cjs, including navigation away from its initial route.
 const source = fs.readFileSync(path.join(__dirname, '../network-legacy.html'), 'utf8');
 const entry = source.match(/<script id="network-entry">([\s\S]*?)<\/script>/)[1];
@@ -22,7 +22,7 @@ function route({ width = 1280, height = 720, coarse = false, search = '', replac
   return { calls, window };
 }
 
-test('network bookmark resolves before any external legacy map stylesheet or script', () => {
+test('network bookmark resolves before its identical local legacy map dependency', () => {
   const entries = [...source.matchAll(/<script id="network-entry">([\s\S]*?)<\/script>/g)];
   assert.equal(entries.length, 1);
   const end = entries[0].index + entries[0][0].length;
@@ -31,8 +31,9 @@ test('network bookmark resolves before any external legacy map stylesheet or scr
   }
   assert.ok(end < source.indexOf('<style>'));
   assert.doesNotMatch(entries[0][0], /\b(?:src|defer|async)=/);
-  assert.match(source, /<script src="https:\/\/unpkg\.com\/leaflet\/dist\/leaflet\.js"><\/script>/,
-    'the explicit legacy view retains its original map dependency');
+  assert.match(source, /<script src="\.\/assets\/vendor\/leaflet-1\.9\.4\/leaflet\.js"><\/script>/,
+    'the explicit legacy view retains the identical pinned map distribution');
+  assert.doesNotMatch(source,/https:\/\/unpkg\.com\/leaflet/);
 });
 
 test('desktop network bookmarks retain all valid stations and the network view', () => {

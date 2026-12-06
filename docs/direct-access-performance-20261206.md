@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 213 automated checks cover cache boundaries, content integrity, failed installs,
+- 216 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -153,3 +153,32 @@ The three previously failing regressions now pass, alongside 213 total checks.
 Real-browser stale-entry and HTTP 503 fixture acceptance is recorded in
 [the domestic-access audit](domestic-access-audit-20261206.md), which also records
 the limits of the partial domestic host probe and the pending full-URL test.
+
+## Compatibility-entry dependency follow-up
+
+Eight retained dashboard/location/network HTML entries still loaded Leaflet from
+unpkg, and three retained sensor entries loaded a floating Chart.js CDN URL.
+Those blocking requests could delay old bookmarks or narrow-window compatibility
+paths before a modern route or original legacy view became usable.
+
+On 2026-12-06 the remote Leaflet script and stylesheet were compared byte for
+byte with the existing local 1.9.4 distribution. Both matched. The legacy Chart
+CDN response identified 4.6.2 and matched the official npm minified distribution
+exactly. Its archive integrity and MIT license were retained. The modern app's
+existing Chart distribution was not changed or upgraded.
+
+Only the eleven HTML library URLs changed. Tests restore those URLs to their
+previous strings and compare complete original normalized page hashes, covering
+all remaining text, layout, markup and handlers. Vendor bytes are pinned with
+hashes and preserved across Git checkouts with narrow `.gitattributes` rules.
+Map marker images and chart source maps resolve locally. The original map tile
+provider and all map settings remain unchanged.
+
+A loopback CSP fixture allowed only same-origin scripts and styles. The retained
+network map initialized and its Nanjing popup opened; the location map initialized
+and accepted its keyboard input. The retained sensor path initialized ten chart
+canvases using the pinned local Chart script without script errors. The normal
+sensor entry still opened its corresponding modern route. All 216 checks pass.
+No production CSP or other interface change was added. This removes two foreign
+library origins from those compatibility paths; OpenStreetMap tiles and optional
+legacy-home font/recovery links remain explicit external dependencies.
