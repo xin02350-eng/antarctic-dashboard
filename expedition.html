@@ -27,8 +27,8 @@
       if(!device&&!earth)return;
       const priority=background?'low':'high';
       preload('./assets/three.min.js','script',priority);
-      if(device)preload('./assets/runtime/field.4b40f2258014.js','script',priority); // runtime-preload:field
-      if(earth)preload('./assets/runtime/earth.61f1a2b9f7a0.js','script',priority); // runtime-preload:earth
+      if(device)preload('./assets/runtime/field.e5c24432ced4.js','script',priority); // runtime-preload:field
+      if(earth)preload('./assets/runtime/earth.46b25114cbb1.js','script',priority); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
       preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority);
@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
   <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">
   <!-- runtime:app -->
-  <script defer fetchpriority="high" src="./assets/runtime/app.e2c5073f4224.js"></script>
+  <script defer fetchpriority="high" src="./assets/runtime/app.4e92a6e12a77.js"></script>
   <!-- /runtime:app -->
 </head>
 <body>

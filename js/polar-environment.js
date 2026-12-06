@@ -36,6 +36,7 @@
     var quality = options.quality || { tier: 'balanced', terrainSegments: 192 };
     var group = new T.Group(); group.name = 'antarctic-environment'; scene.add(group);
     var loader = new T.TextureLoader(), reflectionTarget, panoramaTexture, detailStarted = false, reflectionPending = false, reflectionFailed = false;
+    var textureSource = options.textures || (typeof window !== 'undefined' && window.SceneTextures);
     // These are all same-origin images. Match the HTML/CSS preload request so
     // the loader consumes that download instead of requesting a CORS variant.
     if (loader.setCrossOrigin) loader.setCrossOrigin(undefined);
@@ -63,9 +64,8 @@
         fallbackStarted = true;
         loader.load('./assets/polar/' + name + '.png', accept, undefined, function () { clearDeadline(); report(); });
       };
-      var source = options.textures || (typeof window !== 'undefined' && window.SceneTextures);
       var url = './assets/polar/' + name + '.webp';
-      if (source && name !== 'antarctic-glacier-storm-v4') source.load(T, renderer, loader, url, accept, failure);
+      if (textureSource) textureSource.load(T, renderer, loader, url, accept, failure);
       else loader.load(url, accept, undefined, failure);
     }
     var skyMaterial = new T.MeshBasicMaterial({ color: 0xe4edf6, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false });
@@ -112,7 +112,7 @@
         if (typeof document !== 'undefined' && panoramaTexture.image) {
           var sample = document.createElement('canvas'); sample.width = quality.tier === 'balanced' ? 512 : 256; sample.height = sample.width / 2;
           var paint = sample.getContext('2d');
-          if (paint) { paint.drawImage(panoramaTexture.image, 0, 0, sample.width, sample.height); reducedInput = new T.CanvasTexture(sample); reducedInput.encoding = T.sRGBEncoding; input = reducedInput; }
+          if (paint) { if (textureSource && textureSource.paint) textureSource.paint(panoramaTexture, paint, sample.width, sample.height); else paint.drawImage(panoramaTexture.image, 0, 0, sample.width, sample.height); reducedInput = new T.CanvasTexture(sample); reducedInput.encoding = T.sRGBEncoding; input = reducedInput; }
         }
         pmrem = new T.PMREMGenerator(renderer);
         reflectionTarget = pmrem.fromEquirectangular(input); scene.environment = reflectionTarget.texture;

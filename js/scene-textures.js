@@ -2,7 +2,13 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SceneTextures=api.create(root);})(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   function create(env){
-    let support;
+    let support;const inverted=new WeakSet();
+    function paint(texture,context,width,height){
+      if(!inverted.has(texture)){context.drawImage(texture.image,0,0,width,height);return;}
+      context.save();
+      try{context.translate(0,height);context.scale(1,-1);context.drawImage(texture.image,0,0,width,height);}
+      finally{context.restore();}
+    }
     function visible(){
       if(env.document?.hidden||env.document?.documentElement?.dataset.client==='mobile'||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||''))return false;
       try{const frame=env.frameElement;if(!frame)return true;const r=frame.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<env.parent.innerHeight;}
@@ -51,7 +57,7 @@
         },undefined,error=>{if(disposed)return;phase='error';try{onError?.(error);}finally{end();}});}
         catch(error){phase='error';try{onError?.(error);}finally{end();}}
       }
-      texture.addEventListener('dispose',()=>{disposed=true;clear();abort?.abort();if(bitmap){bitmap.close();bitmap=null;}end();});
+      texture.addEventListener('dispose',()=>{disposed=true;inverted.delete(texture);clear();abort?.abort();if(bitmap){bitmap.close();bitmap=null;}end();});
       manager?.itemStart?.(resolved);
       let download;
       try{download=env.fetch(resolved,{cache:'force-cache',mode:'no-cors',credentials:'same-origin',...(abort?{signal:abort.signal}:{})});}
@@ -61,18 +67,18 @@
         if(disposed||phase!=='pending')return;
         if(!available||!visible()){fallback();return;}
         timer=env.setTimeout(fallback,1000);
-        let preparation;
-        try{preparation=env.createImageBitmap(blob,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});}
+        let preparation;const flipped=texture.flipY;
+        try{preparation=env.createImageBitmap(blob,{imageOrientation:flipped?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});}
         catch(error){fallback();return;}
         Promise.resolve(preparation).then(image=>{
           if(disposed||phase!=='pending'){image.close();return;}
           if(!image.width||!image.height){image.close();fallback();return;}
-          clear();bitmap=image;texture.image=image;texture.needsUpdate=true;phase='ready';complete();
+          clear();bitmap=image;if(flipped)inverted.add(texture);texture.image=image;texture.needsUpdate=true;phase='ready';complete();
         },fallback);
       },fallback);
       return texture;
     }
-    return {load};
+    return {load,paint};
   }
   return {create};
 });
