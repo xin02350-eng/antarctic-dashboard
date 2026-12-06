@@ -15,10 +15,10 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.a1555412cb2e.js",
-      "src": "./assets/runtime/app.a1555412cb2e.js",
-      "url": "./assets/runtime/app.a1555412cb2e.js",
-      "sha256": "a1555412cb2ed5df6c7a5a1ff6fce95a7b857bb125d433076bc34ecb48fcc707",
+      "file": "assets/runtime/app.3fdb16700ab0.js",
+      "src": "./assets/runtime/app.3fdb16700ab0.js",
+      "url": "./assets/runtime/app.3fdb16700ab0.js",
+      "sha256": "3fdb16700ab0c3d3642c7563bfa683960b6cd1685afc29f332a5c1286573690a",
       "bytes": 134550,
       "gzipBytes": 42509,
       "sources": [
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "24e651d27066e4fd0e1281d2349cedeb3fbbc7d9adca6de5c48cf41b39ff6263",
+          "sha256": "a848603ea5a93d80e7da80a3d7988b9db9cedbdc6cea04ecc6481edc2fe8c6ec",
           "bytes": 60554
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.994118352651.js",
-      "src": "./assets/runtime/field.994118352651.js",
-      "url": "./assets/runtime/field.994118352651.js",
-      "sha256": "994118352651ac1ec93e99a7b8dee77e47e758d38f599009dd7e69d3fd3ad840",
-      "bytes": 82652,
-      "gzipBytes": 24499,
+      "file": "assets/runtime/field.64d2abea99bc.js",
+      "src": "./assets/runtime/field.64d2abea99bc.js",
+      "url": "./assets/runtime/field.64d2abea99bc.js",
+      "sha256": "64d2abea99bc11ab5ce21032e827b796e33672775551585a75c2055cd6e75963",
+      "bytes": 83373,
+      "gzipBytes": 24632,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -129,13 +129,13 @@
         },
         {
           "file": "js/polar-power.js",
-          "sha256": "8b2fc8fdfd32fcf7b53fbd9084d09a4f9e96e60593e4cac8054f447aebf7f053",
-          "bytes": 8351
+          "sha256": "80860251eff8158fe15c14655a25f9632527d0ee1e4645b0e572176fb0ac041f",
+          "bytes": 8812
         },
         {
           "file": "js/polar-mast.js",
-          "sha256": "adf4a0df9749ce16262a661c9f8eed5b4c1fe829fdef8992654113a29d20037f",
-          "bytes": 10004
+          "sha256": "28c0602ed4625c0c80c874c2ca9878fde5dbf5656fa3241c1ed065fe21ca3363",
+          "bytes": 10439
         },
         {
           "file": "js/polar-snow.js",

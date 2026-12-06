@@ -22,15 +22,26 @@
   solar.position.y = 3.45; assembly.add(solar);
   var radius = 1.40, height = 1.58, vertices = [], panels = [];
   var silver = materials.silver, dark = materials.dark, white = materials.white;
+  var boxes = new Map(), cylinders = new Map();
+  function boxGeometry(w, h, d) {
+    var key = [w, h, d].join('|');
+    if (!boxes.has(key)) boxes.set(key, new T.BoxGeometry(w, h, d));
+    return boxes.get(key);
+  }
+  function cylinderGeometry(r, h, segments) {
+    var key = [r, h, segments].join('|');
+    if (!cylinders.has(key)) cylinders.set(key, new T.CylinderGeometry(r, r, h, segments));
+    return cylinders.get(key);
+  }
   function part(geometry, material, parent, x, y, z) {
     var object = new T.Mesh(geometry, material);
     object.position.set(x || 0, y || 0, z || 0);
     object.castShadow = object.receiveShadow = true; parent.add(object); return object;
   }
-  function box(w, h, d, material, parent, x, y, z) { return part(new T.BoxGeometry(w, h, d), material, parent, x, y, z); }
+  function box(w, h, d, material, parent, x, y, z) { return part(boxGeometry(w, h, d), material, parent, x, y, z); }
   function rod(a, b, r, material, parent) {
     var start = new T.Vector3().fromArray(a), end = new T.Vector3().fromArray(b);
-    var object = part(new T.CylinderGeometry(r, r, start.distanceTo(end), 12), material, parent);
+    var object = part(cylinderGeometry(r, start.distanceTo(end), 12), material, parent);
     object.position.copy(start.clone().add(end).multiplyScalar(0.5));
     object.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(start).normalize()); return object;
   }
@@ -87,6 +98,7 @@
     // Clone only in the compatibility path: vertex colors exactly replace instance colors.
     fallbackCellMaterial = materials.cell.clone(); fallbackCellMaterial.vertexColors = true;
   }
+  var traceGeometry = instancing ? new T.BoxGeometry(0.0025, cellHeight * 0.93, 0.001) : null;
   vertices.forEach(function (a, index) {
     var b = vertices[(index + 1) % 3], panel = new T.Group();
     panel.name = 'photovoltaic-panel-' + (index + 1);
@@ -104,7 +116,7 @@
     var cells, traces;
     if (instancing) {
       cells = new T.InstancedMesh(cellGeo, materials.cell, 40);
-      traces = new T.InstancedMesh(new T.BoxGeometry(0.0025, cellHeight * 0.93, 0.001), materials.trace, 120);
+      traces = new T.InstancedMesh(traceGeometry, materials.trace, 120);
       var cellIndex = 0, traceIndex = 0;
       for (var row = 0; row < 8; row++) for (var col = 0; col < 5; col++) {
         var x = (col - 2) * cellWidth, y = (row - 3.5) * cellHeight;
@@ -123,7 +135,7 @@
     traces.name = 'pv-busbar-traces'; traces.userData.traceCount = 120;
     panel.add(cells, traces);
     for (var j = 0; j < 5; j++) [-1, 1].forEach(function (side) {
-      var bolt = part(new T.CylinderGeometry(0.015, 0.015, 0.012, 6), silver, panel, (j - 2) * width / 4.25, side * height / 2, 0.052);
+      var bolt = part(cylinderGeometry(0.015, 0.012, 6), silver, panel, (j - 2) * width / 4.25, side * height / 2, 0.052);
       bolt.rotation.x = Math.PI / 2;
     });
     // Interior diagonal brace and sealed junction box are visible from above.
