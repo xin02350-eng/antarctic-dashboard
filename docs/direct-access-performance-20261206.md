@@ -333,3 +333,10 @@ field still reports 39 model draws and 57 complete-scene draws, with ready
 environment, brand and quality states. The known browser-injected, empty-source
 MutationObserver diagnostic appeared in the loopback session; no application
 source was changed in response to it.
+
+Published as `3c497fdd6588bdfe23424bec4c4b3cc5f097aa45`; Pages run
+`47642447721` succeeded. Public entries now reference app `5e9a5b41a22f`, field
+`f6a279e362eb`, unchanged Earth `80768ba71f35`, and worker
+`f94e1501124fdfb8d66b`. Live acceptance verified that exact field bundle with
+ready environment/quality, network ready and mission restoration, with no
+captured console errors.
