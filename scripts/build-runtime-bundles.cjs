@@ -12,7 +12,7 @@ const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = 'assets/runtime';
-const ENTRIES = ['expedition.html', 'field-frame.html', 'globe-frame.html'];
+const ENTRIES = ['index.html', 'network.html', 'expedition.html', 'field-frame.html', 'globe-frame.html'];
 // Explicit lists remain authoritative after the HTML starts using the bundles.
 // The compatibility client and the shared Three.js dependency stay independent.
 const SOURCE_GROUPS = Object.freeze({

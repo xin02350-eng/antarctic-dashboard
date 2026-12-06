@@ -436,7 +436,7 @@
       }
     }catch(e){if(request!==generation)return;localController?.abort();rows=[];status='error';refreshing=false;render();}
   }
-  function readRoute(){const p=new URLSearchParams(location.search);active=views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';}
+  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';}
   function navigate(view,node=station){
     if(view==='hardware'&&active!=='hardware')deviceView='photos';
     const changed=node!==station;active=view;station=node;

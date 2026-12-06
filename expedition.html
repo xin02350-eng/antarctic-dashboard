@@ -40,14 +40,14 @@
         preload('./assets/polar/wind-carved-snow-v1.webp','image','low');
       }
     };
-    window.ExpeditionPreload(new URLSearchParams(location.search).get('view')||'dashboard');
+    window.ExpeditionPreload(window.ExpeditionEntry?.view||new URLSearchParams(location.search).get('view')||'dashboard');
   })();
   </script>
   <link rel="stylesheet" href="./css/expedition-studio.css?v=20261205j">
   <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
   <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">
   <!-- runtime:app -->
-  <script defer fetchpriority="high" src="./assets/runtime/app.df082902c9df.js"></script>
+  <script defer fetchpriority="high" src="./assets/runtime/app.2c7a885abaf5.js"></script>
   <!-- /runtime:app -->
 </head>
 <body>

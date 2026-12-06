@@ -1,545 +1,82 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-lang="en">
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-  <script id="network-entry">
-    // Resolve this bookmark before the legacy map's external dependencies.
-    // Match the shared entrance; diagnostic legacy and narrow mouse views stay intact.
-    (function () {
-      var entry = new URLSearchParams(location.search);
-      var mobile = entry.get('client') === 'mobile' ||
-        (window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) <= 768);
-      var station = /^a0[123]$/.test(entry.get('station')) ? entry.get('station') : 'a01';
-      if ((window.matchMedia('(min-width: 769px)').matches || mobile) && entry.get('legacy') !== '1' && typeof location.replace === 'function') {
-        location.replace('./expedition.html?view=network&station=' + station + (mobile ? '&client=mobile' : ''));
-      }
-    })();
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Generated from expedition.html by scripts/build-home-entry.cjs. -->
+  <script id="network-compatibility-entry">
+  (function(){
+    var query=new URLSearchParams(location.search);
+    var mobile=query.get('client')==='mobile'||(window.matchMedia('(pointer: coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<=768);
+    if(query.get('legacy')==='1'||(!window.matchMedia('(min-width: 769px)').matches&&!mobile)){
+      if(typeof location.replace==='function')location.replace('./network-legacy.html'+location.search+location.hash);
+    }else window.ExpeditionEntry={file:'network.html',view:'network'};
+  })();
   </script>
-  <meta name="color-scheme" content="dark">
-  <title data-title-en="DISTRIBUTED MONITORING SYSTEM · OBSERVATION NETWORK" data-title-zh="自主观测系统 · 观测网络">DISTRIBUTED MONITORING SYSTEM · OBSERVATION NETWORK</title>
+  <meta name="theme-color" content="#0a1118"><title>DMS / 极地任务系统</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    html,body{min-height:100%}
-    html{font-size:16px;font-size:clamp(12px, 0.833333vw, 20px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    html[data-lang="en"] [data-lang="zh"]{display:none}
-    html[data-lang="zh"] [data-lang="en"]{display:none}
-    html[data-lang] .lang-switch button{display:inline-block}
-    body{background:#020a12;color:#dff6ff;font-family:"Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif;background-image:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(9,38,60,.28),transparent 65%)}
-    a{color:inherit;text-decoration:none}
-    button{font-family:inherit}
-
-    /* 顶栏 */
-    .top{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1.75rem;border-bottom:1px solid rgba(140,234,255,.10);background:rgba(2,10,18,.82);backdrop-filter:blur(0.75rem);position:relative;z-index:10}
-    .brand{display:flex;align-items:center;gap:0.875rem}
-    .logo{width:2.5rem;height:2.5rem;border:1px solid rgba(98,217,255,.38);border-radius:0.5625rem;display:flex;align-items:center;justify-content:center;font-size:0.9375rem;font-weight:600;letter-spacing:1px;color:#8ceaff;background:rgba(6,20,34,.3)}
-    .brand h1{font-size:0.875rem;letter-spacing:5px;color:#eafcff;font-weight:500}
-    .top-right{display:flex;align-items:center;gap:1rem}
-    .home-link{font-size:0.625rem;letter-spacing:2px;color:#8ceaff;border-bottom:1px solid rgba(98,217,255,.3);padding-bottom:0.1875rem;transition:border-color .25s ease,color .25s ease}
-    .home-link:hover{border-color:#00e5a8;color:#eafcff}
-    .lang-switch{position:relative;display:flex;width:6.5rem;height:1.875rem;border:1px solid rgba(140,234,255,.14);border-radius:999px;background:rgba(4,14,24,.6);overflow:hidden}
-    .lang-switch .pill{position:absolute;top:0.1875rem;left:0.1875rem;z-index:1;width:calc(50% - 0.1875rem);height:calc(100% - 0.375rem);border-radius:999px;background:rgba(98,217,255,.18);transition:transform .3s cubic-bezier(.4,0,.2,1)}
-    html[data-lang="en"] .lang-switch .pill{transform:translateX(100%)}
-    .lang-switch button{position:relative;z-index:2;flex:1;border:0;background:transparent;color:rgba(140,234,255,.55);font-size:0.5625rem;letter-spacing:2px;cursor:pointer;transition:color .25s ease,text-shadow .25s ease}
-    .lang-switch button:hover{color:#cfe9ff}
-    .lang-switch button.active{color:#eafcff}
-
-    /* 三栏主体 */
-    .main{display:grid;grid-template-columns:minmax(0,18%) minmax(0,59%) minmax(0,23%);gap:1.25rem;padding:1.375rem 1.75rem;min-height:calc(100vh - 4.0625rem);position:relative;z-index:1;max-width:112.5rem;margin:0 auto;width:100%}
-
-    /* 左侧：关键状态 */
-    .archive{position:relative;display:flex;flex-direction:column;border:1px solid rgba(140,234,255,.14);border-radius:0.5rem;background:radial-gradient(120% 90% at 16% 0%,rgba(110,195,245,.13),transparent 55%),radial-gradient(100% 70% at 88% 100%,rgba(3,12,22,.45),transparent 60%),linear-gradient(165deg,rgba(11,28,46,.92),rgba(5,15,27,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(140,234,255,.03),0 10px 26px rgba(0,0,0,.22);padding:1.125rem 1rem;min-width:0}
-    .arc-head{margin-bottom:0.75rem}
-    .arc-head .eyebrow{font-size:0.5625rem;letter-spacing:2px;color:rgba(140,234,255,.6);margin-bottom:0.5rem;text-transform:uppercase}
-    .arc-head h2{font-size:1.0625rem;letter-spacing:1px;color:#eafcff;font-weight:500;line-height:1.5}
-    .arc-head .line{height:0.0625rem;background:rgba(98,217,255,.16);margin-top:0.75rem}
-    .ov{display:flex;flex-direction:column}
-    .ov-mod{padding:0.5rem 0.125rem;border-bottom:1px solid rgba(98,217,255,.06)}
-    .ov-mod:last-child{border-bottom:0}
-    .ov-label{display:block;font-size:0.75rem;letter-spacing:1.5px;color:#5f7f93;text-transform:uppercase;margin-bottom:0.25rem}
-    .ov-val{display:flex;align-items:center;gap:0.4375rem;font-size:1.5rem;font-weight:500;color:#eafcff;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-    .ov-val#kRecords{font-size:1.25rem}
-    .ov-val.on{color:#00e5a8}
-    .ov-mod{border-bottom:1px solid rgba(98,217,255,.045)}
-    .ov-hr{height:0.0625rem;background:rgba(98,217,255,.08);margin:0.75rem 0 0.375rem}
-    .ov-health{display:flex;flex-direction:column;gap:0.625rem}
-    .ov-row{display:flex;align-items:center;gap:0.75rem;padding:0.625rem 0.125rem;font-size:0.5rem;letter-spacing:1.2px;color:#8aa9bc;text-transform:uppercase}
-    .ov-row .ov-label{flex:0 0 4.5rem;white-space:nowrap;margin-bottom:0}
-    .ov-row b{font-size:0.8125rem;font-weight:500;color:#cfe2ee;letter-spacing:.5px;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums;margin-left:auto;text-align:right}
-    .ov-row b.cy{color:#8ceaff}
-    .ov-row.sig-row b{order:1}
-    .ov-row.sig-row .sig{order:2}
-    .meter{flex:1;max-width:4.625rem;height:0.1875rem;border-radius:999px;background:rgba(98,217,255,.12);overflow:hidden}
-    .meter i{display:block;height:100%;border-radius:999px;background:#5fa8cf}
-    .sig{display:flex;align-items:flex-end;gap:0.125rem;height:0.6875rem;flex:none}
-    .sig i{width:0.1875rem;height:0.3125rem;background:rgba(98,217,255,.22);border-radius:0.0625rem}
-    .sig i:nth-child(2){height:0.4375rem}
-    .sig i:nth-child(3){height:0.5625rem}
-    .sig i:nth-child(4){height:0.6875rem}
-    .sig i.on{background:#8ceaff}
-    .arc-foot{margin-top:auto;padding-top:0.5rem;border-top:1px solid rgba(98,217,255,.06);font-size:0.6562rem;letter-spacing:0;color:#a9cce2;line-height:1.495;text-align:center}
-    .arc-foot b.on{color:#00e5a8;font-weight:500}
-
-    /* 中间：地图 */
-    .map-wrap{display:flex;flex-direction:column;border:1px solid rgba(140,234,255,.14);border-radius:0.5rem;overflow:hidden;background:radial-gradient(120% 90% at 16% 0%,rgba(110,195,245,.11),transparent 55%),radial-gradient(100% 70% at 88% 100%,rgba(3,12,22,.42),transparent 60%),linear-gradient(165deg,rgba(9,25,42,.9),rgba(4,13,24,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.045),inset 0 0 0 1px rgba(140,234,255,.03),0 10px 26px rgba(0,0,0,.22);min-width:0;position:relative}
-    @property --flow-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
-    .map-head{display:flex;align-items:center;justify-content:space-between;padding:0.625rem 1rem;border-bottom:1px solid rgba(98,217,255,.07)}
-    .map-head .t{font-size:0.6875rem;letter-spacing:2px;color:rgba(140,234,255,.75)}
-    .map-head .t b{color:#eafcff;font-weight:500}
-    .live{display:flex;align-items:center;gap:0.375rem;font-size:0.5625rem;letter-spacing:1.5px;color:#8ff0cf}
-    .live i{width:0.4375rem;height:0.4375rem;border:0;border-radius:0;background:linear-gradient(#8ceaff,#8ceaff) center/0.0625rem 0.4375rem no-repeat,linear-gradient(#8ceaff,#8ceaff) center/0.4375rem 0.0625rem no-repeat}
-    #networkMap{flex:1;min-height:26.875rem;background:#0b2c48;position:relative;z-index:1}
-    #networkMap .leaflet-container{background:#0b2c48!important}
-    #networkMap .leaflet-tile-pane{filter:saturate(.55) brightness(.88) contrast(1.06);opacity:1}
-    #networkMap .leaflet-control-attribution{display:none}
-    #networkMap::before{content:"";position:absolute;inset:0;z-index:440;pointer-events:none;background:radial-gradient(ellipse 45% 45% at 50% 50%,rgba(140,210,255,.05),transparent 70%)}
-    #networkMap::after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:rgba(25,70,115,.10)}
-    .net-marker{position:relative;width:24px;height:24px}
-    .net-marker .core{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eafffd,#00e5a8 55%,rgba(0,150,110,.9));box-shadow:0 0 10px rgba(0,229,168,.9),0 0 22px rgba(0,229,168,.45);animation:coreBreath 2.6s ease-in-out infinite}
-    @keyframes coreBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-    .net-marker .ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none}
-    .net-marker .ring.r2,.net-marker .ring.r3,.net-marker .ring.r4{width:100px;height:100px;margin:-50px 0 0 -50px;border:2px solid rgba(120,195,240,.9);box-shadow:0 0 10px rgba(100,180,235,.45);animation:dashRing 4.5s ease-out infinite}
-    .net-marker .ring.r3{animation-delay:1.5s}
-    .net-marker .ring.r4{animation-delay:3s}
-    @keyframes dashRing{0%{transform:scale(.4);opacity:.95}100%{transform:scale(1.5);opacity:.3}}
-    .net-marker .lab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:9px;letter-spacing:1.5px;color:#f2fbff;white-space:nowrap}
-    .map-foot{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem 0.9375rem;border-top:1px solid rgba(98,217,255,.07);font-size:0.625rem;letter-spacing:1px;color:#6f93a8}
-    .map-foot b{color:#9fd8c2;font-weight:500;font-size:0.6875rem}
-    .dossier{position:absolute;left:1rem;bottom:2.875rem;z-index:6;min-width:20.625rem;border:1px solid rgba(0,229,168,.34);border-left:2px solid #00e5a8;background:radial-gradient(120% 90% at 16% 0%,rgba(0,229,168,.07),transparent 55%),radial-gradient(100% 70% at 88% 100%,rgba(2,10,18,.5),transparent 60%),rgba(3,14,24,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.3);backdrop-filter:blur(0.625rem);padding:1rem 1.125rem;border-radius:0.375rem}
-    .dossier h4{display:flex;align-items:center;gap:0.5rem;font-size:1rem;letter-spacing:2px;color:#eafcff;font-weight:600}
-    .dossier h4::before{content:"";width:0.125rem;height:0.75rem;border-radius:0.0625rem;background:#8ceaff}
-    .dossier .dsub{font-size:0.625rem;letter-spacing:1.5px;color:#9fd8c2;margin-top:0.3125rem;text-transform:uppercase}
-    .dtele{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.375rem;margin-top:0.75rem;padding-top:0.625rem;border-top:1px solid rgba(98,217,255,.07)}
-    .dtele b{display:block;font-size:0.9375rem;color:#8ceaff;font-weight:500;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-    .dtele i{display:block;font-style:normal;font-size:0.5rem;letter-spacing:1.2px;color:#6f93a8;margin-top:0.1875rem;text-transform:uppercase}
-    .spark{margin-top:0.75rem;padding-top:0.625rem;border-top:1px solid rgba(98,217,255,.07)}
-    .spark-head{display:flex;align-items:center;justify-content:space-between;font-size:0.5625rem;letter-spacing:1.5px;color:#8aa9bc;text-transform:uppercase;margin-bottom:0.375rem}
-    .spark-head b{font-weight:500;color:#8ceaff;letter-spacing:1px;font-variant-numeric:tabular-nums}
-    .spark svg{display:block;width:100%;height:2.875rem}
-    .spark #sparkArea{opacity:.22}
-
-    /* 右侧：未来终端管理入口 */
-    .side{display:flex;flex-direction:column;gap:1.5rem;min-width:0}
-    .side-head{flex:none;display:flex;align-items:center;gap:0.75rem;padding:0.25rem 0.125rem 0.5rem}
-    .side-head .side-title{display:flex;align-items:center;gap:0.75rem;font-size:0.6875rem;letter-spacing:2px;color:#eafcff;font-weight:500}
-    .side-head .side-title::before{content:"";width:4.5rem;height:0.0625rem;background:linear-gradient(90deg,rgba(98,217,255,.8),transparent)}
-    .term{position:relative;display:flex;flex-direction:column;border:1px solid rgba(140,234,255,.14);border-radius:0.5rem;padding:0.875rem 0.875rem 0.75rem;background:radial-gradient(120% 90% at 16% 0%,rgba(110,195,245,.13),transparent 55%),radial-gradient(100% 70% at 88% 100%,rgba(3,12,22,.42),transparent 60%),linear-gradient(165deg,rgba(11,28,46,.92),rgba(5,15,27,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(140,234,255,.03),0 8px 22px rgba(0,0,0,.2);overflow:hidden;flex:1 1 0;min-height:0;transition:border-color .25s ease,background .25s ease}
-    .term:hover{border-color:rgba(140,234,255,.28)}
-    .term.active{border-color:rgba(0,229,168,.45);border-left:2px solid #00e5a8;background:radial-gradient(120% 90% at 16% 0%,rgba(0,229,168,.10),transparent 55%),radial-gradient(100% 70% at 88% 100%,rgba(3,14,24,.45),transparent 60%),linear-gradient(165deg,rgba(12,32,48,.94),rgba(5,17,29,.84))}
-    .term.active::after{content:"";position:absolute;inset:0.4375rem;pointer-events:none;background:linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) left top/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) left top/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) right top/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) right top/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) left bottom/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) left bottom/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) right bottom/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.40),rgba(140,234,255,.40)) right bottom/0.0625rem 0.625rem;background-repeat:no-repeat;opacity:.45}
-    .term.future::after{content:"";position:absolute;inset:0.4375rem;pointer-events:none;background:linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) left top/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) left top/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) right top/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) right top/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) left bottom/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) left bottom/0.0625rem 0.625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) right bottom/0.625rem 0.0625rem,linear-gradient(rgba(140,234,255,.28),rgba(140,234,255,.28)) right bottom/0.0625rem 0.625rem;background-repeat:no-repeat;opacity:.45}
-    .term .th{display:flex;align-items:center;justify-content:space-between}
-    .term .id-left{display:flex;align-items:baseline;gap:0.625rem}
-    .term .th-right{display:flex;align-items:center;gap:0.5rem}
-    .node-led{width:0.4375rem;height:0.4375rem;border-radius:50%;background:#00e5a8}
-    .term .th h4{font-size:1.625rem;letter-spacing:1.5px;color:#eafcff;font-weight:600}
-    .term .th-right .onlbl{font-size:0.8438rem;letter-spacing:1.5px;color:#00e5a8;font-weight:500;animation:onBreath 3.2s ease-in-out infinite}
-    @keyframes onBreath{0%,100%{opacity:1}50%{opacity:.5}}
-    .term .term-divider{height:1px;background:rgba(98,217,255,.12);margin:10px 0 8px}
-    .term .identity{display:flex;align-items:center;gap:0.5rem;font-size:0.7812rem;letter-spacing:1.8px;color:#9fd8c2;text-transform:uppercase;margin-top:0.375rem}
-    .term .identity::before{content:"";width:0.875rem;height:0.0625rem;background:rgba(0,229,168,.6);flex:none}
-    .node-id{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0.625rem;padding:0 0.375rem;min-height:0}
-    .ni-num{font-size:3.875rem;font-weight:200;line-height:1;letter-spacing:2px;background:linear-gradient(180deg,#f2fbff 0%,#cfe4f2 28%,#a3c8e2 52%,#6f9cbd 76%,#35648a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.2px rgba(150,215,245,.38);font-variant-numeric:tabular-nums;filter:drop-shadow(0 1px 0 rgba(235,250,255,.4)) drop-shadow(0 -1px 1px rgba(10,36,58,.5)) drop-shadow(0 0 18px rgba(110,190,235,.22))}
-    .ni-label{font-size:0.75rem;letter-spacing:3.5px;color:#7fa3bc;text-transform:uppercase}
-    .ni-line{height:0.0625rem;background:linear-gradient(90deg,transparent,rgba(140,234,255,.22) 30%,rgba(140,234,255,.06) 85%,transparent);margin:0.5rem 0 0.25rem}
-    .node-layout-a .node-id{align-items:flex-end;text-align:right;padding-bottom:1.125rem}
-    .node-layout-b .node-id{align-items:center;text-align:center;padding-left:6%}
-    .node-layout-c .node-id{justify-content:flex-end;align-items:center;text-align:center}
-    .term .enter{position:relative;display:flex;align-items:center;justify-content:space-between;margin:0.625rem 0 0.75rem;padding:0.875rem 1rem;border:0;border-radius:0.5rem;background:transparent;color:#eafcff;text-decoration:none;cursor:pointer;font-family:inherit;transition:color .3s ease,background .3s ease,box-shadow .3s ease,transform .35s ease,filter .35s ease}
-    .term .enter::before{content:"";position:absolute;inset:0;border-radius:0.5rem;padding:2px;background:conic-gradient(from var(--flow-angle),rgba(105,150,185,0) 0 56%,rgba(110,175,210,.34) 64%,rgba(150,210,240,.72) 70%,rgba(205,245,255,1) 77%,#f2fdff 81%,rgba(190,240,255,1) 85%,rgba(120,195,230,.52) 91%,rgba(105,150,185,0) 97%,rgba(105,150,185,0) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:flowBorder 6.5s linear infinite;pointer-events:none}
-    .term .enter .enter-beam{position:absolute;inset:0;border:1px solid transparent;border-radius:0.5rem;background:transparent;box-shadow:none;opacity:0;pointer-events:none}
-    .term .enter-label{position:relative;display:inline-block;line-height:1.18;color:#8ec9e8;-webkit-text-fill-color:#8ec9e8;font-size:1.125rem;font-weight:600;letter-spacing:1px;min-width:0}
-    html[data-lang="zh"] .term .enter-label{letter-spacing:.18em}
-    html[data-lang="en"] .term .enter-label{font-size:0.9375rem;letter-spacing:1.5px;text-transform:uppercase}
-    .term .enter-label .enter-base{display:inline-block;background:linear-gradient(180deg,#e6f7fe 0%,#a9d4ec 40%,#7fa9c8 62%,#4c7594 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(110,210,245,.20)) drop-shadow(0 1px 0 rgba(225,248,255,.10))}
-    .term .enter-label .enter-shine{position:absolute;inset:0;color:transparent;background:linear-gradient(100deg,rgba(150,210,240,0) 36%,rgba(240,252,255,1) 50%,rgba(150,210,240,0) 64%);background-size:220% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 9px rgba(180,235,255,.38));animation:txtSweep 6.5s ease-in-out infinite;pointer-events:none}
-    .term .enter-arrow{position:relative;display:inline-block;width:2.5rem;height:0.875rem;margin-left:0.75rem;flex:none;top:-1px;animation:arrowAdvance 6.5s ease-in-out infinite}
-    .term .enter-arrow svg{display:block;width:100%;height:100%}
-    .term .enter-arrow .arrow-shape{fill:none;stroke:url(#enterArrowGrad);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;opacity:.94}
-    .term .enter-arrow .flow-arrow{fill:none;stroke:#cfe9f8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 43%,rgba(0,0,0,.18) 47%,#000 50%,rgba(0,0,0,.18) 53%,transparent 57%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,transparent 43%,rgba(0,0,0,.18) 47%,#000 50%,rgba(0,0,0,.18) 53%,transparent 57%,transparent 100%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;animation:arrowFlow 6.5s ease-in-out infinite;pointer-events:none}
-    .term .enter:hover{transform:scale(1.04);filter:brightness(1.12)}
-    .term .enter:hover .enter-beam{border-color:rgba(150,210,240,.50);background:linear-gradient(180deg,rgba(16,42,66,.60),rgba(6,20,36,.52));box-shadow:inset 0 1px 0 rgba(215,245,255,.22),inset 0 -1px 0 rgba(0,6,14,.45),inset 0 0 0 1px rgba(180,225,245,.12)}
-    .term .enter:hover .enter-label .enter-base{filter:drop-shadow(0 0 10px rgba(120,215,250,.35)) drop-shadow(0 0 22px rgba(90,190,235,.20)) drop-shadow(0 1px 0 rgba(235,250,255,.16))}
-    .term .enter:hover .enter-arrow .arrow-shape{opacity:1}
-    .term .enter:hover::before{animation-duration:3.2s}
-    .term .enter:hover .enter-label .enter-shine{animation-duration:3.2s}
-    .term .enter:hover .enter-arrow{animation-duration:3.2s}
-    .term .enter:hover .enter-arrow .flow-arrow{animation-duration:3.2s}
-    .term .enter:active{filter:brightness(1.3)}
-    .term .enter:focus-visible{outline:1px solid rgba(140,234,255,.75);outline-offset:6px;border-radius:0.5rem}
-    @property --flow-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
-    @keyframes flowBorder{to{--flow-angle:360deg}}
-    @keyframes txtSweep{0%,46%{opacity:0;background-position:130% 0}50%{opacity:1}52%{opacity:1;background-position:130% 0}78%{background-position:-30% 0}82%,100%{opacity:0;background-position:-30% 0}}
-    @keyframes arrowFlow{0%,72%{opacity:0;-webkit-mask-position:100% 0;mask-position:100% 0}76%{opacity:.75}78%{opacity:.75;-webkit-mask-position:100% 0;mask-position:100% 0}92%{opacity:.75;-webkit-mask-position:0% 0;mask-position:0% 0}96%,100%{opacity:0;-webkit-mask-position:0% 0;mask-position:0% 0}}
-    @keyframes arrowAdvance{0%,82%{transform:translateX(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}90%{transform:translateX(7px);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{transform:translateX(0)}}
-    @media (prefers-reduced-motion: reduce){
-      .term .enter::before,.term .enter .enter-shine,.term .enter .enter-arrow,.term .enter .enter-arrow *{animation:none !important}
-      .term .enter-arrow::after{animation:none !important}
-      .net-marker .ring{animation:none !important}
-      .net-marker .core{animation:none !important}
-      .term .th-right .onlbl{animation:none !important}
-      .term .enter .enter-shine{opacity:0}
-      .term .enter .enter-arrow{transform:none !important}
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script defer src="./js/expedition-client.js?v=20261004m"></script>
+  <script id="scenePreload">
+  /* Inline so selecting the critical lane never adds a blocking script request. */
+  (function(){
+    const requested=new Map();
+    function preload(href,as,priority='high'){
+      if(requested.has(href)){if(priority!=='low')requested.get(href).fetchPriority=priority;return;}
+      const link=document.createElement('link');link.rel='preload';link.as=as;link.href=href;link.fetchPriority=priority;
+      requested.set(href,link);
+      if(as==='image')link.type='image/webp';document.head.appendChild(link);
     }
-    .term .th-right .stlbl{font-size:0.8438rem;letter-spacing:1.5px;color:#7fa3bc;font-weight:500;text-transform:uppercase}
-    .node-led.off{background:rgba(125,165,195,.35)}
-
-    body.is-leaving::after{content:"";position:fixed;inset:0;z-index:99;background:rgba(2,8,17,.96);opacity:0;pointer-events:none;animation:leaveFade .6s ease forwards}
-    @keyframes leaveFade{to{opacity:1}}
-
-    @media (max-width:900px), (min-width:901px) and (max-width:1024px) and (orientation:portrait){
-      .main{grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:14px}
-      .archive{flex-direction:column;overflow:hidden}
-      .arc-foot{display:none}
-      .side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-      .side-head{grid-column:1 / -1}
-    }
-    @media (max-width:700px){
-      .top{padding:12px 16px}
-      .brand p{display:none}
-      .home-link{display:none}
-      .main{padding:10px;grid-template-rows:auto auto auto;gap:10px}
-      #networkMap{min-height:300px}
-      .side{grid-template-columns:1fr}
-      .dossier{left:10px;bottom:72px;min-width:190px;padding:10px 12px}
-      .map-foot{flex-direction:column;align-items:flex-start;gap:4px}
-    }
-    /* V48.2 · Tablet 专用（768–1200px）：竖屏地图加大，横屏保持三栏平衡 */
-    @media (min-width:768px) and (max-width:1200px){
-      .top{padding:14px 24px}
-      .main{padding:14px 18px}
-      .archive{padding:12px 14px;gap:8px}
-      .main{gap:10px}
-      .top{padding:12px 20px}
-      .side{gap:10px}
-      .side-head{padding:12px 14px}
-      .term{padding:12px}
-    }
-    @media (min-width:901px) and (max-width:1024px) and (orientation:portrait){
-      #networkMap{min-height:360px}
-    }
-    @media (max-height:800px){
-      .term{padding:12px 12px 10px}
-      .node-id{gap:6px}
-      .ni-num{font-size:44px}
-      .ni-label{font-size:7.5px;letter-spacing:3px}
-      .ni-line{margin:4px 0 2px}
-      .term .th h4{font-size:17px}
-      .term .identity{font-size:8.5px}
-      .term .th-right .onlbl,.term .th-right .stlbl{font-size:9px}
-      .term .enter{margin-top:8px;margin-bottom:6px;padding:10.4px 12.8px;font-size:14.5px}
-      .ov-label{font-size:8px}
-      .ov-val{font-size:16px}
-      .ov-row b{font-size:12px}
-      .ov-mod{padding:6px 2px}
-      .ov-row{padding:5px 2px}
-      .arc-foot{font-size:6px;letter-spacing:0;padding-top:7px;line-height:2.1}
-      .dossier{bottom:40px}
-      .map-foot{padding:11px 12px 12px}
-    }
-    /* V50.10 · 901–1200 横屏紧凑档（1024×768 等小屏桌面） */
-    @media (min-width:901px) and (max-width:1200px) and (orientation:landscape){
-      .main{min-height:calc(100vh - 4.75rem)}
-      html[data-lang="en"] .archive{padding-bottom:14px}
-      html[data-lang="en"] .arc-foot{font-size:5.5px;line-height:2.2;padding-top:9px;white-space:nowrap}
-    }
-    /* 手机竖屏：横屏专用，提示旋转 */
-    @media (orientation:portrait) and (max-width:600px){
-      body::after{
-        content:"⟳ 请横屏查看 · 旋转手机";
-        position:fixed;inset:0;z-index:999999;
-        display:flex;align-items:center;justify-content:center;
-        background:#020a12;color:#8ceaff;font-size:18px;letter-spacing:3px;text-align:center;
+    // Reuse this same lane for the first in-site scene switch. Only requested
+    // routes warm their assets; refresh/language changes never add duplicate links.
+    window.ExpeditionPreload=function(view,background=false){
+      if(!window.matchMedia('(min-width:769px)').matches&&!['mobile','desktop'].includes(new URLSearchParams(location.search).get('client'))&&!window.ExpeditionClient?.mobile)return;
+      const device=view==='dashboard',earth=['network','globe'].includes(view);
+      if(!device&&!earth)return;
+      const priority=background?'low':'high';
+      preload('./assets/three.min.js','script',priority);
+      if(device)preload('./assets/runtime/field.58c2b014a1b3.js','script',priority); // runtime-preload:field
+      if(earth)preload('./assets/runtime/earth.70a1730ddde2.js','script',priority); // runtime-preload:earth
+      // The frame's deferred scripts wait for its stylesheet. Start that small
+      // request alongside its runtime, not one iframe navigation later.
+      preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority);
+      preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp','image',priority);
+      // A complete field reveal needs both original snow materials. Discover them
+      // before iframe construction, below the priority of the UI and scene scripts.
+      if(device){
+        preload('./assets/polar/compacted-snow-crust-v2.webp','image','low');
+        preload('./assets/polar/wind-carved-snow-v1.webp','image','low');
       }
-    }
-    @media (max-width:900px){
-      .main{min-height:100dvh}
-      .top{padding-left:max(1rem, env(safe-area-inset-left));padding-right:max(1rem, env(safe-area-inset-right));padding-top:max(0.5rem, env(safe-area-inset-top))}
-    }
-  </style>
-  <link rel="stylesheet" href="./css/mobile.css?v=20260825n">
-  <link rel="stylesheet" href="./css/polar-system.css?v=20260926a">
-  <script defer src="./js/polar-shell.js?v=20261005b"></script>
-</head>
-<body class="network-page">
-
-  <header class="top">
-    <div class="brand">
-      <div class="logo">DMS</div>
-      <div>
-        <h1><span data-lang="en">DISTRIBUTED MONITORING SYSTEM</span><span data-lang="zh">分布式监测系统</span></h1>
-      </div>
-    </div>
-    <div class="top-right">
-      <a class="home-link" href="./index.html"><span data-lang="en">Back to Exploration Home</span><span data-lang="zh">返回探索首页</span></a>
-      <div class="lang-switch"><span class="pill" aria-hidden="true"></span><button type="button" data-lang="zh">中</button><button type="button" data-lang="en" class="active">EN</button></div>
-    </div>
-  </header>
-
-  <main class="main">
-
-    <aside class="archive">
-      <div class="arc-head">
-        <div class="eyebrow"><span data-lang="en">DMS System</span><span data-lang="zh">DMS 系统</span></div>
-        <h2><span data-lang="en">System Overview</span><span data-lang="zh">系统总览</span></h2>
-        <div class="line"></div>
-      </div>
-      <div class="ov">
-        <div class="ov-mod">
-          <span class="ov-label"><span data-lang="en">Active Nodes</span><span data-lang="zh">运行节点</span></span>
-          <b class="ov-val">01</b>
-        </div>
-        <div class="ov-mod">
-          <span class="ov-label"><span data-lang="en">Connected Nodes</span><span data-lang="zh">接入节点</span></span>
-          <b class="ov-val">01</b>
-        </div>
-        <div class="ov-mod">
-          <span class="ov-label"><span data-lang="en">Data Records</span><span data-lang="zh">数据记录</span></span>
-          <b class="ov-val" id="kRecords">--</b>
-        </div>
-        <div class="ov-mod">
-          <span class="ov-label"><span data-lang="en">Last Update</span><span data-lang="zh">最近更新</span></span>
-          <b class="ov-val" id="lastSync">--</b>
-        </div>
-      </div>
-      <div class="ov-hr" aria-hidden="true"></div>
-      <div class="ov-health">
-        <div class="ov-row">
-          <span class="ov-label"><span data-lang="en">SOC</span><span data-lang="zh">电量</span></span>
-          <b id="socVal">--</b>
-        </div>
-        <div class="ov-row sig-row">
-          <span class="ov-label"><span data-lang="en">Signal</span><span data-lang="zh">信号</span></span>
-          <span class="sig" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
-          <b class="cy"><span data-lang="en">Strong</span><span data-lang="zh">强</span></b>
-        </div>
-        <div class="ov-row">
-          <span class="ov-label"><span data-lang="en">Uptime</span><span data-lang="zh">运行时长</span></span>
-          <b id="uptime">--</b>
-        </div>
-      </div>
-      <div class="arc-foot">
-        <span><span data-lang="en">Unattended</span><span data-lang="zh">无人值守</span> · <span data-lang="en">Autonomous Collection</span><span data-lang="zh">自主采集</span> · <span data-lang="en">Automatic Archiving</span><span data-lang="zh">自动归档</span></span>
-      </div>
-    </aside>
-
-    <section class="map-wrap">
-      <div class="map-head">
-        <span class="t"><span data-lang="en">Node 01</span><span data-lang="zh">节点 01</span> / <b>DMS-A01</b></span>
-        <span class="live" aria-label="Online"><i></i></span>
-      </div>
-      <div id="networkMap"></div>
-      <div class="dossier">
-        <h4>DMS-A01</h4>
-        <div class="dsub"><span data-lang="en">Nanjing Observation Node</span><span data-lang="zh">南京观测节点</span></div>
-        <div class="dtele">
-          <span><b id="teleV">--</b><i data-lang="en">Voltage</i><i data-lang="zh">电压</i></span>
-          <span><b id="teleT">--</b><i data-lang="en">Temp</i><i data-lang="zh">温度</i></span>
-          <span><b id="teleH">--</b><i data-lang="en">Humidity</i><i data-lang="zh">湿度</i></span>
-        </div>
-        <div class="spark">
-          <div class="spark-head"><span data-lang="en">Temperature Trend</span><span data-lang="zh">温度趋势</span><b id="sparkVal">--</b></div>
-          <svg id="sparkTemp" viewBox="0 0 220 46" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(140,234,255,.28)"></stop><stop offset="1" stop-color="rgba(140,234,255,0)"></stop></linearGradient></defs><path id="sparkArea" fill="url(#sparkFill)"></path><path id="sparkLine" fill="none" stroke="#8ceaff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-        </div>
-      </div>
-      <div class="map-foot">
-        <span><span data-lang="en">Position</span><span data-lang="zh">坐标</span> · <b>32.0491° N / 118.7937° E</b></span>
-        <span><span data-lang="en">Site</span><span data-lang="zh">站点</span> · <b><span data-lang="en">Nanjing</span><span data-lang="zh">南京</span></b></span>
-      </div>
-    </section>
-
-    <aside class="side">
-      <div class="side-head">
-        <div class="side-title"><span data-lang="en">Node Status</span><span data-lang="zh">节点状态</span></div>
-      </div>
-      <div class="term active">
-        <div class="th">
-          <div class="id-left"><h4>DMS-A01</h4></div>
-          <span class="th-right"><span class="node-led" aria-hidden="true"></span><b class="onlbl"><span data-lang="en">Online</span><span data-lang="zh">在线</span></b></span>
-        </div>
-        <p class="identity"><span data-lang="en">Nanjing Observation Node</span><span data-lang="zh">南京观测节点</span></p>
-        <div class="node-id">
-          <span class="ni-num">01</span>
-          <span class="ni-label"><span data-lang="en">Active Node</span><span data-lang="zh">活动节点</span></span>
-        </div>
-        <div class="ni-line" aria-hidden="true"></div>
-        <a class="enter" href="./dashboard.html" id="enterTerminal"><span class="enter-label"><span class="enter-base" data-lang="en">Enter Terminal Monitoring Platform</span><span class="enter-base" data-lang="zh">进入终端监测平台</span><span class="enter-shine" data-lang="en" aria-hidden="true">Enter Terminal Monitoring Platform</span><span class="enter-shine" data-lang="zh" aria-hidden="true">进入终端监测平台</span></span><span class="enter-beam" aria-hidden="true"></span><span class="enter-arrow" aria-hidden="true"><svg width="60" height="24" viewBox="0 0 60 24"><defs><linearGradient id="enterArrowGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34536e"></stop><stop offset="0.55" stop-color="#5b84a3"></stop><stop offset="1" stop-color="#96bcd4"></stop></linearGradient></defs><path class="arrow-shape" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path><path class="flow-arrow" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path></svg></span></a>
-      </div>
-
-      <div class="term future">
-        <div class="th">
-          <div class="id-left"><h4>DMS-A02</h4></div>
-          <span class="th-right"><span class="node-led off" aria-hidden="true"></span><b class="stlbl"><span data-lang="en">Not Deployed</span><span data-lang="zh">未部署</span></b></span>
-        </div>
-        <p class="identity"><span data-lang="en">Future Observation Node</span><span data-lang="zh">未来观测节点</span></p>
-        <div class="node-id">
-          <span class="ni-num">02</span>
-          <span class="ni-label"><span data-lang="en">Future Node</span><span data-lang="zh">未来节点</span></span>
-        </div>
-        <div class="ni-line" aria-hidden="true"></div>
-        <a class="enter" href="./dashboard-a02.html"><span class="enter-label"><span class="enter-base" data-lang="en">Enter Terminal Monitoring Platform</span><span class="enter-base" data-lang="zh">进入终端监测平台</span><span class="enter-shine" data-lang="en" aria-hidden="true">Enter Terminal Monitoring Platform</span><span class="enter-shine" data-lang="zh" aria-hidden="true">进入终端监测平台</span></span><span class="enter-beam" aria-hidden="true"></span><span class="enter-arrow" aria-hidden="true"><svg width="60" height="24" viewBox="0 0 60 24"><defs><linearGradient id="enterArrowGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34536e"></stop><stop offset="0.55" stop-color="#5b84a3"></stop><stop offset="1" stop-color="#96bcd4"></stop></linearGradient></defs><path class="arrow-shape" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path><path class="flow-arrow" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path></svg></span></a>
-      </div>
-      <div class="term future">
-        <div class="th">
-          <div class="id-left"><h4>DMS-A03</h4></div>
-          <span class="th-right"><span class="node-led off" aria-hidden="true"></span><b class="stlbl"><span data-lang="en">Not Deployed</span><span data-lang="zh">未部署</span></b></span>
-        </div>
-        <p class="identity"><span data-lang="en">Future Observation Node</span><span data-lang="zh">未来观测节点</span></p>
-        <div class="node-id">
-          <span class="ni-num">03</span>
-          <span class="ni-label"><span data-lang="en">Future Node</span><span data-lang="zh">未来节点</span></span>
-        </div>
-        <div class="ni-line" aria-hidden="true"></div>
-        <a class="enter" href="./dashboard-a03.html"><span class="enter-label"><span class="enter-base" data-lang="en">Enter Terminal Monitoring Platform</span><span class="enter-base" data-lang="zh">进入终端监测平台</span><span class="enter-shine" data-lang="en" aria-hidden="true">Enter Terminal Monitoring Platform</span><span class="enter-shine" data-lang="zh" aria-hidden="true">进入终端监测平台</span></span><span class="enter-beam" aria-hidden="true"></span><span class="enter-arrow" aria-hidden="true"><svg width="60" height="24" viewBox="0 0 60 24"><defs><linearGradient id="enterArrowGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34536e"></stop><stop offset="0.55" stop-color="#5b84a3"></stop><stop offset="1" stop-color="#96bcd4"></stop></linearGradient></defs><path class="arrow-shape" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path><path class="flow-arrow" d="M0 12 H55.2 M37.2 3.75 L55.2 12 M37.2 20.25 L55.2 12"></path></svg></span></a>
-      </div>
-    </aside>
-
-  </main>
-
-  <script>
-  (function () {
-    function apply(lang) {
-      document.documentElement.setAttribute('data-lang', lang);
-      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
-      document.querySelectorAll('[data-lang]').forEach(function (el) {
-        if (el.tagName === 'BUTTON' && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('lang-switch')) return;
-        el.style.display = (el.getAttribute('data-lang') === lang) ? '' : 'none';
-      });
-      document.querySelectorAll('.lang-switch button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-lang') === lang); });
-      try { localStorage.setItem('anx-lang', lang); } catch (e) {}
-      window.anxCurrentLang = lang; window.anxApplyLang = apply;
-      var titleEl = document.querySelector('title');
-      if (titleEl) { var tEn = titleEl.getAttribute('data-title-en'); var tZh = titleEl.getAttribute('data-title-zh'); if (tEn && tZh) titleEl.textContent = lang === 'zh' ? tZh : tEn; }
-      try { window.dispatchEvent(new CustomEvent('anx:langchange', { detail: { lang: lang } })); } catch (e) {}
-    }
-    function bind() { document.querySelectorAll('.lang-switch button').forEach(function (b) { b.addEventListener('click', function (ev) { ev.preventDefault(); apply(b.getAttribute('data-lang')); }); }); }
-    var saved = null; try { saved = localStorage.getItem('anx-lang'); } catch (e) {}
-    apply(saved === 'zh' ? 'zh' : 'en'); bind();
-  })();
-  </script>
-
-  <script>
-  (function () {
-    var ignoredTimes = ['2026-09-03 20:43', '2026-09-03 20:37', '2026-09-03 20:27'];
-    window.DMS_FILTER_DATA = function (data) {
-      if (!Array.isArray(data)) return data;
-      return data.filter(function (record) {
-        var t = record && record.time ? String(record.time) : '';
-        for (var i = 0; i < ignoredTimes.length; i++) {
-          if (t === ignoredTimes[i] || t.indexOf(ignoredTimes[i]) === 0) return false;
-        }
-        return true;
-      });
     };
-    if (window.L) {
-      var map = L.map('networkMap', { zoomControl: false, attributionControl: false }).setView([32.049141, 118.793686], 6);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '' }).addTo(map);
-      var icon = L.divIcon({ className: 'net-marker', html: '<span class="core"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span><span class="lab" data-lang="en">NANJING</span><span class="lab" data-lang="zh">南京</span>', iconSize: [24, 24], iconAnchor: [12, 12] });
-      L.marker([32.049141, 118.793686], { icon: icon }).addTo(map).bindPopup('DMS-A01 · NANJING');
-      window.networkMap = map;
-      setTimeout(function () { map.invalidateSize(); }, 400);
-      window.addEventListener('resize', function () { map.invalidateSize(); });
-      if (window.anxApplyLang) window.anxApplyLang(window.anxCurrentLang || 'en');
-    }
-    function refreshNetwork() {
-      fetch('./data.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-        d = window.DMS_FILTER_DATA ? window.DMS_FILTER_DATA(d) : d;
-        if (!Array.isArray(d)) return;
-        var n = d.length;
-        var setTxt = function (id, v) { var el = document.getElementById(id); if (el && v !== undefined && v !== null && v !== '') el.textContent = v; };
-        function voltageToSoc(v) {
-          if (v === null || v === undefined || isNaN(v)) return null;
-          if (v >= 13.5) return 100;
-          if (v >= 13.4) return 99;
-          if (v >= 13.3) return 98;
-          if (v >= 13.1) return 97;
-          if (v >= 13.0) return 96;
-          if (v >= 12.9) return 95;
-          if (v >= 12.8) return 93;
-          if (v >= 12.7) return 91;
-          if (v >= 12.6) return 89;
-          if (v >= 12.5) return 87;
-          if (v >= 12.4) return 85;
-          if (v >= 12.3) return 83;
-          if (v >= 12.2) return 81;
-          if (v >= 12.1) return 79;
-          if (v >= 12.0) return 76;
-          if (v >= 11.9) return 74;
-          if (v >= 11.8) return 70;
-          if (v >= 11.7) return 68;
-          if (v >= 11.6) return 64;
-          if (v >= 11.5) return 60;
-          if (v >= 11.4) return 55;
-          if (v >= 11.3) return 49;
-          if (v >= 11.2) return 42;
-          if (v >= 11.1) return 33;
-          if (v >= 11.0) return 25;
-          if (v >= 10.9) return 17;
-          if (v >= 10.8) return 11;
-          if (v >= 10.7) return 6;
-          if (v >= 10.6) return 3;
-          if (v >= 10.5) return 2;
-          return 0;
-        }
-        function spanText(arr) {
-          var times = arr.map(function (p) { return p && p.time ? new Date(String(p.time).replace(' ', 'T')) : null; }).filter(function (v) { return v && !isNaN(v.getTime()); });
-          if (times.length < 2) return '--';
-          var spanH = Math.round((Math.max.apply(null, times) - Math.min.apply(null, times)) / 3600000);
-          return spanH >= 24 ? Math.floor(spanH / 24) + 'd ' + (spanH % 24) + 'h' : spanH + 'h';
-        }
-        setTxt('kRecords', n);
-        var last = n ? d[n - 1] : null;
-        if (last && typeof last.v === 'number') {
-          var vTxt = String(last.v) + 'V';
-          setTxt('teleV', vTxt); setTxt('tVoltage', String(last.v));
-          var soc = voltageToSoc(last.v);
-          if (soc !== null) setTxt('socVal', soc + '%');
-        }
-        if (last && typeof last.j === 'number') { var tTxt = last.j.toFixed(1) + '°C'; setTxt('teleT', tTxt); setTxt('tTemp', last.j.toFixed(1)); }
-        if (last && typeof last.k === 'number') { var hTxt = last.k.toFixed(1) + '%'; setTxt('teleH', hTxt); setTxt('tHumid', last.k.toFixed(1)); }
-        if (last && last.time) {
-          var ts = String(last.time).split(' ');
-          if (ts.length >= 2) { var syncTxt = ts[0].slice(5) + ' ' + ts[1].slice(0, 5); setTxt('lastSync', syncTxt); setTxt('ltSync', syncTxt); }
-        }
-        setTxt('uptime', spanText(d));
-        var last48 = d.slice(-48);
-        var temps = last48.map(function (p) { return (p && typeof p.j === 'number') ? p.j : null; }).filter(function (v) { return v !== null; });
-        if (temps.length > 1) {
-          var min = Math.min.apply(null, temps), max = Math.max.apply(null, temps), range = (max - min) || 1;
-          var W = 220, H = 46, pad = 4;
-          var pts = temps.map(function (v, i) { return [pad + (W - pad * 2) * i / (temps.length - 1), pad + (H - pad * 2) * (1 - (v - min) / range)]; });
-          var line = pts.map(function (c) { return c[0].toFixed(1) + ' ' + c[1].toFixed(1); }).join(' L');
-          var areaD = 'M' + line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + ' Z';
-          var lastT = temps[temps.length - 1].toFixed(1) + '°C';
-          var le = document.getElementById('sparkLine'); if (le) le.setAttribute('d', 'M' + line);
-          var ae = document.getElementById('sparkArea'); if (ae) ae.setAttribute('d', areaD);
-          var ve = document.getElementById('sparkVal'); if (ve) ve.textContent = lastT;
-        }
-      }).catch(function () {});
-    }
-    refreshNetwork();
-    setInterval(refreshNetwork, 30000);
-    if (window.addEventListener) window.addEventListener('anx:langchange', function () { refreshNetwork(); });
-    function go(href) {
-      if (!href || document.body.dataset.busy) return;
-      document.body.dataset.busy = '1';
-      document.body.classList.add('is-leaving');
-      setTimeout(function () { location.href = href; }, 620);
-    }
-    document.querySelectorAll('.enter').forEach(function (el) {
-      el.addEventListener('click', function (e) { e.preventDefault(); go(el.getAttribute('href')); });
-    });
-    var v508 = (location.search.match(/v508=([abc])/) || [])[1] || 'a';
-    document.querySelectorAll('.term').forEach(function (el) { el.classList.add('node-layout-' + v508); });
-    window.addEventListener('pageshow', function () {
-      document.body.classList.remove('is-leaving');
-      document.body.dataset.busy = '';
-      if (window.networkMap) setTimeout(function () { window.networkMap.invalidateSize(); }, 60);
-    });
+    window.ExpeditionPreload(window.ExpeditionEntry?.view||new URLSearchParams(location.search).get('view')||'dashboard');
   })();
   </script>
+  <link rel="stylesheet" href="./css/expedition-studio.css?v=20261205j">
+  <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
+  <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">
+  <!-- runtime:app -->
+  <script defer fetchpriority="high" src="./assets/runtime/app.2c7a885abaf5.js"></script>
+  <!-- /runtime:app -->
+</head>
+<body>
+  <section id="compatibilityNotice" class="orientation-gate" role="alert" hidden>
+    <small>DMS / POLAR SYSTEMS</small><h1>请更新浏览内核</h1>
+    <p>请更新 Android System WebView / Chrome，或使用新版浏览器打开。</p>
+    <p lang="en">Update your system WebView or browser to open the field view.</p>
+    <button id="compatibilityReload" type="button">更新后重新打开 / Retry</button>
+  </section>
+  <section id="orientationGate" class="orientation-gate" role="dialog" aria-modal="true" aria-labelledby="orientationTitle" hidden>
+    <span class="orientation-device" aria-hidden="true"></span><small>DMS / POLAR SYSTEMS</small>
+    <h1 id="orientationTitle">横屏，进入极境</h1><p id="orientationMessage" role="status">请将手机横放，展开完整任务现场。</p>
+    <button id="enterLandscape" type="button">进入横屏</button>
+  </section>
+  <div id="polarAtmosphere" aria-hidden="true"></div>
+  <a class="skip" href="#content">跳至主要内容 / Skip to content</a>
+  <header id="appHeader" class="site-header"></header>
+  <main id="content" tabindex="-1"><div id="view"></div><section id="recordWorkspace" class="record-workspace" hidden><div id="telemetryData"></div></section></main>
+  <footer id="appFooter" class="site-footer"></footer>
+  <noscript>请启用 JavaScript 使用观测系统。原始数据不会因关闭脚本而修改。</noscript>
 </body>
 </html>
