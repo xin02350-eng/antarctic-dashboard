@@ -35,6 +35,7 @@ function harness(options = {}) {
   const api = environment.create(mock, renderer, scene,
     state => statuses.push(state), accumulation, {
       quality: { tier: 'balanced', terrainSegments: 64 },
+      canPreupload: options.canPreupload,
       setTimeout(callback, delay) { const id = ++next; timers.set(id, { callback, delay }); return id; },
       clearTimeout(id) { timers.delete(id); }
     });
@@ -142,6 +143,62 @@ test('ready textures upload only after final color and sampling configuration, o
   const sky = h.uploads.find(upload => upload.texture === h.sky.map);
   assert.equal(sky.wrapS, T.MirroredRepeatWrapping); assert.equal(sky.wrapT, T.ClampToEdgeWrapping);
   h.api.restore(); assert.equal(h.uploads.length, 3); assert.equal(h.api.degraded(), false);
+});
+
+test('hidden ready images retain their original maps, versions and readiness without optional uploads', () => {
+  const h = harness({ preupload: true, canPreupload: () => false }); h.finish();
+  assert.equal(h.uploads.length, 0); assert.equal(h.requests.length, 3);
+  for (const texture of h.sourceTextures()) { assert.equal(texture.version, 1); assert.match(texture.image.url, /\.webp$/); }
+  assert.equal(h.sky.map, h.request('antarctic-glacier-storm-v4').texture);
+  assert.equal(h.snow.map, h.request('wind-carved-snow-v1').texture);
+  assert.equal(h.accumulation.map, h.request('compacted-snow-crust-v2').texture);
+  assert.equal(h.snow.map, h.snow.bumpMap); assert.equal(h.accumulation.map, h.accumulation.bumpMap);
+  assertDetailConfiguration(h.snow.map, [23, 31]); assertDetailConfiguration(h.accumulation.map, [2.5, 2.5]);
+  assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+  assert.deepEqual(h.statuses.at(-1), { panorama: 'ready', snow: 'ready', crust: 'ready' });
+  assert.equal(h.timers.size, 0);
+});
+
+test('visibility is checked at image arrival and already accepted hidden maps need no new download on return', () => {
+  let visible = false;
+  const h = harness({ preupload: true, canPreupload: () => visible });
+  h.request('antarctic-glacier-storm-v4').succeed(); assert.equal(h.uploads.length, 0);
+  const retainedSky = h.sky.map; visible = true;
+  h.request('compacted-snow-crust-v2').succeed(); h.request('wind-carved-snow-v1').succeed(); h.api.afterFrame();
+  assert.equal(h.uploads.length, 2);
+  assert.deepEqual(new Set(h.uploads.map(upload => upload.texture)), new Set([h.accumulation.map, h.snow.map]));
+  assert.equal(h.sky.map, retainedSky); assert.equal(h.sky.map.version, 1);
+  for (const texture of h.sourceTextures()) assert.equal(texture.version, 1, 'normal rendering can initialize the unchanged texture');
+  h.api.prepare(); assert.equal(h.requests.length, 3); assert.equal(h.uploads.length, 2);
+  assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+});
+
+test('a visible eligibility predicate preserves the existing three ready uploads', () => {
+  const h = harness({ preupload: true, canPreupload: () => true }); h.finish();
+  assert.equal(h.uploads.length, 3); assert.deepEqual(new Set(h.uploads.map(upload => upload.texture)), h.sourceTextures());
+  for (const texture of h.sourceTextures()) assert.equal(texture.version, 1);
+  assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+});
+
+test('an eligibility exception cannot strand resource readiness or discard the normal render retry', () => {
+  const h = harness({ preupload: true, canPreupload: () => { throw Error('Eligibility unavailable'); } });
+  assert.doesNotThrow(() => h.finish()); assert.equal(h.uploads.length, 0);
+  for (const texture of h.sourceTextures()) assert.equal(texture.version, 2);
+  assert.equal(h.requests.length, 3); assert.equal(h.timers.size, 0);
+  assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+  assert.deepEqual(h.statuses.at(-1), { panorama: 'ready', snow: 'ready', crust: 'ready' });
+});
+
+test('hidden PNG recovery preserves full original maps without optional upload or stale callback reuse', () => {
+  const h = harness({ preupload: true, canPreupload: () => false });
+  for (const request of [...h.requests]) request.error(); h.finish('png');
+  assert.equal(h.uploads.length, 0); assert.equal(h.requests.length, 6);
+  const originals = [...h.sourceTextures()];
+  for (const texture of originals) { assert.match(texture.image.url, /\.png$/); assert.equal(texture.version, 1); }
+  for (const request of h.requests.filter(request => request.url.endsWith('.webp'))) request.succeed();
+  assert.deepEqual([...h.sourceTextures()], originals); assert.equal(h.uploads.length, 0);
+  assertDetailConfiguration(h.snow.map, [23, 31]); assertDetailConfiguration(h.accumulation.map, [2.5, 2.5]);
+  assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
 });
 
 test('optional upload failure leaves configured original maps available for normal-render retry', () => {

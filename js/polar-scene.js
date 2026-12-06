@@ -163,7 +163,7 @@
       environmentNote.textContent = document.documentElement.dataset.language === 'en' ? environmentNote.dataset.en : environmentNote.dataset.zh;
     }
     requestFrame();
-  }, snowDepositMaterial, { quality: quality.profile() });
+  }, snowDepositMaterial, { quality: quality.profile(), canPreupload: canPreupload });
   if (environment.prepare) environment.prepare();
   function mesh(geometry, material, parent, point) {
     var object = new T.Mesh(geometry, material); if (point) object.position.copy(point); (parent || scene).add(object); return object;
@@ -316,6 +316,15 @@
   var activity = window.PolarCamera && window.PolarCamera.visibilityGate(window.location.origin, window.parent);
   if (activity) activity.page(!document.hidden);
   function canRender() { return !document.hidden && !contextLost && (!activity || activity.active()); }
+  function canPreupload() {
+    if (!sceneInitialized || !canRender()) return false;
+    var embeddedFrame = window.frameElement;
+    if (!embeddedFrame) return true;
+    // Visibility messages can arrive after an image callback. Check layout only
+    // for this optional upload; never add a parent layout read to the frame loop.
+    var bounds = embeddedFrame.getBoundingClientRect();
+    return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.parent.innerHeight;
+  }
   function requestFrame() { needsFrame = true; if (sceneInitialized && canRender() && !raf) raf = requestAnimationFrame(frame); }
   function updateActivity() {
     host.dataset.runtimeActive = String(canRender());
