@@ -187,7 +187,13 @@
           'varying vec2 p;uniform float time,seed,strength;',
           'float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}',
           'float n(vec2 v){vec2 a=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(a),h(a+vec2(1,0)),f.x),mix(h(a+vec2(0,1)),h(a+1.),f.x),f.y);}',
-          'void main(){vec2 q=p*vec2(5.,3.)+vec2(-time*.24,seed);',
+          'void main(){',
+          '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+          // Beyond these padded UV bounds the original envelope is zero. Keep
+          // its RGB/alpha write and calculation order for all remaining pixels.
+          'if(p.y<.115||p.y>.975){gl_FragColor=vec4(.59,.66,.73,0.);return;}',
+          '#endif',
+          'vec2 q=p*vec2(5.,3.)+vec2(-time*.24,seed);',
           'float billow=n(q)*.6+n(q*2.17)*.28+n(q*5.03)*.12;',
           'float bottom=.12+n(vec2(p.x*5.-time*.10,seed))*.2;',
           'float envelope=smoothstep(0.,.18,p.x)*(1.-smoothstep(.75,1.,p.x))*smoothstep(bottom,bottom+.15,p.y)*(1.-smoothstep(.48,.97,p.y));',
