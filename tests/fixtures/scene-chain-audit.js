@@ -1,6 +1,10 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[],brandWork=[],frameWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  for(const method of ['fillText','fillRect','drawImage']){const native=CanvasRenderingContext2D.prototype[method];CanvasRenderingContext2D.prototype[method]=function(...args){
+    const matches=this.canvas.width===1024&&this.canvas.height===1024&&(method==='fillText'?args[0]==='寒域智测':method==='fillRect'?args[2]===1024&&args[3]===1024:String(args[0]?.currentSrc||args[0]?.src||'').includes('hanyu-zhice-brand-v1'));
+    if(!matches)return native.apply(this,args);const entry={kind:method,start:performance.now()};brandWork.push(entry);try{return native.apply(this,args);}finally{entry.duration=performance.now()-entry.start;}
+  };}
   const bounds=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(...args){
     if(this.tagName!=='IFRAME'&&this.id!=='appHeader')return bounds.apply(this,args);
     const entry={start:performance.now(),kind:this.tagName,id:this.id};
@@ -11,7 +15,7 @@
     const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
-  const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
+  const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit');let uploadAudit=query.has('uploadAudit');
   if(['low','economy'].includes(query.get('budgetAudit')))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
     const create=api.create;api.create=function(options){const budget=create.call(this,{...options,navigator:{deviceMemory:2,hardwareConcurrency:2}});if(query.get('budgetAudit')==='economy')for(let now=0;now<10000&&budget.profile().tier!=='economy';now+=250)budget.sample(100,now);budget.reset();return budget;};
     Object.defineProperty(window,'PolarRenderBudget',{value:api,writable:true,configurable:true});
@@ -43,7 +47,7 @@
     }
   });
   const earthAudit=location.pathname.endsWith('/globe-frame.html');
-  const fieldAudit=location.pathname.endsWith('/field-frame.html');
+  const fieldAudit=location.pathname.endsWith('/field-frame.html')||location.pathname.endsWith('/observatory.html');
   function workState(kind){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();return {kind,start:performance.now(),active:document.getElementById('earthViewport')?.dataset.runtimeActive,displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};}
   if(earthAudit)Object.defineProperty(window,'EarthSurface',{configurable:true,set(api){
     const paint=api.texture;api.texture=function(...args){const entry=workState('paint');entry.inputs=Object.keys(args[2]||{}).filter(key=>args[2][key]).sort();earthWork.push(entry);try{return paint.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};
@@ -97,12 +101,14 @@
           try{return init.call(this,texture);}finally{entry.duration=performance.now()-entry.start;renderer.domElement.dataset.preuploadCount=String(uploads.length);report();}
         };
       }
-      if(pixelAudit)renderer.render=function(scene,camera){
-        const result=render.call(this,scene,camera),host=document.getElementById('polarScene'),earth=document.getElementById('earthViewport');
+      if(pixelAudit||renderAudit)renderer.render=function(scene,camera){
+        const start=performance.now(),result=render.call(this,scene,camera),host=document.getElementById('polarScene'),earth=document.getElementById('earthViewport');
+        if(renderAudit&&scene.getObjectByName?.('single-axis-observatory')){frameWork.push({start,duration:performance.now()-start,station:host?.dataset.brandStation,brand:host?.dataset.brandStatus});report();}
         const lastPaint=earthWork.filter(entry=>entry.kind==='paint').slice(-1)[0];
-        const polarReady=host?.dataset.environment==='ready'&&host?.dataset.brandStatus==='ready'&&scene.getObjectByName?.('original-polar-panorama');
+        const brandSettled=host?.dataset.brandStatus==='ready'||query.has('pixelMissingBrand')&&host?.dataset.brandStatus==='unavailable';
+        const polarReady=host?.dataset.environment==='ready'&&brandSettled&&scene.getObjectByName?.('original-polar-panorama');
         const earthReady=earth&&scene.isScene&&(!query.has('pixelFinalGeo')||lastPaint?.inputs.length===3);
-        if(!captured&&(polarReady||earthReady)){
+        if(pixelAudit&&!captured&&(polarReady||earthReady)){
           captured=true;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
           const kinds=new Set();scene.traverse(object=>{for(const material of Array.isArray(object.material)?object.material:[object.material])if(material?.map?.image)kinds.add(material.map.image.constructor?.name);});canvas.dataset.pixelAuditImageKinds=[...kinds].sort().join(',');
           try{gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let varied=0;for(let i=4;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])varied++;
@@ -125,8 +131,10 @@
     const resources=performance.getEntriesByType('resource');
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
+    if(frameWork.some(entry=>entry.brand==='ready'))output.dataset.brandPresented='true';
+    if(frameWork.length)output.dataset.drawStation=frameWork[frameWork.length-1].station;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
