@@ -35,6 +35,7 @@ const SOURCE_GROUPS = Object.freeze({
   field: Object.freeze([
     'js/render-budget.js',
     'js/scene-surface.js',
+    'js/scene-textures.js',
     'js/scene-touch.js',
     'js/scene-transforms.js',
     'js/polar-power.js',
@@ -49,6 +50,7 @@ const SOURCE_GROUPS = Object.freeze({
   earth: Object.freeze([
     'js/render-budget.js',
     'js/scene-surface.js',
+    'js/scene-textures.js',
     'js/scene-touch.js',
     'js/scene-transforms.js',
     'js/earth-network.js',

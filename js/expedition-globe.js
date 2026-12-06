@@ -265,10 +265,11 @@
   surfaceDeadline=delay(()=>{surfaceDeadline=0;stalledSurface();geographyFallback();},6000);
   const surfaceLoader=new T.TextureLoader();
   if(surfaceLoader.setCrossOrigin)surfaceLoader.setCrossOrigin(undefined);
-  pendingMap=surfaceLoader.load('./assets/geo/earth-surface-v1.webp',texture=>{
+  const surfaceSuccess=texture=>{
     primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;clearDelay(geographyDeadline);geographyDeadline=0;
     installMap(EarthSurface.configure(T,renderer,texture),true,'precompiled');
-  },undefined,()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();});
+  },surfaceError=()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();};
+  pendingMap=window.SceneTextures?window.SceneTextures.load(T,renderer,surfaceLoader,'./assets/geo/earth-surface-v1.webp',surfaceSuccess,surfaceError):surfaceLoader.load('./assets/geo/earth-surface-v1.webp',surfaceSuccess,undefined,surfaceError);
   // Warm exactly the mapped material variant during the download/decode window.
   // compile() creates programs only: no empty Earth is drawn or texture uploaded.
   if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;shaderWarmPending=true;flushPreparation();}
