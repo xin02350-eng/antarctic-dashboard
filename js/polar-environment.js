@@ -84,6 +84,15 @@
       var bump = texture.clone(); bump.encoding = T.LinearEncoding; bump.needsUpdate = true;
       return bump;
     }
+    function uploadReadyTexture(texture) {
+      // Upload the original ready image while the other downloads are pending,
+      // instead of making the first visible draw upload every large map at once.
+      // Keep all image bytes, mipmaps and configured sampling parameters intact.
+      // WebGL1 retains the original path: its early-upload pixel probe differs.
+      if (T.REVISION !== '128' || !renderer.capabilities || renderer.capabilities.isWebGL2 !== true || typeof renderer.initTexture !== 'function' || !texture.image || !texture.version) return;
+      try { renderer.initTexture(texture); }
+      catch (error) { texture.needsUpdate = true; } // The ordinary render path can retry an optional warm-up.
+    }
     function rebuildReflection() {
       if (!panoramaTexture) return;
       reflectionPending = false; reflectionFailed = false;
@@ -107,6 +116,7 @@
     loadTexture('antarctic-glacier-storm-v4', function (texture) {
       texture.encoding = T.sRGBEncoding; texture.wrapS = T.MirroredRepeatWrapping; panoramaTexture = texture;
       skyMaterial.color.setHex(0xe4edf6); skyMaterial.map = texture; skyMaterial.needsUpdate = true;
+      uploadReadyTexture(texture);
       reflectionPending = true; status('panorama', 'ready');
     }, function () { skyMaterial.color.setHex(0x10263e); status('panorama', 'error'); });
     function loadCrust() { if (accumulationMaterial) loadTexture('compacted-snow-crust-v2', function (texture) {
@@ -115,7 +125,7 @@
       accumulationMaterial.map = texture;
       var bump = bumpTexture(texture);
       accumulationMaterial.bumpMap = bump; accumulationMaterial.bumpScale = 0.035;
-      accumulationMaterial.needsUpdate = true; status('crust', 'ready');
+      accumulationMaterial.needsUpdate = true; uploadReadyTexture(texture); status('crust', 'ready');
     }, function () { status('crust', 'error'); }); }
 
     // Same exact terrain function; a bounded grid avoids Uint32 element indices
@@ -166,6 +176,7 @@
       var bump = bumpTexture(texture);
       snowMaterial.bumpMap = bump; snowMaterial.bumpScale = 0.035; snowMaterial.needsUpdate = true;
       apronMaterial.bumpMap = bump; apronMaterial.bumpScale = 0.035; apronMaterial.needsUpdate = true;
+      uploadReadyTexture(texture);
       status('snow', 'ready');
     }, function () { status('snow', 'error'); }); }
 

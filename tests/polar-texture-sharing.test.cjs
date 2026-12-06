@@ -7,7 +7,7 @@ const T = require('../assets/three.min.js');
 const environment = require('../js/polar-environment.js');
 
 function harness(options = {}) {
-  const requests = [], statuses = [], reflections = [], timers = new Map();
+  const requests = [], statuses = [], reflections = [], uploads = [], timers = new Map();
   const scene = new T.Scene(), accumulation = options.accumulation === false ? null : new T.MeshStandardMaterial();
   let next = 0;
   const mock = { ...T, REVISION: 'revision' in options ? options.revision : T.REVISION,
@@ -24,7 +24,15 @@ function harness(options = {}) {
       dispose() {}
     }
   };
-  const api = environment.create(mock, { capabilities: { getMaxAnisotropy: () => options.anisotropy ?? 16 } }, scene,
+  const renderer = { capabilities: { getMaxAnisotropy: () => options.anisotropy ?? 16, isWebGL2: options.webgl2 !== false } };
+  if (options.preupload) renderer.initTexture = texture => {
+    uploads.push({ texture, encoding: texture.encoding, repeat: texture.repeat.toArray(),
+      wrapS: texture.wrapS, wrapT: texture.wrapT, anisotropy: texture.anisotropy,
+      minFilter: texture.minFilter, magFilter: texture.magFilter,
+      mipmaps: texture.generateMipmaps, version: texture.version });
+    if (options.preupload === 'throws') throw new Error('Optional upload unavailable');
+  };
+  const api = environment.create(mock, renderer, scene,
     state => statuses.push(state), accumulation, {
       quality: { tier: 'balanced', terrainSegments: 64 },
       setTimeout(callback, delay) { const id = ++next; timers.set(id, { callback, delay }); return id; },
@@ -49,7 +57,7 @@ function harness(options = {}) {
     return new Set([sky.map, snow.map, snow.bumpMap, apron.map, apron.bumpMap,
       accumulation?.map, accumulation?.bumpMap].filter(Boolean));
   }
-  return { api, scene, accumulation, sky, snow, apron, requests, request, finish,
+  return { api, scene, accumulation, sky, snow, apron, requests, request, finish, uploads,
     statuses, reflections, timers, sourceTextures };
 }
 
@@ -117,6 +125,52 @@ test('original PNG recovery retains the same shared maps and full texture settin
   assertDetailConfiguration(h.accumulation.map, [2.5, 2.5]);
   assert.equal(h.api.degraded(), false); assert.equal(h.api.presentationReady(), true);
   assert.equal(h.timers.size, 0);
+});
+
+test('ready textures upload only after final color and sampling configuration, once per original image', () => {
+  const h = harness({ preupload: true }); assert.equal(h.uploads.length, 0);
+  h.finish(); assert.equal(h.uploads.length, 3);
+  assert.deepEqual(new Set(h.uploads.map(upload => upload.texture)), h.sourceTextures());
+  for (const upload of h.uploads) {
+    assert.equal(upload.version, 1); assert.equal(upload.encoding, T.sRGBEncoding);
+    assert.equal(upload.minFilter, T.LinearMipmapLinearFilter); assert.equal(upload.magFilter, T.LinearFilter); assert.equal(upload.mipmaps, true);
+  }
+  const crust = h.uploads.find(upload => upload.texture === h.accumulation.map);
+  const snow = h.uploads.find(upload => upload.texture === h.snow.map);
+  assert.deepEqual(crust.repeat, [2.5, 2.5]); assert.deepEqual(snow.repeat, [23, 31]);
+  for (const upload of [crust, snow]) { assert.equal(upload.anisotropy, 8); assert.equal(upload.wrapS, T.RepeatWrapping); assert.equal(upload.wrapT, T.RepeatWrapping); }
+  const sky = h.uploads.find(upload => upload.texture === h.sky.map);
+  assert.equal(sky.wrapS, T.MirroredRepeatWrapping); assert.equal(sky.wrapT, T.ClampToEdgeWrapping);
+  h.api.restore(); assert.equal(h.uploads.length, 3); assert.equal(h.api.degraded(), false);
+});
+
+test('optional upload failure leaves configured original maps available for normal-render retry', () => {
+  const h = harness({ preupload: 'throws' }); assert.doesNotThrow(() => h.finish());
+  assert.equal(h.uploads.length, 3); assert.equal(h.requests.length, 3);
+  for (const texture of h.sourceTextures()) assert.equal(texture.version, 2, 'ordinary renderer sees a fresh retry version');
+  assert.equal(h.api.degraded(), false); assert.equal(h.api.presentationReady(), true);
+  const ordinary = harness(); ordinary.finish(); assert.equal(ordinary.uploads.length, 0);
+  for (const texture of ordinary.sourceTextures()) assert.equal(texture.version, 1);
+  const newer = harness({ revision: '129', preupload: true }); newer.finish();
+  assert.equal(newer.uploads.length, 0); assert.equal(newer.sourceTextures().size, 5);
+});
+
+test('PNG recovery and late duplicate callbacks cannot upload stale or rejected images', () => {
+  const h = harness({ preupload: true });
+  for (const request of [...h.requests]) request.error();
+  assert.equal(h.uploads.length, 0); h.finish('png'); assert.equal(h.uploads.length, 3);
+  for (const upload of h.uploads) assert.match(upload.texture.image.url, /\.png$/);
+  for (const request of h.requests.filter(request => request.url.endsWith('.webp'))) request.succeed();
+  assert.equal(h.uploads.length, 3);
+  assert.deepEqual(new Set(h.uploads.map(upload => upload.texture)), h.sourceTextures());
+  assert.equal(h.api.degraded(), false); assert.equal(h.api.presentationReady(), true);
+});
+
+test('WebGL1 retains its exact original texture versions and skips the early-upload path', () => {
+  const h = harness({ preupload: true, webgl2: false }); h.finish();
+  assert.equal(h.uploads.length, 0); assert.equal(h.sourceTextures().size, 3);
+  for (const texture of h.sourceTextures()) assert.equal(texture.version, 1);
+  assert.equal(h.api.degraded(), false); assert.equal(h.api.presentationReady(), true);
 });
 
 test('context restoration rebuilds only the reflection target and retains shared source maps', () => {

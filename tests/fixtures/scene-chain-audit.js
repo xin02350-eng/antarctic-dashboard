@@ -1,0 +1,46 @@
+(function(){
+  'use strict';
+  const longTasks=[],changes=[];let output,firstScene=null,firstReadyAt=null;
+  if(new URLSearchParams(location.search).has('pixelAudit'))document.addEventListener('load',event=>{
+    if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
+    const Original=window.THREE.WebGLRenderer;
+    function AuditedRenderer(...args){
+      if(new URLSearchParams(location.search).has('webgl1')){
+        const params=args[0]||{},canvas=params.canvas||document.createElement('canvas');
+        const context=canvas.getContext('webgl',{alpha:params.alpha??false,antialias:params.antialias??false,depth:params.depth??true,stencil:params.stencil??true,premultipliedAlpha:params.premultipliedAlpha??true,powerPreference:params.powerPreference||'default'});
+        if(!context)throw Error('WebGL1 unavailable in this pixel probe');
+        args[0]={...params,canvas,context};
+      }
+      const renderer=new Original(...args),render=renderer.render;let captured=false;
+      renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
+      renderer.render=function(scene,camera){
+        const result=render.call(this,scene,camera),host=document.getElementById('polarScene');
+        if(!captured&&host?.dataset.environment==='ready'&&host?.dataset.brandStatus==='ready'&&scene.getObjectByName?.('original-polar-panorama')){
+          captured=true;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
+          try{gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let varied=0;for(let i=4;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])varied++;
+            crypto.subtle.digest('SHA-256',pixels).then(hash=>{canvas.dataset.pixelAuditHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');canvas.dataset.pixelAuditSize=width+'x'+height;canvas.dataset.pixelAuditVaried=String(varied);});
+          }catch(error){canvas.dataset.pixelAuditError=String(error.message);}
+        }
+        return result;
+      };
+      return renderer;
+    }
+    AuditedRenderer.prototype=Original.prototype;window.THREE.WebGLRenderer=AuditedRenderer;
+  },true);
+  try{new PerformanceObserver(list=>{for(const entry of list.getEntries())longTasks.push({start:entry.startTime,duration:entry.duration,name:entry.name,attribution:entry.attribution?.map(a=>({name:a.name,src:a.containerSrc}))});}).observe({type:'longtask',buffered:true});}catch(error){}
+  function report(){
+    if(!document.body)return;
+    if(!output){output=document.createElement('script');output.type='application/json';output.id='sceneChainAudit';document.body.appendChild(output);}
+    const scene=document.querySelector('#polarScene,#earthViewport');
+    if(!firstScene&&scene?.dataset.readyState==='ready'){firstScene={...scene.dataset};firstReadyAt=performance.now();}
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,
+      resources:performance.getEntriesByType('resource').map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
+      navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
+  }
+  function install(){
+    new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='data-ready-state'))report();}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state']});
+    document.addEventListener('click',event=>{const route=event.target.closest('a[data-route]');if(!route)return;const change={view:route.dataset.route,start:performance.now()};changes.push(change);function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');if(scene?.dataset.readyState==='ready'){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
+    report();setInterval(report,1000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
