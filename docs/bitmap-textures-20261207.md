@@ -45,4 +45,8 @@ GL2 captures confirmed ImageBitmap maps; GL1 captures retained HTMLImageElement 
 
 All files stay on the existing origin. No domain/server/routing change is included, and this cannot guarantee first access when GitHub Pages is unreachable. The [domestic probe audit](domestic-access-audit-20261206.md) remains the applicable access evidence.
 
-Publication acceptance pending.
+## Published acceptance
+
+Feature `51e2518d` was pushed after merging current observation data as `b09b781b41b3608d621a4049ee76b8cf2a8b103d`. Pages run `47676892939` succeeded. The complete local suite passed 305 tests, all three generated-delivery checks passed, and git whitespace checks passed.
+
+Public HTTP checks returned HTTP 200 for the main entry, both scene documents and worker, with app `e2c5073f4224`, field `4b40f2258014`, Earth `61f1a2b9f7a0` and worker `0d8daba91eb5d3c1f6e1`. A fresh browser verification query avoided the prior release's HTTP-cache entry. It loaded those actual runtime hashes and verified Mission full quality, Network ready, Antarctica selection, and return to Mission full quality; captured page errors were empty. Local final-version acceptance also confirmed the two ImageBitmap detail uploads and working Detail view selection. Diagnostic fixtures are not imported by the public app. Local probe server, browser test tabs and temporary emulation settings were cleaned up.
