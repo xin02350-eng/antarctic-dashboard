@@ -70,6 +70,7 @@
     if(!valueCache.has(rows))valueCache.set(rows,new Map());valueCache.get(rows).set(key,{length:rows.length,stats});return {...stats};
   }
   function tableKeys(rows, station) {
+    const snapshot=snapshotSummaries.get(rows);if(snapshot?.station===station&&Array.isArray(snapshot.summary.tableKeys))return snapshot.summary.tableKeys.slice();
     const cached=columnCache.get(rows)?.get(station);if(cached&&cached.length===rows.length)return cached.keys.slice();
     const known=['mode','v','a',...channels(station).map(c=>c.key),'x','y','n'];
     const present=new Set();for(const row of rows)for(const key of Object.keys(row))if(!['time','g','_order'].includes(key))present.add(key);

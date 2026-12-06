@@ -27,6 +27,7 @@
     const payload=JSON.parse(body);let rows;
     if(snapshot){
       if(payload.formatVersion!==1||payload.station!==station||payload.source!==D.sources[station]||!Array.isArray(payload.records)||payload.records.length>100||!payload.summary||!Number.isInteger(payload.summary.total)||payload.summary.total<payload.records.length)throw Error('Invalid observation feed');
+      const columns=payload.summary.tableKeys;if(columns!==undefined&&(!Array.isArray(columns)||columns.some(key=>typeof key!=='string'||['time','g','_order'].includes(key))||new Set(columns).size!==columns.length))throw Error('Invalid observation columns');
       rows=D.normalize(payload.records);
       if(rows.length!==payload.records.length||String(rows[0]?.time||'')!==String(payload.summary.latest?.time||''))throw Error('Inconsistent observation feed');
       if(rows.length&&!Number.isFinite(D.time(payload.summary.first?.time)))throw Error('Invalid observation span');
