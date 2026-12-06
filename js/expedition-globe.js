@@ -80,7 +80,8 @@
   const orbit=new T.Group();scene.add(orbit);
   function circle(radius,opacity){const points=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;points.push(new T.Vector3(Math.cos(a)*radius,0,Math.sin(a)*radius));}const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0x77b3d1,transparent:true,opacity}));line.rotation.set(.42,0,.22);orbit.add(line);}
   circle(127,.21);circle(130,.06);const ticks=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2,r=i%6?130.8:133.8;ticks.push(Math.cos(a)*130,0,Math.sin(a)*130,Math.cos(a)*r,0,Math.sin(a)*r);}const tickGeo=new T.BufferGeometry();tickGeo.setAttribute('position',new T.Float32BufferAttribute(ticks,3));const tickLines=new T.LineSegments(tickGeo,new T.LineBasicMaterial({color:0xa4c8dd,transparent:true,opacity:.26}));tickLines.rotation.set(.42,0,.22);orbit.add(tickLines);
-  let distance=390,dragging=false,x=0,y=0,inView=true,pageActive=true,contextLost=false,disposed=false,target=null;
+  let distance=390,dragging=false,x=0,y=0,inView=frameBoundsVisible(),parentVisibilityKnown=false,pageActive=true,contextLost=false,disposed=false,target=null;
+  let pendingGeographyPaint=null,shaderWarmPending=false,flushingPreparation=false;
   if(window.SceneTransforms){const dynamic=[earth,...beacons.map(beacon=>beacon.ring),...streams.flatMap(stream=>stream.tail||[])];viewport.dataset.staticTransforms=String(window.SceneTransforms.freeze(earth,dynamic)+window.SceneTransforms.freeze(orbit));}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),orbitSpeed=Math.PI*2/60;earth.rotation.set(.48,-2.05,0);
   let raf=0,last=0,time=0,renderPhase=0,lastRenderAt=0,metricsStart=0,metricsFrames=0;
@@ -103,7 +104,7 @@
       item.top=Math.max(top,item.top);
     }
   }
-  function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);labels.forEach(label=>{label.width=0;label.height=0;});camera.aspect=w/h;camera.setViewOffset(w,h,-w*.16,0,w,h);camera.updateProjectionMatrix();applyRenderSize(w,h);resetClock();wake();}
+  function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);if(!parentVisibilityKnown)inView=frameBoundsVisible();labels.forEach(label=>{label.width=0;label.height=0;});camera.aspect=w/h;camera.setViewOffset(w,h,-w*.16,0,w,h);camera.updateProjectionMatrix();applyRenderSize(w,h);resetClock();flushPreparation();wake();}
   function focusView(view){target=view==='polar'?{x:-1.43,y:-1.22}:{x:.48,y:-2.05};const delta=target.y-earth.rotation.y;target.y=earth.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta));distance=390;document.querySelectorAll('[data-earth-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.earthView===view)));wake();}
   document.querySelectorAll('[data-earth-view]').forEach(b=>b.addEventListener('click',()=>focusView(b.dataset.earthView)));
   const canvas=renderer.domElement;
@@ -166,10 +167,27 @@
     if(!reduced.matches||target||dragging)raf=requestAnimationFrame(frame);
   }
   function setLabelProperty(label,key,value){if(label.paint[key]!==value){label.el.style.setProperty(key,value);label.paint[key]=value;}}
+  function frameBoundsVisible(){
+    try{const frame=window.frameElement;if(!frame)return true;const bounds=frame.getBoundingClientRect();return bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<window.parent.innerHeight;}
+    catch(error){return true;}
+  }
+  function preparationVisible(){return !disposed&&pageActive&&inView&&!document.hidden&&!contextLost&&frameBoundsVisible();}
+  function flushPreparation(){
+    if(flushingPreparation||(!pendingGeographyPaint&&!shaderWarmPending)||!preparationVisible())return;
+    flushingPreparation=true;
+    try{
+      const paint=pendingGeographyPaint;pendingGeographyPaint=null;if(paint)paint();
+      if(shaderWarmPending&&preparationVisible()){
+        shaderWarmPending=false;
+        try{renderer.compile(scene,camera);viewport.dataset.shaderWarmMs=startupClock().toFixed(1);}
+        catch(error){viewport.dataset.shaderWarmMs='unavailable';}
+      }
+    }finally{flushingPreparation=false;}
+  }
   function resetClock(){last=0;renderPhase=0;lastRenderAt=0;metricsStart=0;metricsFrames=0;budget?.reset();}
   function wake(){const active=!disposed&&pageActive&&inView&&!document.hidden&&!contextLost;viewport.dataset.runtimeActive=String(active);if(!active){cancelAnimationFrame(raf);raf=0;return;}if(!raf)raf=requestAnimationFrame(frame);}
-  function visibility(){if(!pageActive||document.hidden||!inView||contextLost){touchControls?.clear();dragging=false;}resetClock();wake();}
-  window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='dms:earth-visibility')return;inView=e.data.visible===true;visibility();});
+  function visibility(){if(!pageActive||document.hidden||!inView||contextLost){touchControls?.clear();dragging=false;}resetClock();flushPreparation();wake();}
+  window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='dms:earth-visibility')return;parentVisibilityKnown=true;inView=e.data.visible===true;visibility();});
   if(reduced.addEventListener)reduced.addEventListener('change',visibility);else reduced.addListener?.(visibility);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;unavailable(tr('三维场景暂时中断，正在等待恢复','3D temporarily interrupted; waiting for recovery'));visibility();});
   canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;visibility();});
@@ -179,6 +197,7 @@
   function releaseTexture(texture){if(texture&&!releasedTextures.has(texture)){releasedTextures.add(texture);texture.dispose();}}
   function installMap(texture,complete,mode){
     if(disposed||mapMode==='precompiled'&&mode!=='precompiled'){releaseTexture(texture);return;}
+    if(mode==='precompiled')pendingGeographyPaint=null;
     const previous=map||material.map;map=texture;mapMode=mode;material.map=map;
     // A timed-out image may still arrive. Keep its pending Texture alive until
     // the callback, so fallback disposal cannot break a later full-quality map.
@@ -196,10 +215,14 @@
   }
   function geographyFallback(){
     if(disposed||geographyStarted||mapMode==='precompiled')return;geographyStarted=true;
-    const geography={};let previewed=false;
+    // Hidden updates share one latest-data task. A country-last response and
+    // Promise.all completion must not paint the same version twice.
+    const geography={};let previewed=false,revision=0,paintedRevision=-1;
     function paintGeography(){
-      if(disposed||mapMode==='precompiled')return;
-      try{installMap(EarthSurface.texture(T,renderer,geography),!!geography.countries,'runtime');}
+      if(disposed||mapMode==='precompiled'||paintedRevision===revision){if(pendingGeographyPaint===paintGeography)pendingGeographyPaint=null;return;}
+      if(!preparationVisible()){pendingGeographyPaint=paintGeography;return;}
+      if(pendingGeographyPaint===paintGeography)pendingGeographyPaint=null;
+      try{installMap(EarthSurface.texture(T,renderer,geography),!!geography.countries,'runtime');paintedRevision=revision;}
       catch(error){if(!map)unavailable(tr('地理背景暂不可用，数据与导航仍可使用','Geographic background unavailable; data and navigation remain accessible'));}
     }
     // One stalled JSON must not block an otherwise valid country map. A late
@@ -207,7 +230,7 @@
     // successfully loaded lossless precompiled surface.
     geographyDeadline=delay(()=>{previewed=true;paintGeography();},2500);
     Promise.all(['countries','geolines','rivers'].map(async name=>{
-      try{const r=await fetch('./assets/geo/'+name+'.json',abort?{signal:abort.signal}:{});if(!r.ok)throw Error('geography');geography[name]=await r.json();if(previewed&&name==='countries')paintGeography();}
+      try{const r=await fetch('./assets/geo/'+name+'.json',abort?{signal:abort.signal}:{});if(!r.ok)throw Error('geography');geography[name]=await r.json();if(geography[name])revision++;if(previewed&&name==='countries')paintGeography();}
       catch(e){geography[name]=null;}
     })).then(()=>{clearDelay(geographyDeadline);geographyDeadline=0;if(!previewed||Object.values(geography).some(Boolean))paintGeography();});
   }
@@ -221,13 +244,13 @@
   },undefined,()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();});
   // Warm exactly the mapped material variant during the download/decode window.
   // compile() creates programs only: no empty Earth is drawn or texture uploaded.
-  if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;try{renderer.compile(scene,camera);viewport.dataset.shaderWarmMs=startupClock().toFixed(1);}catch(error){viewport.dataset.shaderWarmMs='unavailable';}}
+  if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;shaderWarmPending=true;flushPreparation();}
   window.addEventListener('pagehide',(event={})=>{
     pageActive=false;visibility();
     // A BFCache page keeps its WebGL state. Destroy only a genuine navigation;
     // the back button must be able to resume the same globe without a reload.
     if(event.persisted)return;
-    disposed=true;abort?.abort();clearDelay(surfaceDeadline);clearDelay(geographyDeadline);
+    disposed=true;pendingGeographyPaint=null;shaderWarmPending=false;abort?.abort();clearDelay(surfaceDeadline);clearDelay(geographyDeadline);
     const geometries=new Set([tailGeometry,headGeometry]),materials=new Set([trailMaterial,...fallbackTrailMaterials]);scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());releaseTexture(map);releaseTexture(pendingMap);renderer.dispose();
   });
   window.addEventListener('pageshow',()=>{if(disposed)return;pageActive=true;visibility();});resize();
