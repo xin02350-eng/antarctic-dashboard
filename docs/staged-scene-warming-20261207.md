@@ -36,4 +36,8 @@ Full suite: 327 passing tests. New scheduler tests cover both 3D directions, com
 
 No server, domain or routing changes were made. Current domestic reachability is still limited by the existing GitHub Pages origin; see [the domestic audit](domestic-access-audit-20261206.md). This change reduces resource contention and does not guarantee first access to an unreachable host.
 
-Publication acceptance pending.
+## Published acceptance
+
+Feature `39f1c379` was pushed after merging current observation data as `827134e0b734a91cc27ea2e52a9dca5f2d84ab59`. Pages run `47698303799`, job `146236258241`, completed all verification/artifact/deployment steps successfully. Public worker HTTP 200 contained app `92c636bf46a5`, unchanged field `927a13a72ed6`/Earth `46b25114cbb1`, version `29fb2f67da6d5f8308f8`.
+
+Live browser acceptance loaded that actual app, reached Mission full quality, opened Network ready, displayed the original hardware photograph (natural width 1279), and rendered the locked archive with 101 rows (100 records plus its explanatory gap row). Captured page errors were empty. The normal app imports no diagnostic fixture. Local probe server was stopped, temporary browser tabs closed and CPU/network/media overrides reset.
