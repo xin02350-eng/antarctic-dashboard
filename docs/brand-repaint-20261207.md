@@ -39,4 +39,8 @@ The loopback helper now supports baseline standalone source delivery, renderer-c
 
 No hosting/domain/routing change. The existing [domestic access audit](domestic-access-audit-20261206.md) remains applicable. Reducing a texture update cannot guarantee access to an unreachable origin.
 
-Publication acceptance pending.
+## Published acceptance
+
+Feature `54aafef3` was pushed after merging current observation data as `fdcb42cd2b6b7a4307179e2e31d7c27fded69b1f`. Pages run `47686014617` succeeded, including the newly included startup suite. Public HTTP checks returned HTTP 200 with app `c79655697fc0`, field `e6fdc4c188ae` and worker `6a2ac1a532fc9c475c48`.
+
+Live browser acceptance loaded those actual app/field hashes, verified Mission full quality, Network ready, and return to Mission full quality with no captured page errors. Standalone observatory loaded `polar-scene.js?v=20261207e`; selecting A03 updated both visible station heading and model metadata to DMS–A03 while full quality remained ready. Local final implementation also reproduced normal and missing-image hashes in both GL contexts, and retained the original normal hash after native context restoration. Browser emulation was reset, temporary tabs were closed, and the local probe server was stopped.
