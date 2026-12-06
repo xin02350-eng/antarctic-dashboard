@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[],brandWork=[],frameWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization,motionPaused;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[],brandWork=[],frameWork=[],terrainWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization,motionPaused;
   window.addEventListener('polar:motion',event=>{motionPaused=event.detail?.paused;});
   for(const method of ['fillText','fillRect','drawImage']){const native=CanvasRenderingContext2D.prototype[method];CanvasRenderingContext2D.prototype[method]=function(...args){
     const matches=this.canvas.width===1024&&this.canvas.height===1024&&(method==='fillText'?args[0]==='寒域智测':method==='fillRect'?args[2]===1024&&args[3]===1024:String(args[0]?.currentSrc||args[0]?.src||'').includes('hanyu-zhice-brand-v1'));
@@ -61,6 +61,9 @@
   if(pixelAudit||uploadAudit||earthAudit||contextAudit||fieldAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
+    const Plane=window.THREE.PlaneGeometry;
+    function TimedPlane(...args){const geometry=new Plane(...args);if(args[0]===300&&args[1]===300){const start=performance.now(),compute=geometry.computeVertexNormals;geometry.computeVertexNormals=function(...values){terrainWork.push({duration:performance.now()-start,vertices:geometry.attributes.position.count});return compute.apply(this,values);};}return geometry;}
+    TimedPlane.prototype=Plane.prototype;window.THREE.PlaneGeometry=TimedPlane;
     let activeRenderer;
     // Experimental image preparation, isolated to this local diagnostic flag.
     // Keep panorama HTML images intact: their 2D reflection painter uses them.
@@ -142,7 +145,7 @@
     if(frameWork.length)output.dataset.drawStation=frameWork[frameWork.length-1].station;
     if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,terrainWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }

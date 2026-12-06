@@ -15,10 +15,10 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.92c636bf46a5.js",
-      "src": "./assets/runtime/app.92c636bf46a5.js",
-      "url": "./assets/runtime/app.92c636bf46a5.js",
-      "sha256": "92c636bf46a50ce90978d5eee1c708ce44efedd4fbe58afcbcd85c9cceeab53e",
+      "file": "assets/runtime/app.a1555412cb2e.js",
+      "src": "./assets/runtime/app.a1555412cb2e.js",
+      "url": "./assets/runtime/app.a1555412cb2e.js",
+      "sha256": "a1555412cb2ed5df6c7a5a1ff6fce95a7b857bb125d433076bc34ecb48fcc707",
       "bytes": 134550,
       "gzipBytes": 42509,
       "sources": [
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "f92933439018eea74ec507446af18cc110483ded3fb677570dd01260de15f94f",
+          "sha256": "24e651d27066e4fd0e1281d2349cedeb3fbbc7d9adca6de5c48cf41b39ff6263",
           "bytes": 60554
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.927a13a72ed6.js",
-      "src": "./assets/runtime/field.927a13a72ed6.js",
-      "url": "./assets/runtime/field.927a13a72ed6.js",
-      "sha256": "927a13a72ed676418fce0f42eb80d099d250c71ca3aef24a1adb4f19ef821569",
-      "bytes": 82398,
-      "gzipBytes": 24413,
+      "file": "assets/runtime/field.994118352651.js",
+      "src": "./assets/runtime/field.994118352651.js",
+      "url": "./assets/runtime/field.994118352651.js",
+      "sha256": "994118352651ac1ec93e99a7b8dee77e47e758d38f599009dd7e69d3fd3ad840",
+      "bytes": 82652,
+      "gzipBytes": 24499,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -149,8 +149,8 @@
         },
         {
           "file": "js/polar-environment.js",
-          "sha256": "daab8240f477a4b4336c0b6b4dd9f136c8c40dd4a88cdfed871a5a7fb02ddb6a",
-          "bytes": 18056
+          "sha256": "214e71dfc0c608203752409b237717da54cb0f60a522e22a96f441b84f4d4345",
+          "bytes": 18517
         },
         {
           "file": "js/polar-camera.js",
