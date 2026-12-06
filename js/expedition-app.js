@@ -121,7 +121,8 @@
     const maintenanceCount=client?.mobile?0:window.ExpeditionCharts.gapIntervals(allowed.slice().reverse()).filter(gap=>gap.to).length;
     const meta=Object.fromEntries(D.channels(station).map(c=>[c.key,c]));
     Object.assign(meta,{mode:{zh:'模式',en:'Mode'},x:{zh:'纬度',en:'Latitude',unit:'°'},y:{zh:'经度',en:'Longitude',unit:'°'},n:{zh:'卫星数',en:'Satellites'}});
-    const count=$('recordCount');if(count)count.textContent=t('可查看 '+allowed.length+' 条 / 共 '+rows.length+' 条','Available '+allowed.length+' / '+rows.length+' records');
+    const total=D.summary(rows,station).total;
+    const count=$('recordCount');if(count)count.textContent=t('可查看 '+allowed.length+' 条 / 共 '+total+' 条','Available '+allowed.length+' / '+total+' records');
     const host=$('telemetryData'),revision=tableRenderGeneration,previous=host._dmsTableState,signature=JSON.stringify([station,lang,keys]);
     const saved=host._dmsTableCache;
     if(saved){host.replaceChildren(saved.scroll);saved.scroll.scrollTop=saved.top;saved.scroll.scrollLeft=saved.left;host._dmsTableCache=null;}
@@ -408,17 +409,18 @@
     return true;
   }
   function sameObservationPayload(left,right){return left===right||(!D.isSnapshot(left)&&!D.isSnapshot(right)&&sameObservations(left,right));}
-  function requiresHistory(){return ['telemetry','analysis'].includes(active)||(active==='sensors'&&range!=='100');}
+  function requiresHistory(){return active==='telemetry'?(window.DMS_TELEMETRY_ACCESS?.isUnlocked?.()??true):active==='analysis'||(active==='sensors'&&range!=='100');}
+  function archiveNeedsHistory(data=rows){return active==='telemetry'&&D.isSnapshot(data)&&!Array.isArray(D.summary(data,station).tableKeys);}
   function showPreparedHistory(){
     const prepared=!client?.mobile&&window.ObservationLoader?.peek(station);if(!prepared)return false;
     rows=prepared;networkRows[station]=rows;status='ready';render();load(true);return true;
   }
-  async function fetchObservations(id,signal){
+  async function fetchObservations(id,signal,full=requiresHistory()){
     if(client?.native)return D.normalize(await client.readObservations(D.sources[id],signal));
     let timer;
     const timeout=new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('Observation request timed out')),15000);});
     const read=(async()=>{
-      if(window.ObservationLoader&&!client?.mobile)return window.ObservationLoader.read(id,{full:requiresHistory(),signal});
+      if(window.ObservationLoader&&!client?.mobile)return window.ObservationLoader.read(id,{full,signal});
       const options={cache:'no-store'};if(signal)options.signal=signal;
       const response=await fetch('./'+D.sources[id],options);if(!response.ok)throw Error('HTTP '+response.status);
       return D.normalize(await response.json());
@@ -431,7 +433,7 @@
     try{
       const wasOffline=client?.offline(requestStation);
       let next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;
-      if(requiresHistory()&&D.isSnapshot(next)){next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;}
+      if((requiresHistory()||archiveNeedsHistory(next))&&D.isSnapshot(next)){next=await fetchObservations(requestStation,localController?.signal,true);if(request!==generation)return;}
       const unchanged=quiet&&status==='ready'&&wasOffline===client?.offline(requestStation)&&sameObservationPayload(next,rows);
       if(!unchanged)rows=next;networkRows[requestStation]=rows;status='ready';refreshing=false;if(!unchanged)render();
       else if(['dashboard','sensors'].includes(active))drawVisibleCharts();
@@ -451,7 +453,7 @@
     const changed=node!==station;active=view;station=node;
     history.pushState({},'',url(view,node));
     if(changed){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}
-    else if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}
+    else if((requiresHistory()||archiveNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}
     else{render();if(['network','location'].includes(view))load(true);}
     $('content').focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -497,8 +499,8 @@
     if(e.data?.type==='dms:field-ready'&&['ready','degraded','unavailable'].includes(e.data.state))frame.closest('.mission-stage')?.classList.add('is-ready');
     if(e.data?.type==='dms:field-scroll'){const delta=e.data.deltaY;if(Number.isFinite(delta))window.scrollBy({top:Math.max(-innerHeight,Math.min(innerHeight,delta)),left:0,behavior:'instant'});}
   });
-  window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){renderTable();finishSurfaces();}});
-  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
+  window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{renderTable();finishSurfaces();}}});
+  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if((requiresHistory()||archiveNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
   window.addEventListener('pagehide',event=>{if(!event.persisted)presentation?.dispose();});
   window.addEventListener('pageshow',()=>presentation?.resume());
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}

@@ -24,7 +24,7 @@ test('new visible scene loading suspends automatic work while explicit data inte
   h.p.intent('telemetry');assert.ok(h.calls.includes('history:a01'));h.scene('network');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));
 });
 test('a stalled scene preload yields after a bounded head start and late completion cannot enqueue twice',async()=>{
-  const h=harness();h.p.ready();h.runIdle();h.fire(1500);h.runIdle();const calls=h.calls.length;h.pending.resolve();await flush();assert.equal(h.idle.size,0);assert.equal(h.calls.length,calls);
+  const h=harness();h.p.ready();h.runIdle();assert.equal([...h.timers.values()][0].ms,6000);h.fire(6000);h.runIdle();const calls=h.calls.length;h.pending.resolve();await flush();assert.equal(h.idle.size,0);assert.equal(h.calls.length,calls);
 });
 test('hidden, constrained and mobile pages do not start speculative work',()=>{
   for(const configure of [h=>h.env.document.hidden=true,h=>h.env.navigator.connection.saveData=true,h=>h.env.navigator.connection.effectiveType='2g',h=>h.env.ExpeditionClient.mobile=true]){const h=harness();configure(h);h.p.ready();assert.equal(h.idle.size,0);assert.equal(h.calls.length,0);}

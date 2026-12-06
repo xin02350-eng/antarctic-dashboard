@@ -45,6 +45,7 @@
     return Number.isFinite(value) ? value : -Infinity;
   }
   window.DMS_TELEMETRY_ACCESS = {
+    isUnlocked: function () { return unlocked; },
     visibleRows: function (rows) {
       var ordered = rows.map(function (row, index) { return { row: row, index: index, time: timeOf(row) }; });
       ordered.sort(function (a, b) { return (b.time - a.time) || (b.index - a.index); });

@@ -37,7 +37,7 @@
       if(primed.has(view)){remaining();return;}
       waiting=true;let finished=false;
       const finish=()=>{if(finished||stopped)return;finished=true;waiting=false;if(deadline)env.clearTimeout(deadline);deadline=0;primed.add(view);queue(remaining);};
-      if(typeof env.setTimeout==='function')deadline=env.setTimeout(finish,1500);
+      if(typeof env.setTimeout==='function')deadline=env.setTimeout(finish,6000);
       attempts.set(view==='dashboard'?'instrument':'earth',Date.now());
       try{Promise.resolve(env.ExpeditionPreload?.(view,true)).then(finish,finish);}catch(error){finish();}
     }
