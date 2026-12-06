@@ -38,4 +38,8 @@ Two additional functional tests verify correct canvas-orientation handling and c
 
 No host/domain/DNS/routing changes. The existing [domestic access audit](domestic-access-audit-20261206.md) still describes observed access failures; this renderer change cannot guarantee first access from all domestic networks.
 
-Publication acceptance is pending.
+## Published acceptance
+
+Feature `8bfbc811` was pushed after merging current remote state as `749b6caf27411bb83f223155e8a95a2c36e3e4e0`. Pages run `47678295896` succeeded. Full local suite: 307 passing tests; all three delivery verifiers and whitespace checks passed. Public runtime hashes: app `4e92a6e12a77`, field `e5c24432ced4`, Earth `46b25114cbb1`, worker `d3e275000289c6b7f0f5` (HTTP 200).
+
+The first browser navigation retained the preceding valid cached shell. After automatic scene-cache update, a normal reload selected the new app and frame revision. New-version acceptance verified Mission full quality, Above view selection, Network ready, and return to Mission full quality with Above still selected. The tab's sole captured error was the previously observed source-less CUA MutationObserver message on initial old-shell opening, before the new-version reload; no additional error record appeared during the accepted new-version transitions. Standalone observatory also loaded the new `scene-textures.js?v=20261207d`, reached full quality and accepted Detail view selection. Temporary tabs, local probe server and browser emulation settings were cleaned up. No diagnostic fixture is imported by the production app.
