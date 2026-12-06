@@ -7,6 +7,36 @@
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
 
+  const frameStations=new WeakMap();
+  function stationTarget(current,incoming){
+    if(!current.classList.contains('field-frame'))return null;
+    try{
+      const base=current.ownerDocument.baseURI,origin=new URL(base).origin;
+      const before=new URL(current.getAttribute('src'),base),after=new URL(incoming.getAttribute('src'),base);
+      const station=after.searchParams.get('station');
+      if(before.origin!==origin||after.origin!==origin||!before.pathname.endsWith('/field-frame.html')||!/^a0[123]$/.test(before.searchParams.get('station'))||!/^a0[123]$/.test(station)||after.searchParams.get('client')==='mobile')return null;
+      before.searchParams.delete('station');after.searchParams.delete('station');before.searchParams.sort();after.searchParams.sort();
+      return before.href===after.href?station:null;
+    }catch(error){return null;}
+  }
+  function reusableStation(current,incoming){
+    const station=stationTarget(current,incoming);if(!station)return false;
+    if(frameStations.get(current)===station)return true;
+    try{const api=current.contentWindow?.PolarFieldFrame;return api?.version===1&&api.canReuse()===true;}
+    catch(error){return false;}
+  }
+  function updateStation(current,incoming){
+    if(current.tagName!=='IFRAME')return true;
+    const previous=frameStations.get(current);
+    if(!previous&&current.getAttribute('src')===incoming.getAttribute('src'))return true;
+    const station=stationTarget(current,incoming);if(!station)return false;
+    if(previous===station)return true;
+    try{
+      const api=current.contentWindow?.PolarFieldFrame;
+      if(api?.version===1&&api.setStation(station)===true){frameStations.set(current,station);return true;}
+    }catch(error){}
+    return false;
+  }
   function structuralKey(node) {
     const id = node.getAttribute('id');
     if (id) return 'id:' + id;
@@ -21,8 +51,9 @@
     if (current.nodeType !== 1) return true;
     if (current.tagName !== incoming.tagName || current.namespaceURI !== incoming.namespaceURI) return false;
     if (structuralKey(current) !== structuralKey(incoming)) return false;
-    // Changing station, language, profile or route is a new scene, not a refresh.
-    return current.tagName !== 'IFRAME' || current.getAttribute('src') === incoming.getAttribute('src');
+    if(current.tagName!=='IFRAME')return true;
+    if(!frameStations.has(current)&&current.getAttribute('src')===incoming.getAttribute('src'))return true;
+    return reusableStation(current,incoming);
   }
 
   function firstFrame(node) {
@@ -98,6 +129,10 @@
           current = replacement.nextSibling;
           continue;
         }
+      }
+      if(!updateStation(current,next)){
+        current.closest?.('.mission-stage')?.classList.remove('is-ready');
+        const replacement=next.cloneNode(true);parent.replaceChild(replacement,current);current=replacement.nextSibling;continue;
       }
       patchNode(current, next);
       current = current.nextSibling;

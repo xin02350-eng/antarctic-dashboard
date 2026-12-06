@@ -69,7 +69,7 @@ jobs:
           node scripts/build-runtime-bundles.cjs --check
           node scripts/build-home-entry.cjs --check
           node scripts/build-scene-cache.cjs --check
-          node --test tests/polar-lazy-start.test.cjs tests/earth-lazy-start.test.cjs tests/specular-layout.test.cjs tests/scene-textures.test.cjs tests/polar-startup-performance.test.cjs
+          node --test tests/polar-lazy-start.test.cjs tests/earth-lazy-start.test.cjs tests/specular-layout.test.cjs tests/scene-textures.test.cjs tests/polar-startup-performance.test.cjs tests/field-station-reuse.test.cjs
           node --test tests/runtime-bundles.test.cjs tests/home-entry.test.cjs tests/legacy-local-dependencies.test.cjs tests/scene-cache.test.cjs tests/scene-surface.test.cjs tests/snow-shader-equivalence.test.cjs tests/polar-texture-sharing.test.cjs tests/scene-preupload-visibility.test.cjs tests/earth-preparation-visibility.test.cjs tests/frame-visibility-fallback.test.cjs tests/observation-performance.test.cjs tests/presentation-performance.test.cjs tests/static-transforms.test.cjs tests/terrain-hash-cache.test.cjs tests/terrain-partition.test.cjs tests/chart-maintenance.test.cjs
 
       - name: Build latest-observation feeds

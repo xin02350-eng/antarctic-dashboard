@@ -1,6 +1,7 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[],brandWork=[],frameWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[],brandWork=[],frameWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization,motionPaused;
+  window.addEventListener('polar:motion',event=>{motionPaused=event.detail?.paused;});
   for(const method of ['fillText','fillRect','drawImage']){const native=CanvasRenderingContext2D.prototype[method];CanvasRenderingContext2D.prototype[method]=function(...args){
     const matches=this.canvas.width===1024&&this.canvas.height===1024&&(method==='fillText'?args[0]==='寒域智测':method==='fillRect'?args[2]===1024&&args[3]===1024:String(args[0]?.currentSrc||args[0]?.src||'').includes('hanyu-zhice-brand-v1'));
     if(!matches)return native.apply(this,args);const entry={kind:method,start:performance.now()};brandWork.push(entry);try{return native.apply(this,args);}finally{entry.duration=performance.now()-entry.start;}
@@ -15,9 +16,12 @@
     const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
-  const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit');let uploadAudit=query.has('uploadAudit');
-  if(['low','economy'].includes(query.get('budgetAudit')))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
-    const create=api.create;api.create=function(options){const budget=create.call(this,{...options,navigator:{deviceMemory:2,hardwareConcurrency:2}});if(query.get('budgetAudit')==='economy')for(let now=0;now<10000&&budget.profile().tier!=='economy';now+=250)budget.sample(100,now);budget.reset();return budget;};
+  const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit');
+  let forceWebgl1=query.has('webgl1'),budgetAudit=query.get('budgetAudit');
+  if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');pixelAudit=pixelAudit||q.has('pixelAudit')||p?.dataset.pixelAudit==='true';renderAudit=renderAudit||q.has('renderAudit')||p?.dataset.renderAudit==='true';}catch(error){}
+  if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');forceWebgl1=forceWebgl1||q.has('webgl1')||p?.dataset.webgl1==='true';budgetAudit=budgetAudit||q.get('budgetAudit')||p?.dataset.budgetAudit;}catch(error){}
+  if(['low','economy'].includes(budgetAudit))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
+    const create=api.create;api.create=function(options){const budget=create.call(this,{...options,navigator:{deviceMemory:2,hardwareConcurrency:2}});if(budgetAudit==='economy')for(let now=0;now<10000&&budget.profile().tier!=='economy';now+=250)budget.sample(100,now);budget.reset();return budget;};
     Object.defineProperty(window,'PolarRenderBudget',{value:api,writable:true,configurable:true});
   }});
   let bitmapAudit=query.has('bitmapAudit');
@@ -83,7 +87,7 @@
       AuditedPMREM.prototype=OriginalPMREM.prototype;window.THREE.PMREMGenerator=AuditedPMREM;
     }
     function AuditedRenderer(...args){
-      if(new URLSearchParams(location.search).has('webgl1')){
+      if(forceWebgl1){
         const params=args[0]||{},canvas=params.canvas||document.createElement('canvas');
         const context=canvas.getContext('webgl',{alpha:params.alpha??false,antialias:params.antialias??false,depth:params.depth??true,stencil:params.stencil??true,premultipliedAlpha:params.premultipliedAlpha??true,powerPreference:params.powerPreference||'default'});
         if(!context)throw Error('WebGL1 unavailable in this pixel probe');
@@ -91,6 +95,7 @@
       }
       const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
       const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false;
+      if(pixelAudit&&fieldAudit)window.addEventListener('polar:station',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');});
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
       if(earthAudit){const compile=renderer.compile;renderer.compile=function(...args){const entry=workState('compile');earthWork.push(entry);try{return compile.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};}
@@ -103,7 +108,7 @@
       }
       if(pixelAudit||renderAudit)renderer.render=function(scene,camera){
         const start=performance.now(),result=render.call(this,scene,camera),host=document.getElementById('polarScene'),earth=document.getElementById('earthViewport');
-        if(renderAudit&&scene.getObjectByName?.('single-axis-observatory')){frameWork.push({start,duration:performance.now()-start,station:host?.dataset.brandStation,brand:host?.dataset.brandStatus});report();}
+        if(renderAudit&&scene.getObjectByName?.('single-axis-observatory')){frameWork.push({start,duration:performance.now()-start,station:host?.dataset.brandStation,brand:host?.dataset.brandStatus,view:document.querySelector('[data-view][aria-pressed="true"]')?.dataset.view,paused:motionPaused,camera:camera.position.toArray(),projection:camera.projectionMatrix.elements.slice()});report();}
         const lastPaint=earthWork.filter(entry=>entry.kind==='paint').slice(-1)[0];
         const brandSettled=host?.dataset.brandStatus==='ready'||query.has('pixelMissingBrand')&&host?.dataset.brandStatus==='unavailable';
         const polarReady=host?.dataset.environment==='ready'&&brandSettled&&scene.getObjectByName?.('original-polar-panorama');
@@ -125,6 +130,8 @@
   function report(){
     if(!document.body)return;
     if(!output){output=document.createElement('script');output.type='application/json';output.id='sceneChainAudit';document.body.appendChild(output);}
+    output.dataset.pixelAudit=String(pixelAudit);output.dataset.renderAudit=String(renderAudit);
+    output.dataset.webgl1=String(forceWebgl1);if(budgetAudit)output.dataset.budgetAudit=budgetAudit;
     const scene=document.querySelector('#polarScene,#earthViewport');
     if((fieldAudit||earthAudit)&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
     if(!firstScene&&scene?.dataset.readyState==='ready'){firstScene={...scene.dataset};firstReadyAt=performance.now();}
@@ -133,6 +140,7 @@
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     if(frameWork.some(entry=>entry.brand==='ready'))output.dataset.brandPresented='true';
     if(frameWork.length)output.dataset.drawStation=frameWork[frameWork.length-1].station;
+    if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
     output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
@@ -146,6 +154,7 @@
     }
     new MutationObserver(()=>report()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state','data-static-transforms']});
     document.addEventListener('click',event=>{const route=event.target.closest('a[data-route]');if(!route)return;const change={view:route.dataset.route,start:performance.now()};changes.push(change);output?.removeAttribute('data-route-ready');function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');if(scene?.dataset.readyState==='ready'){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
+    document.addEventListener('change',event=>{if(event.target.id!=='stationSelect')return;const change={kind:'station',station:event.target.value,start:performance.now()};changes.push(change);output?.removeAttribute('data-station-ready');function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe.field-frame'),scene=frame?.contentDocument?.getElementById('polarScene'),probe=frame?.contentDocument?.getElementById('sceneChainAudit');if(scene?.dataset.readyState==='ready'&&scene.dataset.brandStatus==='ready'&&probe?.dataset.drawStation==='DMS–'+change.station.toUpperCase()){change.ready=performance.now();change.duration=change.ready-change.start;if(output)output.dataset.stationReady=change.station;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
     report();setInterval(report,1000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
