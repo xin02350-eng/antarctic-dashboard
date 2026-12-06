@@ -34,4 +34,6 @@ Both contexts match byte for byte within their own path. 282 Node tests pass, in
 
 No host, domain, DNS, proxy or routing change is included. Existing local dependencies and verified repeat-visit caching remain intact. See [domestic access audit](domestic-access-audit-20261206.md) for actual multi-node HTTP evidence and failures. Code cannot guarantee first access from every domestic carrier while the GitHub Pages origin is unreachable.
 
-Publication acceptance will be recorded after Pages completes and the public runtime is checked.
+## Publication acceptance
+
+Feature `2323b79b` was pushed after merging current data as `c57e4d3bcbcd9e2812bc03cb981f3e98248c496c`. Pages run `47672055173` completed successfully. Public browser acceptance loaded app `0f1c0e81e443` and field `a158eb658c04`, verified Mission full quality, Network ready, and Mission restoration at full quality. Captured page errors were empty. The normal site includes no diagnostic fixture. Temporary browser tabs were closed after acceptance.
