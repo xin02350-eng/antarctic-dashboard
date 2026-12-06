@@ -8,7 +8,8 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const zlib = require('node:zlib');
 const { scriptTags, assertCurrentBundle } = require('./helpers/runtime.cjs');
-const { SOURCE_GROUPS, buildRuntimeBundles, normalizeSource, parseArgs } = require('../scripts/build-runtime-bundles.cjs');
+const { SOURCE_GROUPS, buildRuntimeBundles, normalizeSource, syntaxFingerprint, parseArgs } = require('../scripts/build-runtime-bundles.cjs');
+const { parse } = require('acorn');
 const root = path.resolve(__dirname, '..');
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -51,6 +52,47 @@ test('generated output executes each script exactly once in order, retains comme
       assert.equal(source.sha256, digest(normalizeSource(fs.readFileSync(path.join(directory, source.file), 'utf8'))));
     }
   }
+});
+
+test('syntax verification tolerates printing changes but detects behavior and prototype changes', () => {
+  const fingerprint = source => syntaxFingerprint(source, parse);
+  assert.equal(fingerprint('/* note */ const value = 2; ({value});'), fingerprint('const value=2;({value:value});'));
+  for (const [before, after] of [
+    ['x += 1;', 'x += 2;'],
+    ['if (x) work();', 'if (!x) work();'],
+    ['api.render();', 'api.reset();'],
+    ['const x = node?.value;', 'const x = node.value;'],
+    ['({__proto__});', '({__proto__:__proto__});'],
+    ['const x = /a/i;', 'const x = /a/g;'],
+    ['const x = "ice";', 'const x = "snow";']
+  ]) assert.notEqual(fingerprint(before), fingerprint(after));
+});
+
+test('compact runtimes preserve execution order, public bindings, licenses and full parsed programs', async t => {
+  const directory = fixture(t);
+  for (const file of new Set(Object.values(SOURCE_GROUPS).flat())) fs.appendFileSync(path.join(directory, file), '\n// ordinary build comment\n');
+  const manifest = await buildRuntimeBundles({ rootDir: directory });
+  assert.equal(manifest.minifier.name, 'terser');
+  assert.equal(manifest.minifier.compress, false);
+  assert.equal(manifest.minifier.mangle, false);
+  // Bundle separators may become empty statements when a printed source gains
+  // a terminal semicolon. Each source still passes the strict per-file check.
+  const withoutSeparators = (source, options) => {
+    const tree = parse(source, options);
+    tree.body = tree.body.filter(node => node.type !== 'EmptyStatement');
+    return tree;
+  };
+  for (const [name, bundle] of Object.entries(manifest.bundles)) {
+    const output = fs.readFileSync(path.join(directory, bundle.file), 'utf8');
+    const window = { order: [] };
+    vm.runInNewContext(output, { window });
+    assert.deepEqual(window.order, SOURCE_GROUPS[name]);
+    assert.equal((output.match(/Copyright DMS; fixture retained/g) || []).length, SOURCE_GROUPS[name].length);
+    assert.doesNotMatch(output, /ordinary build comment/);
+    const source = SOURCE_GROUPS[name].map(file => '\n;\n' + fs.readFileSync(path.join(directory, file), 'utf8')).join('') + '\n;\n';
+    assert.equal(syntaxFingerprint(output, withoutSeparators), syntaxFingerprint(source, withoutSeparators));
+  }
+  await assert.doesNotReject(buildRuntimeBundles({ rootDir: directory, check: true }));
 });
 
 test('line endings do not change bundles, idempotent builds preserve files, and checking never writes', async t => {

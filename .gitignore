@@ -40,3 +40,6 @@ v496_texture.png
 # 注意：不使用 *.png / *.jpg 等宽泛规则，
 # 项目真实的图片资源（assets/ 等）不受影响。
 assets/observations/*.latest.json
+
+# Pinned build tools are installed locally, never published with the website.
+/node_modules/

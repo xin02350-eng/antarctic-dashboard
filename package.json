@@ -1,0 +1,9 @@
+{
+  "name": "antarctic-dashboard",
+  "private": true,
+  "description": "Build-time verification for the existing static dashboard",
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "terser": "5.51.4"
+  }
+}
