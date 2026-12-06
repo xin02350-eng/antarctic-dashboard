@@ -14,11 +14,12 @@
       { key: 'leaflet', url: './assets/vendor/leaflet-1.9.4/leaflet.js', ready: () => !!root.L?.map }
     ]
   };
-  function asset(definition) {
+  function asset(definition,background=false) {
     if (definition.ready?.()) return Promise.resolve();
     if (assets[definition.key]) return assets[definition.key];
     const promise = new Promise((resolve, reject) => {
       const node = document.createElement(definition.css ? 'link' : 'script');
+      if(background)node.fetchPriority='low';
       let settled = false, timer;
       function finish(error) {
         if (settled) return;
@@ -44,7 +45,7 @@
     const previous = groups[name];
     if (previous && (previous.state !== 'error' || !options.retry)) return previous.promise;
     const group = { state: 'loading' }; groups[name] = group;
-    group.promise = Promise.all(definitions[name].map(asset)).then(() => {
+    group.promise = Promise.all(definitions[name].map(definition=>asset(definition,!!options.background))).then(() => {
       group.state = 'ready';
     }, error => { group.state = 'error'; throw error; });
     return group.promise;
@@ -77,5 +78,6 @@
     }, { rootMargin: '180px', threshold: 0 });
     chartObserver.observe(canvas);
   }
-  return { load, state, watchCharts, cancelCharts };
+  async function warm(name){try{await load(name,{background:true});}catch(error){if(groups[name]?.state==='error')delete groups[name];}}
+  return { load, state, watchCharts, cancelCharts, warm };
 });

@@ -12,26 +12,27 @@
   <script id="scenePreload">
   /* Inline so selecting the critical lane never adds a blocking script request. */
   (function(){
-    const requested=new Set();
+    const requested=new Map();
     function preload(href,as,priority='high'){
-      if(requested.has(href))return;
-      requested.add(href);
+      if(requested.has(href)){if(priority!=='low')requested.get(href).fetchPriority=priority;return;}
       const link=document.createElement('link');link.rel='preload';link.as=as;link.href=href;link.fetchPriority=priority;
+      requested.set(href,link);
       if(as==='image')link.type='image/webp';document.head.appendChild(link);
     }
     // Reuse this same lane for the first in-site scene switch. Only requested
     // routes warm their assets; refresh/language changes never add duplicate links.
-    window.ExpeditionPreload=function(view){
-      if(!window.matchMedia('(min-width:769px)').matches&&new URLSearchParams(location.search).get('client')!=='mobile'&&!window.ExpeditionClient?.mobile)return;
+    window.ExpeditionPreload=function(view,background=false){
+      if(!window.matchMedia('(min-width:769px)').matches&&!['mobile','desktop'].includes(new URLSearchParams(location.search).get('client'))&&!window.ExpeditionClient?.mobile)return;
       const device=view==='dashboard',earth=['network','globe'].includes(view);
       if(!device&&!earth)return;
-      preload('./assets/three.min.js','script');
-      if(device)preload('./assets/runtime/field.dbaac675dfcf.js','script'); // runtime-preload:field
-      if(earth)preload('./assets/runtime/earth.b6d9bdf058e5.js','script'); // runtime-preload:earth
+      const priority=background?'low':'high';
+      preload('./assets/three.min.js','script',priority);
+      if(device)preload('./assets/runtime/field.dbaac675dfcf.js','script',priority); // runtime-preload:field
+      if(earth)preload('./assets/runtime/earth.b6d9bdf058e5.js','script',priority); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
-      preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style');
-      preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp','image');
+      preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority);
+      preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp','image',priority);
       // A complete field reveal needs both original snow materials. Discover them
       // before iframe construction, below the priority of the UI and scene scripts.
       if(device){
@@ -46,7 +47,7 @@
   <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
   <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">
   <!-- runtime:app -->
-  <script defer fetchpriority="high" src="./assets/runtime/app.dfbec3671db7.js"></script>
+  <script defer fetchpriority="high" src="./assets/runtime/app.c9b0ab7f9366.js"></script>
   <!-- /runtime:app -->
 </head>
 <body>

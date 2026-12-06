@@ -53,3 +53,47 @@ original files. Archive, analysis and extended trends always read complete data.
 
 Domestic infrastructure has not been activated. The site is still hosted on
 GitHub Pages, and OpenStreetMap tiles remain external. No paid service was bought.
+
+## Presentation continuity pass
+
+- After the visible scene reports ready (or its fallback settles), prepare the
+  other scene's original assets, chart/map libraries, both hardware photographs
+  and complete observation history during idle time. Use low request priority;
+  skip automatic preparation for hidden pages, mobile, data saver and 2G links.
+  Preparation does not instantiate another iframe or WebGL renderer.
+- The latest feed contains a SHA-256 revision of the exact original source file.
+  A prepared history is used immediately only when its revision matches. The
+  normal conditional request still validates it on entering a history view.
+  Foreground and background consumers share downloads, with independent consumer
+  cancellation. A fast click during the initial short-feed request still loads
+  complete records before rendering archive/analysis views.
+- Reuse immutable-array statistics, column lists, timestamps, chronological chart
+  rows and range selections. Keep all samples, zero values, original units,
+  elapsed-time axes and maintenance intervals.
+- Reuse one detached archive table between routes, outside document-wide finish
+  scans. Returning to it preserves its scroll position. Small prefix updates
+  insert new rows and remove only the capped tail; corrected data rebuilds in
+  idle batches. Browser scroll anchoring is included when restoring position.
+  Relocking the history gate still immediately returns to 100 visible records.
+
+Repeated-computation benchmark on the same 16,510 valid records, 25 samples after
+warmup in the same Node.js context, with equal summary/column outputs:
+
+| Operation | Before this pass (median) | Prepared result (median) |
+| --- | ---: | ---: |
+| Full-archive summary | 4.193 ms | <0.001 ms |
+| Table column discovery | 10.539 ms | <0.001 ms |
+
+These measure reused CPU results, not initial downloads or end-to-end frame rate.
+The first computation is still required for a new dataset.
+
+Validation: 187 automated checks pass. Local browser checks cover mission →
+network → full trends → archive → analysis → hardware photographs/3D and return.
+Both the capped 100-row archive and unlocked 1,200+ row fixture retain the same
+visible record and offset (within one CSS pixel) while new records arrive.
+Returning from analysis retains the archive's 1,440 px scroll position without
+connected archive rows burdening the analysis page. Password unlock/relock,
+complete-history totals and both historical maintenance bands remain functional.
+
+No CSS, visible copy, photographs, scene geometry, textures, snow or rendering
+quality was changed in this continuity pass.
