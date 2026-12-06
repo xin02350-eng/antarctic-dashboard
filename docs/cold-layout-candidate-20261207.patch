@@ -1,0 +1,136 @@
+diff --git a/js/expedition-app.js b/js/expedition-app.js
+index db6941fe..895b79e4 100644
+--- a/js/expedition-app.js
++++ b/js/expedition-app.js
+@@ -238,15 +238,36 @@
+   }
+   function observeField(){
+     const frame=viewQuery('.field-frame');if(!frame)return;
+-    let lastVisibility;
+-    const sync=()=>{
+-      lastVisibility=fieldVisibility(frame);
++    let observer,onScroll,lastVisibility,startupFrame=0,attached=false,disconnected=false;
++    const send=visible=>frame.contentWindow?.postMessage({type:'dms:field-visibility',visible},location.origin);
++    const sync=(force=true)=>{const visible=fieldVisibility(frame,false);if(force||visible!==lastVisibility){lastVisibility=visible;send(visible);}};
++    const ready=()=>{
+       const doc=frame.contentDocument, state=doc?.getElementById('polarScene')?.dataset.readyState;
+       if(['ready','degraded','unavailable'].includes(state)||doc?.getElementById('sceneFallback')?.hidden===false)frame.closest('.mission-stage')?.classList.add('is-ready');
+     };
+-    frame.onload=sync;sync();
+-    if(typeof window.IntersectionObserver==='function'){fieldObserver=new IntersectionObserver(()=>fieldVisibility(frame),{threshold:0,rootMargin:`-${Math.ceil($('appHeader').getBoundingClientRect().height)}px 0px 0px 0px`});fieldObserver.observe(frame);}
+-    else{const onScroll=()=>{if(fieldVisibility(frame,false)!==lastVisibility)lastVisibility=fieldVisibility(frame);};window.addEventListener('scroll',onScroll,{passive:true});fieldObserver={disconnect(){window.removeEventListener('scroll',onScroll);}};}
++    function attach(){
++      if(attached||disconnected)return false;attached=true;
++      const supported=typeof window.IntersectionObserver==='function';
++      const config=supported?{threshold:0,rootMargin:`-${Math.ceil($('appHeader').getBoundingClientRect().height)}px 0px 0px 0px`}:null;
++      sync();ready();
++      if(supported){observer=new window.IntersectionObserver(()=>{if(!disconnected)sync();},config);observer.observe(frame);}
++      else{onScroll=()=>{if(!disconnected)sync(false);};window.addEventListener('scroll',onScroll,{passive:true});}
++      return true;
++    }
++    frame.onload=()=>{
++      // A late script still needs a hidden hint after its old route was left.
++      if(disconnected){send(false);return;}
++      if(frame.contentDocument?.URL==='about:blank')return;
++      if(startupFrame){cancelAnimationFrame(startupFrame);startupFrame=0;}
++      if(!attach()){sync();ready();}
++    };
++    let loaded=false;
++    try{const doc=frame.contentDocument,node=doc?.getElementById('polarScene');loaded=!!node&&(doc.readyState==='complete'||node.dataset.runtimeActive!==undefined||node.dataset.readyState==='unavailable');}
++    catch(error){loaded=true;}
++    // Finish the current DOM/style writes before measuring a cold frame. Keep
++    // observing during downloads; initialized scenes resume synchronously.
++    if(loaded)attach();else startupFrame=requestAnimationFrame(()=>{startupFrame=0;attach();});
++    fieldObserver={disconnect(){if(disconnected)return;disconnected=true;if(startupFrame)cancelAnimationFrame(startupFrame);observer?.disconnect();if(onScroll)window.removeEventListener('scroll',onScroll);}};
+   }
+   function instrumentChannels(){
+     const gps=D.summary(rows,station).gps;
+diff --git a/tests/frame-visibility-fallback.test.cjs b/tests/frame-visibility-fallback.test.cjs
+index 5f7015bd..7f04b690 100644
+--- a/tests/frame-visibility-fallback.test.cjs
++++ b/tests/frame-visibility-fallback.test.cjs
+@@ -12,12 +12,13 @@ function declaration(name){
+ }
+ function harness(options={}){
+   const listeners=new Map(),added=[],removed=[],observers=[],messages={earth:[],field:[]},bounds={},sceneState={readyState:'loading'},readyClasses=[];
++  const loaded={earth:!options.cold,field:!options.cold},reads={frame:0,header:0},scheduled=new Map();let sequence=0;
+   for(const kind of ['earth','field'])bounds[kind]={width:800,height:600,top:80,bottom:680};
+   const frames={};
+   for(const kind of ['earth','field'])frames[kind]={
+-    getBoundingClientRect:()=>bounds[kind],
++    getBoundingClientRect:()=>{reads.frame++;return bounds[kind];},
+     contentWindow:{postMessage(message,origin){messages[kind].push({type:message.type,visible:message.visible,origin});}},
+-    contentDocument:{getElementById(id){return id==='polarScene'?{dataset:sceneState}:id==='sceneFallback'?{hidden:true}:null;}},
++    contentDocument:{get readyState(){return loaded[kind]?(options.interactive?'interactive':'complete'):options.blank?'complete':'loading';},get URL(){return loaded[kind]?'https://example.test/'+kind+'-frame.html':'about:blank';},getElementById(id){if(!loaded[kind])return null;return ['polarScene','earthViewport'].includes(id)?{dataset:sceneState}:id==='sceneFallback'?{hidden:true}:null;}},
+     closest(){return {classList:{add(value){readyClasses.push(value);}}};}
+   };
+   const window={addEventListener(type,callback,settings){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(callback);added.push({type,callback,settings});},
+@@ -28,13 +29,15 @@ function harness(options={}){
+     trigger(){this.callback([{isIntersecting:true}],this);}
+   }
+   if(options.io===true)window.IntersectionObserver=IO;else if(Object.prototype.hasOwnProperty.call(options,'io'))window.IntersectionObserver=options.io;
+-  const header={getBoundingClientRect:()=>({height:80,bottom:80})};
++  const header={getBoundingClientRect:()=>{reads.header++;return {height:80,bottom:80};}};
+   const context={window,document:{hidden:false,documentElement:{dataset:{}}},location:{origin:'https://example.test'},innerHeight:720,
+     earthObserver:null,fieldObserver:null,viewQuery:selector=>selector==='.earth-frame'?frames.earth:selector==='.field-frame'?frames.field:null,
+-    $:id=>id==='appHeader'?header:null,active:'telemetry',charts:[],map:null,cancelTableRender(){},cancelChartRender(){}};
++    $:id=>id==='appHeader'?header:null,active:'telemetry',charts:[],map:null,cancelTableRender(){},cancelChartRender(){},requestAnimationFrame(callback){scheduled.set(++sequence,callback);return sequence;},cancelAnimationFrame(id){scheduled.delete(id);}};
+   if('IntersectionObserver' in window)context.IntersectionObserver=window.IntersectionObserver;
+   vm.createContext(context);vm.runInContext(['observeEarth','fieldVisibility','observeField','destroyView'].map(declaration).join('\n'),context);
+-  return {context,frames,messages,added,removed,observers,readyClasses,sceneState,
++  return {context,frames,messages,added,removed,observers,readyClasses,sceneState,reads,scheduled,
++    flushFrame(){const pending=[...scheduled.values()];scheduled.clear();pending.forEach(callback=>callback());},
++    markLoaded(kind){loaded[kind]=true;},
+     observe(kind){context[kind==='earth'?'observeEarth':'observeField']();},
+     owner(kind){return context[kind+'Observer'];},setBounds(kind,value){bounds[kind]=value;},
+     scroll(){for(const callback of [...listeners.get('scroll')||[]])callback();},
+@@ -93,12 +96,12 @@ test('undefined, null and nonfunction IntersectionObserver values retain both sc
+ test('supported IntersectionObserver keeps the existing geometry callbacks and adds no scroll listener',()=>{
+   for(const kind of ['earth','field']){
+     const h=harness({io:true});h.observe(kind);assert.equal(h.scrollCount(),0);assert.equal(h.added.length,0);
+-    assert.equal(h.observers.length,1);const observer=h.observers[0];assert.equal(h.owner(kind),observer);assert.equal(observer.observed[0],h.frames[kind]);
++    assert.equal(h.observers.length,1);const observer=h.observers[0];assert.equal(typeof h.owner(kind).disconnect,'function');assert.equal(observer.observed[0],h.frames[kind]);
+     assert.equal(observer.settings.threshold,0);if(kind==='field')assert.equal(observer.settings.rootMargin,'-80px 0px 0px 0px');
+     const initialCount=h.messages[kind].length;observer.trigger();observer.trigger();assert.equal(h.messages[kind].length,initialCount+2,'IO retains its existing forced synchronization');
+     h.setBounds(kind,{width:800,height:600,top:-601,bottom:-1});observer.trigger();assert.equal(h.messages[kind].at(-1).visible,false);
+     h.setBounds(kind,{width:800,height:600,top:80,bottom:680});observer.trigger();assert.equal(h.messages[kind].at(-1).visible,true);
+-    observer.disconnect();assert.equal(observer.disconnected,true);
++    h.owner(kind).disconnect();assert.equal(observer.disconnected,true);
+   }
+ });
+ test('scroll fallback preserves document-hidden, portrait, dimensions and field-header coverage rules',()=>{
+@@ -130,3 +133,34 @@ test('views without an iframe create no observer or scroll fallback',()=>{
+   const h=harness();h.context.viewQuery=()=>null;h.observe('earth');h.observe('field');
+   assert.equal(h.scrollCount(),0);assert.equal(h.added.length,0);assert.equal(h.context.earthObserver,null);assert.equal(h.context.fieldObserver,null);
+ });
++test('field scroll fallback does not measure an unused IntersectionObserver margin',()=>{
++  const h=harness();h.observe('field');assert.equal(h.reads.frame,1);assert.equal(h.reads.header,1);
++});
++for(const kind of ['field'])test(kind+' cold startup defers measurement until the next frame or real load',()=>{
++  for(const io of [true,false]){
++    const h=harness({cold:true,io});h.observe(kind);assert.equal(h.reads.frame,0);assert.equal(h.reads.header,0);assert.equal(h.observers.length,0);assert.equal(h.scrollCount(),0);assert.equal(h.messages[kind].length,0);
++    h.frames[kind].onload();assert.equal(h.reads.frame,0,'an initial about:blank load is still cold');
++    h.markLoaded(kind);h.frames[kind].onload();assert.equal(h.messages[kind].length,1);assert.equal(h.messages[kind][0].visible,true);assert.equal(io?h.observers.length:h.scrollCount(),1);
++    assert.equal(h.scheduled.size,0,'load cancels the no-longer-needed first-frame task');
++    h.frames[kind].onload();assert.equal(h.messages[kind].length,2,'later loads still force one synchronization');assert.equal(io?h.observers.length:h.scrollCount(),1,'loads never duplicate observers');h.owner(kind).disconnect();
++  }
++});
++for(const kind of ['field'])test(kind+' the first frame observes visibility while downloads are still in progress',()=>{
++  const h=harness({cold:true,io:true});h.observe(kind);assert.equal(h.reads.frame,0);h.flushFrame();assert.equal(h.observers.length,1);assert.equal(h.messages[kind].at(-1).visible,true);
++  h.setBounds(kind,{width:800,height:600,top:720,bottom:1320});h.observers[0].trigger();assert.equal(h.messages[kind].at(-1).visible,false);
++  h.markLoaded(kind);h.frames[kind].onload();assert.equal(h.observers.length,1);assert.equal(h.messages[kind].at(-1).visible,false);
++});
++for(const kind of ['field'])test(kind+' a complete about:blank document does not masquerade as a cached scene',()=>{
++  const h=harness({cold:true,blank:true,io:true});h.observe(kind);assert.equal(h.reads.frame,0);assert.equal(h.observers.length,0);h.markLoaded(kind);h.frames[kind].onload();assert.equal(h.observers.length,1);
++});
++for(const kind of ['field'])test(kind+' leaving before load sends a late hidden hint without attaching stale observation',()=>{
++  const h=harness({cold:true,io:true});h.observe(kind);h.owner(kind).disconnect();h.markLoaded(kind);h.frames[kind].onload();
++  h.flushFrame();assert.equal(h.scheduled.size,0);assert.equal(h.messages[kind].length,1);assert.equal(h.messages[kind][0].visible,false);assert.equal(h.reads.frame,0);assert.equal(h.reads.header,0);assert.equal(h.observers.length,0);assert.equal(h.scrollCount(),0);
++});
++test('cold field readiness still releases the stage after load and disconnected IO callbacks stay silent',()=>{
++  const h=harness({cold:true,io:true});h.observe('field');h.sceneState.readyState='ready';h.markLoaded('field');h.frames.field.onload();assert.deepEqual(h.readyClasses,['is-ready']);
++  const count=h.messages.field.length;h.owner('field').disconnect();h.observers[0].trigger();assert.equal(h.messages.field.length,count);
++});
++for(const kind of ['field'])test(kind+' initialized interactive documents resume synchronously before image preloads finish',()=>{
++  const h=harness({interactive:true,io:true});h.sceneState.runtimeActive='false';h.observe(kind);assert.equal(h.scheduled.size,0);assert.equal(h.messages[kind].length,1);assert.equal(h.messages[kind][0].visible,true);
++});

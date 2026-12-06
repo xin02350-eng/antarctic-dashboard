@@ -1,6 +1,12 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[],layoutReads=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const bounds=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(...args){
+    if(this.tagName!=='IFRAME'&&this.id!=='appHeader')return bounds.apply(this,args);
+    const entry={start:performance.now(),kind:this.tagName,id:this.id};
+    if(this.tagName==='IFRAME')try{entry.childState=this.contentDocument?.readyState;entry.childURL=this.contentDocument?.URL;}catch(error){}
+    const result=bounds.apply(this,args);entry.duration=performance.now()-entry.start;if(entry.duration>10)entry.stack=new Error().stack;layoutReads.push(entry);return result;
+  };
   Object.defineProperty(window,'ExpeditionSpecular',{configurable:true,set(api){
     const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
@@ -120,7 +126,7 @@
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
