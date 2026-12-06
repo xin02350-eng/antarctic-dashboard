@@ -57,16 +57,21 @@
       // Entry HTML checks for new deployments. A slow/failed navigation can
       // still open the last complete shell; its assets belong to that release.
       const network=env.fetch(request).then(async response=>{
-        if(!response.ok)return cached||response;
-        // A new entry must not receive CSS/scripts from an older cached shell.
-        // Clear only this static release; the data and previous release survive.
-        if(!await valid(response,item))await env.caches.delete(name);
-        return response;
-      }).catch(error=>{if(cached)return cached;throw error;});
-      if(!cached)return network;
-      let timer;
-      try{return await Promise.race([network,new Promise(resolve=>{timer=env.setTimeout(()=>resolve(cached),config.navigationTimeout||2200);})]);}
+        if(!response.ok)return {response:cached||response,replace:false};
+        if(await valid(response,item))return {response,replace:false};
+        // A fresh HTTP-cache entry can still belong to an older deployment.
+        // Confirm against the origin before invalidating verified scene assets.
+        response=await env.fetch(request,{cache:'no-cache'});
+        if(!response.ok)return {response:cached||response,replace:false};
+        return {response,replace:!await valid(response,item)};
+      }).catch(error=>{if(cached)return {response:cached,replace:false};throw error;});
+      let timer,result;
+      try{result=cached?await Promise.race([network,new Promise(resolve=>{timer=env.setTimeout(()=>resolve({response:cached,replace:false}),config.navigationTimeout||2200);})]):await network;}
       finally{env.clearTimeout(timer);}
+      // Only the HTML actually selected for display may retire this release.
+      // A slow, unused response must not erase the shell's still-visible assets.
+      if(result.replace)await env.caches.delete(name);
+      return result.response;
     }
     return {resource,install,activate,respond,name};
   }
