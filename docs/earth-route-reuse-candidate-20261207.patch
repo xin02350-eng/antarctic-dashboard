@@ -1,0 +1,91 @@
+diff --git a/js/earth-network.js b/js/earth-network.js
+index 3a1f5423..abf247e8 100644
+--- a/js/earth-network.js
++++ b/js/earth-network.js
+@@ -11,7 +11,8 @@
+   function point(lat,lng,r=101){const a=lat*Math.PI/180,b=lng*Math.PI/180;return [r*Math.cos(a)*Math.sin(b),r*Math.sin(a),r*Math.cos(a)*Math.cos(b)];}
+   function route(a,b,height=24,segments=160){
+     const u=point(a.lat,a.lng,1),v=point(b.lat,b.lng,1),angle=Math.acos(Math.max(-1,Math.min(1,u.reduce((s,n,i)=>s+n*v[i],0))));
+-    return Array.from({length:segments+1},(_,i)=>{const t=i/segments,r=101.2+height*Math.sin(Math.PI*t),d=Math.sin(angle);return u.map((n,j)=>r*(angle<1e-8?n:(n*Math.sin((1-t)*angle)+v[j]*Math.sin(t*angle))/d));});
++    const d=Math.sin(angle),spherical=!(angle<1e-8);
++    return Array.from({length:segments+1},(_,i)=>{const t=i/segments,r=101.2+height*Math.sin(Math.PI*t),first=spherical?Math.sin((1-t)*angle):0,second=spherical?Math.sin(t*angle):0;return u.map((n,j)=>r*(spherical?(n*first+v[j]*second)/d:n));});
+   }
+   return {nodes,routes,point,route};
+ });
+diff --git a/js/expedition-app.js b/js/expedition-app.js
+index 17c431a9..4c74d51e 100644
+--- a/js/expedition-app.js
++++ b/js/expedition-app.js
+@@ -55,7 +55,7 @@
+     if(next!==current)nav.scrollLeft=next;
+   }
+   function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261207i" loading="eager"></iframe>`;}
+-  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261207d" loading="eager"></iframe>`;}
++  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261207j" loading="eager"></iframe>`;}
+   function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
+   function overview() {
+     const s=D.summary(rows,station),c=D.channels(station),r=s.latest;
+diff --git a/js/expedition-globe.js b/js/expedition-globe.js
+index cfcf7717..dbd9b17e 100644
+--- a/js/expedition-globe.js
++++ b/js/expedition-globe.js
+@@ -98,11 +98,24 @@
+   };
+   trailMaterial.customProgramCacheKey=()=> 'dms-instance-opacity-v1';
+   const fallbackTrailMaterials=canInstance?[]:Array.from({length:16},(_,j)=>new T.MeshBasicMaterial({color:j===0?0xf0fffc:0x91e7e4,transparent:true,opacity:(1-j/16)*.9,depthWrite:false}));
++  function routeTubes(curve){
++    const build=()=>[new T.TubeGeometry(curve,160,.07,5,false),new T.TubeGeometry(curve,160,.22,5,false)];
++    if(T.REVISION!=='128')return build();
++    const own=Object.getOwnPropertyDescriptor(curve,'computeFrenetFrames'),compute=curve.computeFrenetFrames;let frames;
++    // Both layers use the same path. Compute its unchanged frame once, while
++    // retaining separate vector arrays on each geometry as in the original.
++    curve.computeFrenetFrames=function(segments,closed){
++      if(segments!==160||closed!==false)return compute.call(this,segments,closed);
++      if(!frames)return frames=compute.call(this,segments,closed);
++      return {tangents:frames.tangents.map(v=>v.clone()),normals:frames.normals.map(v=>v.clone()),binormals:frames.binormals.map(v=>v.clone())};
++    };
++    try{return build();}finally{if(own)Object.defineProperty(curve,'computeFrenetFrames',own);else delete curve.computeFrenetFrames;}
++  }
+   const streams=N.routes.map((route,i)=>{
+     const a=N.nodes.find(n=>n.id===route.from),b=N.nodes.find(n=>n.id===route.to),arc=N.route(a,b,route.height).map(p=>new T.Vector3(...p));
+-    const curve=new T.CatmullRomCurve3(arc);
+-    earth.add(new T.Mesh(new T.TubeGeometry(curve,160,.07,5,false),new T.MeshBasicMaterial({color:0xc2edf7,transparent:true,opacity:.84})));
+-    earth.add(new T.Mesh(new T.TubeGeometry(curve,160,.22,5,false),new T.MeshBasicMaterial({color:0x7bbde8,transparent:true,opacity:.07,depthWrite:false,blending:T.AdditiveBlending})));
++    const curve=new T.CatmullRomCurve3(arc),tubes=routeTubes(curve);
++    earth.add(new T.Mesh(tubes[0],new T.MeshBasicMaterial({color:0xc2edf7,transparent:true,opacity:.84})));
++    earth.add(new T.Mesh(tubes[1],new T.MeshBasicMaterial({color:0x7bbde8,transparent:true,opacity:.07,depthWrite:false,blending:T.AdditiveBlending})));
+     let instances,tail;
+     if(canInstance){instances=new T.InstancedMesh(tailGeometry,trailMaterial,16);instances.instanceMatrix.setUsage(T.DynamicDrawUsage);instances.frustumCulled=false;for(let j=0;j<16;j++)instances.setColorAt(15-j,new T.Color(j===0?0xf0fffc:0x91e7e4));earth.add(instances);}
+     else tail=Array.from({length:16},(_,j)=>{const mesh=new T.Mesh(j===0?headGeometry:tailGeometry,fallbackTrailMaterials[j]);earth.add(mesh);return mesh;});
+diff --git a/tests/earth-route-reuse.test.cjs b/tests/earth-route-reuse.test.cjs
+new file mode 100644
+--- /dev/null
++++ b/tests/earth-route-reuse.test.cjs
+@@ -0,0 +1,27 @@
++'use strict';
++const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
++const T=require('../assets/three.min.js'),N=require('../js/earth-network.js');
++const source=fs.readFileSync(path.join(__dirname,'../js/expedition-globe.js'),'utf8'),start=source.indexOf('  function routeTubes('),end=source.indexOf('  const streams=',start),context=vm.createContext({T});assert.ok(start>0&&end>start);vm.runInContext(source.slice(start,end),context);
++const oldRoute=(a,b,height=24,segments=160)=>{const u=N.point(a.lat,a.lng,1),v=N.point(b.lat,b.lng,1),angle=Math.acos(Math.max(-1,Math.min(1,u.reduce((s,n,i)=>s+n*v[i],0))));return Array.from({length:segments+1},(_,i)=>{const t=i/segments,r=101.2+height*Math.sin(Math.PI*t),d=Math.sin(angle);return u.map((n,j)=>r*(angle<1e-8?n:(n*Math.sin((1-t)*angle)+v[j]*Math.sin(t*angle))/d));});};
++const curve=arc=>new T.CatmullRomCurve3(arc.map(p=>new T.Vector3(...p))),bytes=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength);
++function equalGeometry(actual,expected){for(const key of ['position','normal','uv'])assert.deepEqual(bytes(actual.attributes[key].array),bytes(expected.attributes[key].array));assert.deepEqual(bytes(actual.index.array),bytes(expected.index.array));}
++test('hoisted spherical weights retain exact double coordinates for project, polar, coincident and antipodal routes',()=>{
++  const pairs=N.routes.map(r=>[N.nodes.find(n=>n.id===r.from),N.nodes.find(n=>n.id===r.to),r.height]);
++  pairs.push([{lat:0,lng:0},{lat:0,lng:180},24],[N.nodes[0],N.nodes[0],0],[{lat:90,lng:10},{lat:-89,lng:15},-3]);
++  let seed=7;const random=()=>((seed=seed*16807%2147483647)/2147483647);for(let i=0;i<40;i++)pairs.push([{lat:random()*180-90,lng:random()*360-180},{lat:random()*180-90,lng:random()*360-180},random()*30]);
++  for(const [a,b,h]of pairs)for(const segments of [0,1,7,31.5,160])assert.deepEqual(N.route(a,b,h,segments),oldRoute(a,b,h,segments));
++});
++test('both tube layers retain all original geometry bytes with one Frenet computation and independent vector arrays',()=>{
++  for(const r of N.routes){const a=N.nodes.find(n=>n.id===r.from),b=N.nodes.find(n=>n.id===r.to),c=curve(N.route(a,b,r.height)),compute=c.computeFrenetFrames;let calls=0;
++    c.computeFrenetFrames=function(...args){calls++;return compute.apply(this,args);};const own=Object.getOwnPropertyDescriptor(c,'computeFrenetFrames'),actual=context.routeTubes(c);assert.equal(calls,1);assert.deepEqual(Object.getOwnPropertyDescriptor(c,'computeFrenetFrames'),own);
++    [.07,.22].forEach((radius,i)=>{const expected=new T.TubeGeometry(curve(oldRoute(a,b,r.height)),160,radius,5,false);equalGeometry(actual[i],expected);assert.equal(actual[i].parameters.path,c);for(const key of ['tangents','normals','binormals'])assert.deepEqual(actual[i][key].map(v=>v.toArray()),expected[key].map(v=>v.toArray()));expected.dispose();});
++    for(const key of ['tangents','normals','binormals']){assert.notEqual(actual[0][key],actual[1][key]);assert.ok(actual[0][key].every((v,i)=>v!==actual[1][key][i]));}actual.forEach(g=>g.dispose());
++  }
++});
++test('inherited methods are restored and another library revision retains independent original constructors',()=>{
++  const c=curve(N.route(N.nodes[0],N.nodes[1]));assert.equal(Object.hasOwn(c,'computeFrenetFrames'),false);context.routeTubes(c).forEach(g=>g.dispose());assert.equal(Object.hasOwn(c,'computeFrenetFrames'),false);
++  const other=vm.createContext({T:{...T,REVISION:'future'}});vm.runInContext(source.slice(start,end),other);let calls=0;const compute=c.computeFrenetFrames;c.computeFrenetFrames=function(...a){calls++;return compute.apply(this,a);};other.routeTubes(c).forEach(g=>g.dispose());assert.equal(calls,2);
++});
++test('a constructor exception cannot leave a modified curve method behind',()=>{
++  const c=curve(N.route(N.nodes[0],N.nodes[1])),compute=c.computeFrenetFrames,broken=vm.createContext({T:{...T,TubeGeometry:class{constructor(){throw Error('geometry');}}}});vm.runInContext(source.slice(start,end),broken);assert.throws(()=>broken.routeTubes(c),/geometry/);assert.equal(c.computeFrenetFrames,compute);assert.equal(Object.hasOwn(c,'computeFrenetFrames'),false);
++});
