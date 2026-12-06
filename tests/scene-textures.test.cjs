@@ -81,3 +81,15 @@ test('a ready bitmap survives ordinary use and is closed exactly once on real te
   const h=harness(),texture=h.load();await flush();const image=texture.image;assert.equal(image.closed,0);assert.equal(texture.version,1);
   texture.dispose();texture.dispose();assert.equal(image.closed,1);assert.equal(h.managerCalls.filter(([kind])=>kind==='end').length,1);
 });
+test('reflection painting reverses only bitmaps actually prepared with an inverted source',async()=>{
+  const h=harness(),texture=h.load();await flush();const calls=[];
+  const context={save:()=>calls.push('save'),translate:(...args)=>calls.push(['translate',...args]),scale:(...args)=>calls.push(['scale',...args]),drawImage:(...args)=>calls.push(['draw',...args]),restore:()=>calls.push('restore')};
+  h.api.paint(texture,context,512,256);
+  assert.deepEqual(calls,['save',['translate',0,256],['scale',1,-1],['draw',texture.image,0,0,512,256],'restore']);
+  calls.length=0;const ordinary={image:{kind:'original'}};h.api.paint(ordinary,context,256,128);assert.deepEqual(calls,[['draw',ordinary.image,0,0,256,128]]);
+  const nonflipped=harness(),second=nonflipped.load();second.flipY=false;await flush();calls.length=0;nonflipped.api.paint(second,context,512,256);assert.deepEqual(calls,[['draw',second.image,0,0,512,256]]);
+});
+test('a reflection-painter failure restores the caller canvas state before propagating the error',async()=>{
+  const h=harness(),texture=h.load();await flush();let restored=0;
+  assert.throws(()=>h.api.paint(texture,{save(){},translate(){},scale(){},drawImage(){throw Error('Canvas unavailable');},restore(){restored++;}},512,256),/Canvas unavailable/);assert.equal(restored,1);
+});

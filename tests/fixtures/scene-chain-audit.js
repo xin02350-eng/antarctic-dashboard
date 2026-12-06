@@ -6,6 +6,10 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
+  if(['low','economy'].includes(query.get('budgetAudit')))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
+    const create=api.create;api.create=function(options){const budget=create.call(this,{...options,navigator:{deviceMemory:2,hardwareConcurrency:2}});if(query.get('budgetAudit')==='economy')for(let now=0;now<10000&&budget.profile().tier!=='economy';now+=250)budget.sample(100,now);budget.reset();return budget;};
+    Object.defineProperty(window,'PolarRenderBudget',{value:api,writable:true,configurable:true});
+  }});
   let bitmapAudit=query.has('bitmapAudit');
   if(!bitmapAudit&&parent!==window)try{bitmapAudit=new URLSearchParams(parent.location.search).has('bitmapAudit');}catch(error){}
   let bitmapBlobAudit=query.has('bitmapBlobAudit');
