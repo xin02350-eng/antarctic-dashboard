@@ -394,6 +394,27 @@
       return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.parent.innerHeight;
     } catch (error) { return true; } // Unavailable hints must not block recovery.
   }
+  var modelProgramsPrepared = false;
+  function prepareModelPrograms() {
+    if (modelProgramsPrepared || rendererFallback || T.REVISION !== '128' || !renderer.capabilities || !renderer.capabilities.isWebGL2 || typeof renderer.compile !== 'function' || !scene.environment || !canPreupload()) return;
+    if (document.documentElement.dataset.client === 'mobile' || /(?:^|[?&])client=mobile(?:&|$)/.test(window.location.search)) return;
+    modelProgramsPrepared = true;
+    // Compile only the already-final model materials while detail maps download.
+    // Detached shallow copies share immutable geometry/materials without moving
+    // live objects, uploading images, drawing or changing the visible scene.
+    try {
+      var preparation = new T.Scene(); preparation.name = 'polar-model-preparation'; preparation.environment = scene.environment; preparation.fog = scene.fog;
+      scene.traverseVisible(function (object) { if (object.isLight) preparation.add(object.clone(false)); });
+      station.traverse(function (object) {
+        if (!object.material) return;
+        var materials = Array.isArray(object.material) ? object.material : [object.material];
+        if (materials.indexOf(snowDepositMaterial) !== -1) return;
+        preparation.add(object.clone(false));
+      });
+      renderer.compile(preparation, camera);
+    }
+    catch (error) { /* Ordinary first-render compilation remains the fallback. */ }
+  }
   function requestFrame() { needsFrame = true; if (sceneInitialized && canRender() && !raf) raf = requestAnimationFrame(frame); }
   function updateActivity() {
     host.dataset.runtimeActive = String(canRender());
@@ -412,7 +433,7 @@
     // through their callbacks instead of keeping an invisible animation loop alive.
     if (environment.pendingWork && environment.pendingWork() && !canPreupload()) return;
     if (environment.afterFrame) environment.afterFrame();
-    if (environment.presentationReady ? !environment.presentationReady() : !environmentSettled && !environmentFailed) return;
+    if (environment.presentationReady ? !environment.presentationReady() : !environmentSettled && !environmentFailed) { prepareModelPrograms(); return; }
     var elapsed = lastTick ? now - lastTick : 1000 / 60;
     var frameInterval = 1000 / (quality.profile().maxFps || 60);
     if (lastTick && elapsed < frameInterval - .75) { raf = requestAnimationFrame(frame); return; }
