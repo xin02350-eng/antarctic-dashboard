@@ -135,12 +135,14 @@
     var snowMaterial = new T.MeshStandardMaterial({ color: new T.Color(0xa8b5c2).convertSRGBToLinear(), roughness: 0.98, metalness: 0.0, envMapIntensity: 0.16 });
     // Only the remote apron blends into the painted distance. The 35m core never fades.
     var coreIndices = [], apronIndices = [], indices = groundGeometry.index.array;
+    // Shared vertices keep the same rounded Float32 positions throughout this
+    // split. Classify each once instead of repeating hypot for every triangle.
+    var remoteVertices = new Uint8Array(positions.count);
+    for (i = 0; i < positions.count; i++) {
+      remoteVertices[i] = Math.hypot(positions.getX(i), positions.getZ(i)) > 35 ? 1 : 0;
+    }
     for (i = 0; i < indices.length; i += 3) {
-      var outside = false;
-      for (var corner = 0; corner < 3; corner++) {
-        var vertex = indices[i + corner];
-        if (Math.hypot(positions.getX(vertex), positions.getZ(vertex)) > 35) outside = true;
-      }
+      var outside = remoteVertices[indices[i]] || remoteVertices[indices[i + 1]] || remoteVertices[indices[i + 2]];
       var bucket = outside ? apronIndices : coreIndices;
       bucket.push(indices[i], indices[i + 1], indices[i + 2]);
     }

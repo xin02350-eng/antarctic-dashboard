@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 218 automated checks cover cache boundaries, content integrity, failed installs,
+- 222 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -293,3 +293,43 @@ runtime verification. Public root/field/globe documents now load app
 runtimes ready and a return to mission ready, with no captured console errors.
 The public overview showed 16,564 records and a current 18:48 observation, so
 the data-only deployment feed continued to advance normally.
+
+## Shared terrain-vertex classification follow-up
+
+The terrain split previously recomputed the same vertex radius for each triangle
+reference. The terrain's Float32 position attribute does not change during this
+split. A bounded Uint8Array now retains the exact `Math.hypot(x,z) > 35` result
+once per vertex; each triangle uses those three original Boolean results. The
+original radius operation, threshold, triangle order, indices, shared attributes,
+material assignments, opacity and depth/shadow behavior are preserved. The
+192-segment grid reduces radius evaluations for this step from 221,184 to 37,249;
+the largest clamped grid uses a 50,625-byte temporary classification array.
+
+Tests compare complete original core/apron index buffers across twelve grid
+configurations, including actual quality tiers, fractional input, default and
+clamped limits. They also retain attribute sharing, index type and material
+depth settings, and count the actual production radius calls. All 222 tests
+pass. The existing shader and cached-noise equivalence checks still pass.
+
+Run `node scripts/benchmark-terrain-partition.cjs` to reproduce the warmed,
+isolated CPU comparison. Node v24.18.0, ten warm-ups and 21 alternating samples
+produced the following local medians (ms):
+
+| Grid segments | Original partition | Cached partition |
+| ---: | ---: | ---: |
+| 64 | 0.313 | 0.111 |
+| 96 | 0.840 | 0.303 |
+| 192 | 3.696 | 1.768 |
+| 224 | 5.335 | 2.040 |
+
+This saves a few milliseconds of this construction step on the measured CPU;
+it is not a whole-page load-time or frame-rate improvement percentage. It does
+not alter Earth rendering or the existing adaptive render budgets.
+
+The field iframe and standalone environment URL revisions advance together.
+Browser acceptance covers full-quality mission, hardware instrument, detail and
+above-view selection, network ready and returning to mission ready. The new
+field still reports 39 model draws and 57 complete-scene draws, with ready
+environment, brand and quality states. The known browser-injected, empty-source
+MutationObserver diagnostic appeared in the loopback session; no application
+source was changed in response to it.
