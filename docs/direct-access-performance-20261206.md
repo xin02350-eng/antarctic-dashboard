@@ -232,3 +232,55 @@ hardware 3D, photo/3D hide-and-restore and returning to mission, with no capture
 console errors in that acceptance session. Current observation timestamps and
 record counts displayed normally. These are functional checks, not a nationwide
 first-load or frame-rate benchmark.
+
+## Syntax-only runtime delivery follow-up
+
+The three runtimes had remained unminified because the previous release build
+had no installed printer. Build-only Terser 5.51.4 and Acorn 8.19.0 are now pinned
+with registry integrity in package-lock.json. The printer removes redundant
+whitespace and ordinary comments, retaining license comments. Compression,
+identifier mangling, property mangling and module conversion are disabled.
+Original source files, CSS, markup content, textures and model geometry are
+unchanged.
+
+Every printed source must parse to the same Acorn syntax fingerprint as its
+original before any bundle is written. Location/raw-quote metadata and ordinary
+object shorthand notation are normalized; keys, values, operators, statement
+order, names and directives remain in the comparison. The special `__proto__`
+shorthand distinction is retained. Tests demonstrate that altered calls,
+operators, optional chains, regex flags, string values and prototype syntax
+fail comparison. A separate comparison against the previously published full
+runtime programs also passed, ignoring only top-level empty bundle separators.
+
+| Runtime | Previous bytes | Compact bytes | Previous gzip bytes | Compact gzip bytes |
+| --- | ---: | ---: | ---: | ---: |
+| App | 151,772 | 130,044 | 47,073 | 41,500 |
+| Field | 95,922 | 71,765 | 27,964 | 21,531 |
+| Earth | 39,018 | 32,664 | 13,528 | 11,168 |
+
+The combined gzip reduction is 14,366 bytes (about 16.2% of these three scripts,
+not the complete site). Cached visits need not transfer these files again.
+Pages installs tools under runner.temp outside the public artifact directory;
+visitors acquire no new package, CDN or API dependency. Use `npm ci --ignore-scripts`
+before runtime builds/checks, or provide the installed tool directory using
+`--dependencies`. An explicit `--no-minify` build remains available; a missing
+printer cannot silently change a requested compact build into a different mode.
+
+All 220 tests pass. Browser acceptance covered full-quality field and Earth,
+hardware photographs/3D hide-and-restore, channel/trend rendering, initial
+100-record access, password unlock to all 16,563 records, language and A02 scene
+selection. The full-table automation session experienced a DevTools frame-tree
+timeout after unlocking; this is recorded as a remaining large-table profiling
+question, not counted as successful smooth full-table navigation. A separate
+hardware session verified scene restoration normally.
+
+In a loopback comparison with 120 ms latency and 1,250,000 bytes/s download,
+the Earth iframe first-draw samples were 1,548.0 / 1,545.5 / 1,526.8 ms before
+and 1,510.6 / 1,569.4 / 1,530.4 ms after. A field pair was 5,365.7 / 5,345.0 ms.
+These overlapping small samples do not establish a stable whole-page speedup;
+they confirm usable full-quality startup, with the byte reduction measured
+separately. Both field samples kept balanced quality, 39 model draws, ready
+environment and brand; both Earth versions used the precompiled original map,
+balanced quality and DPR 1.5. Test network emulation was removed afterwards.
+
+Printer option reference: [Terser API](https://terser.org/docs/api-reference/).

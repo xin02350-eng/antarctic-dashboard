@@ -15,6 +15,8 @@ on:
       - 'scripts/build-observation-feeds.cjs'
       - 'scripts/build-scene-cache.cjs'
       - 'scripts/build-home-entry.cjs'
+      - 'package.json'
+      - 'package-lock.json'
       - 'scene-cache-worker.js'
       - 'tests/runtime-bundles.test.cjs'
       - 'data.json'
@@ -56,7 +58,14 @@ jobs:
           node-version: '24'
 
       - name: Verify runtime bundles and entry URLs
+        # Build-only dependencies live outside the public artifact directory.
+        # Exact versions and registry integrity are pinned in package-lock.json.
+        env:
+          NODE_PATH: ${{ runner.temp }}/dms-runtime-tools/node_modules
         run: |
+          mkdir -p "$RUNNER_TEMP/dms-runtime-tools"
+          cp package.json package-lock.json "$RUNNER_TEMP/dms-runtime-tools/"
+          npm ci --prefix "$RUNNER_TEMP/dms-runtime-tools" --ignore-scripts --no-audit --no-fund
           node scripts/build-runtime-bundles.cjs --check
           node scripts/build-home-entry.cjs --check
           node scripts/build-scene-cache.cjs --check

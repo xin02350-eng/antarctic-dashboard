@@ -60,6 +60,16 @@ const SOURCE_GROUPS = Object.freeze({
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const normalizeSource = text => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 
+// A printer may expand {value} to {value:value}; retain both key and value ASTs.
+// __proto__ is deliberately excluded: its shorthand and colon forms differ.
+function syntaxFingerprint(source, parse) {
+  return sha256(JSON.stringify(parse(source, { ecmaVersion: 'latest', sourceType: 'script' }), function (key, value) {
+    if (key === 'start' || key === 'end' || key === 'raw') return undefined;
+    if (key === 'shorthand' && this.type === 'Property' && this.key?.name !== '__proto__' && this.key?.value !== '__proto__') return undefined;
+    return value;
+  }));
+}
+
 function findMinifier(dependencies) {
   const request = dependencies ? path.join(path.resolve(dependencies), 'terser') : 'terser';
   let resolved;
@@ -70,7 +80,10 @@ function findMinifier(dependencies) {
   }
   const terser = require(resolved);
   const packageFile = require.resolve(dependencies ? path.join(path.resolve(dependencies), 'terser/package.json') : 'terser/package.json');
-  return { name: 'terser', version: JSON.parse(fs.readFileSync(packageFile, 'utf8')).version, minify: terser.minify };
+  const parserFile = require.resolve('acorn', { paths: [path.dirname(resolved)] });
+  const parserPackage = require.resolve('acorn/package.json', { paths: [path.dirname(resolved)] });
+  return { name: 'terser', version: JSON.parse(fs.readFileSync(packageFile, 'utf8')).version, minify: terser.minify,
+    parse: require(parserFile).parse, parserVersion: JSON.parse(fs.readFileSync(parserPackage, 'utf8')).version };
 }
 
 function sameFile(file, expected) {
@@ -133,11 +146,13 @@ async function buildRuntimeBundles({ rootDir = ROOT, dependencies, check = false
   if (check && previous.minifier?.name === 'terser' && !minifier) {
     throw new Error('Checking this release requires its existing Terser installation. Pass --dependencies /path/to/node_modules.');
   }
+  if (useMinifier && !minifier) throw new Error('Install pinned build tools with npm ci, or explicitly request --no-minify.');
   const manifest = {
     formatVersion: 1,
     generator: 'scripts/build-runtime-bundles.cjs',
     sourceNormalization: 'UTF-8 without BOM; CRLF and CR normalized to LF before hashing',
-    minifier: minifier ? { name: minifier.name, version: minifier.version } : { name: 'none' },
+    minifier: minifier ? { name: minifier.name, version: minifier.version, compress: false, mangle: false,
+      comments: 'license', syntaxVerification: { parser: 'acorn', version: minifier.parserVersion } } : { name: 'none' },
     bundles: {}
   };
   const outputs = [];
@@ -149,14 +164,17 @@ async function buildRuntimeBundles({ rootDir = ROOT, dependencies, check = false
       sources.push({ file, sha256: sha256(source), bytes: Buffer.byteLength(source) });
       let code = source;
       if (minifier) {
-        // Keep all original comments, bindings and logic. Only compact syntax;
-        // optimizing or mangling independent scripts can change public APIs.
+        // Keep license comments, bindings and logic. Verify the parsed program,
+        // rather than relying on a printer option as proof of equivalence.
         const result = await minifier.minify({ [file]: source }, {
           compress: false, mangle: false, module: false,
-          format: { comments: 'all', semicolons: true }
+          format: { comments: 'some', semicolons: true, keep_quoted_props: true }
         });
         if (typeof result.code !== 'string') throw new Error(`Terser did not produce code for ${file}`);
         code = normalizeSource(result.code);
+        if (syntaxFingerprint(source, minifier.parse) !== syntaxFingerprint(code, minifier.parse)) {
+          throw new Error(`Runtime syntax changed while compacting ${file}; original output is required.`);
+        }
       }
       // Newline ends a trailing // comment; semicolon prevents adjacent IIFEs
       // from being interpreted as a call on the preceding script's result.
@@ -205,7 +223,7 @@ function parseArgs(args) {
   return options;
 }
 
-module.exports = { SOURCE_GROUPS, buildRuntimeBundles, normalizeSource, parseArgs };
+module.exports = { SOURCE_GROUPS, buildRuntimeBundles, normalizeSource, syntaxFingerprint, parseArgs };
 if (require.main === module) {
   (async () => {
     const options = parseArgs(process.argv.slice(2));

@@ -3,16 +3,24 @@
   "generator": "scripts/build-runtime-bundles.cjs",
   "sourceNormalization": "UTF-8 without BOM; CRLF and CR normalized to LF before hashing",
   "minifier": {
-    "name": "none"
+    "name": "terser",
+    "version": "5.51.4",
+    "compress": false,
+    "mangle": false,
+    "comments": "license",
+    "syntaxVerification": {
+      "parser": "acorn",
+      "version": "8.19.0"
+    }
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.0eeb7ebed452.js",
-      "src": "./assets/runtime/app.0eeb7ebed452.js",
-      "url": "./assets/runtime/app.0eeb7ebed452.js",
-      "sha256": "0eeb7ebed452f5cdcff3601b297559d995b9635696dfdbeeb20f285109de32ec",
-      "bytes": 151772,
-      "gzipBytes": 47073,
+      "file": "assets/runtime/app.c17459a18dc8.js",
+      "src": "./assets/runtime/app.c17459a18dc8.js",
+      "url": "./assets/runtime/app.c17459a18dc8.js",
+      "sha256": "c17459a18dc8b65ae8bc0857ee5a8a387f6afe7267650b6adcdc7004ffbeca4e",
+      "bytes": 130044,
+      "gzipBytes": 41500,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -87,12 +95,12 @@
       ]
     },
     "field": {
-      "file": "assets/runtime/field.7a840b370267.js",
-      "src": "./assets/runtime/field.7a840b370267.js",
-      "url": "./assets/runtime/field.7a840b370267.js",
-      "sha256": "7a840b370267fc8ddd53a2aeee481ece419b0f3cd6bdfcbeb61eba2efa9edfbc",
-      "bytes": 95922,
-      "gzipBytes": 27964,
+      "file": "assets/runtime/field.396374d464c5.js",
+      "src": "./assets/runtime/field.396374d464c5.js",
+      "url": "./assets/runtime/field.396374d464c5.js",
+      "sha256": "396374d464c56bbf58286df1b4f504bfc126d34d55dc53e203c965bf0763ff65",
+      "bytes": 71765,
+      "gzipBytes": 21531,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -157,12 +165,12 @@
       ]
     },
     "earth": {
-      "file": "assets/runtime/earth.3e1993161646.js",
-      "src": "./assets/runtime/earth.3e1993161646.js",
-      "url": "./assets/runtime/earth.3e1993161646.js",
-      "sha256": "3e199316164637349ccda0bdb8bf6f3c496a2e645a0ccb9a1f26384426f02d9f",
-      "bytes": 39018,
-      "gzipBytes": 13528,
+      "file": "assets/runtime/earth.80768ba71f35.js",
+      "src": "./assets/runtime/earth.80768ba71f35.js",
+      "url": "./assets/runtime/earth.80768ba71f35.js",
+      "sha256": "80768ba71f350f72a50f8443411edc125381a3c691d5bc070eca7b18aad4a4b8",
+      "bytes": 32664,
+      "gzipBytes": 11168,
       "sources": [
         {
           "file": "js/render-budget.js",
