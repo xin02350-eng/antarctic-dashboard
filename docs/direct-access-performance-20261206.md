@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 209 automated checks cover cache boundaries, content integrity, failed installs,
+- 213 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -140,3 +140,16 @@ the current emulation test did not provide a stable event/result match. Existing
 window-resize handling is retained. No new polling or background render loop is
 introduced. Browser profiler, temporary viewport, media and visibility overrides
 were restored after measurement.
+
+## Weak-network cache retirement correction
+
+On HTML/release mismatch, confirm the actual origin version before retiring the
+verified static cache. A browser HTTP-cache hit may still be an older deployment.
+Matching HTML keeps its existing fast path; failed validation and a slow response
+that loses to the cached-shell timeout keep all cached scene assets. No model,
+layout, visible copy, observation polling or data access behavior changes.
+
+The three previously failing regressions now pass, alongside 213 total checks.
+Real-browser stale-entry and HTTP 503 fixture acceptance is recorded in
+[the domestic-access audit](domestic-access-audit-20261206.md), which also records
+the limits of the partial domestic host probe and the pending full-URL test.

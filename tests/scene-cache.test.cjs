@@ -56,6 +56,40 @@ test('entry documents prefer new HTML and bound slow/failing navigation with the
   assert.equal(await (await pending).text(),'cached shell');assert.equal(h.timers.size,0);
 });
 
+test('stale browser HTTP HTML cannot erase verified current scene assets',async()=>{
+  const h=harness([item('./expedition.html','current shell','document'),item('./scene.webp','pixels')]),p=h.policy();
+  h.backend(req=>new Response(String(req).includes('scene.webp')?'pixels':'current shell'));await p.install();
+  h.backend((req,options)=>new Response(options?.cache==='no-cache'?'current shell':'stale HTTP shell'));
+  const response=await p.respond(new Request(scope+'expedition.html?view=network'),h.event);
+  assert.equal(await response.text(),'current shell');assert.ok(h.stores.has(p.name));
+  const requests=h.calls.length;h.backend(()=>{throw Error('offline');});
+  assert.equal(await (await p.respond(new Request(scope+'scene.webp'),h.event)).text(),'pixels');assert.equal(h.calls.length,requests);
+});
+
+test('failed HTML revalidation retains the verified shell and assets',async()=>{
+  const h=harness([item('./expedition.html','current shell','document'),item('./scene.webp','pixels')]),p=h.policy();
+  h.backend(req=>new Response(String(req).includes('scene.webp')?'pixels':'current shell'));await p.install();
+  h.backend((req,options)=>{if(options?.cache==='no-cache')throw Error('origin unavailable');return new Response('stale HTTP shell');});
+  assert.equal(await (await p.respond(new Request(scope+'expedition.html'),h.event)).text(),'current shell');assert.ok(h.stores.has(p.name));
+});
+
+test('matching HTML keeps the fast path without another validation request',async()=>{
+  const h=harness([item('./expedition.html','current shell','document')]),p=h.policy();h.backend(()=>new Response('current shell'));await p.install();
+  const count=h.calls.length;assert.equal(await (await p.respond(new Request(scope+'expedition.html'),h.event)).text(),'current shell');assert.equal(h.calls.length,count+1);assert.ok(h.stores.has(p.name));
+});
+
+test('a late new HTML response cannot clear assets after the cached shell has been shown',async()=>{
+  const h=harness([item('./expedition.html','cached shell','document'),item('./scene.webp','pixels')]),p=h.policy();
+  h.backend(req=>new Response(String(req).includes('scene.webp')?'pixels':'cached shell'));await p.install();
+  let unlock,entered;const gate=new Promise(resolve=>unlock=resolve),started=new Promise(resolve=>entered=resolve);
+  h.env.crypto={subtle:{digest(){entered();return gate;}}};
+  const future=()=>({ok:true,redirected:false,type:'basic',clone:future,arrayBuffer:async()=>new TextEncoder().encode('future shell').buffer});
+  h.backend(()=>future());const reading=p.respond(new Request(scope+'expedition.html'),h.event);await started;
+  assert.equal(h.timers.size,1);[...h.timers.values()][0]();assert.equal(await (await reading).text(),'cached shell');
+  unlock(Uint8Array.from(Buffer.from(hash('future shell'),'hex')).buffer);for(let i=0;i<30;i++)await Promise.resolve();
+  assert.ok(h.stores.has(p.name),'late unused HTML must not invalidate the visible cached release');
+});
+
 test('cache miss storage keeps a separate response while the browser consumes its stream',async()=>{
   const resource=item('./scene.webp','pixels'),h=harness([resource]),p=h.policy();h.backend(()=>new Response('pixels'));
   const response=await p.respond(new Request(scope+'scene.webp'),h.event);assert.equal(await response.text(),'pixels');await Promise.all(h.waits);
