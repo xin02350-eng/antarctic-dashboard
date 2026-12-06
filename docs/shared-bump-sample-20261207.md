@@ -51,3 +51,9 @@ Additional paired hero-wide captures matched: WebGL 1 `79fe9a8b30b92a2e60a988f02
 An optional diagnostic-only rimMath flag replaced rim powers 3/6/12 with shared products. Earth GPU medians were baseline 3.009869/3.041562 ms and candidate 3.069322/2.967031 ms, with unchanged 16.7 ms intervals. No stable gain was demonstrated, so no Earth shader or runtime change was made. The flag is available only through the local fixture for reproduction.
 
 No hosting/domain/routing changes were made. Domestic first-origin reachability retains the [existing boundary](domestic-access-audit-20261206.md); lowering GPU work cannot make an unreachable origin accessible.
+
+## Published acceptance
+
+Feature `1fbd5932` merged current observation data and was published as `b720a86606f284400b9be126e84e91a4ed7c0e98`. Pages run `47714259262`, job `146286736938`, completed every verification/artifact/deployment step successfully. Public entry/worker/field responses were HTTP 200; the delivered field file's full SHA-256 matched the verified manifest.
+
+Live browser loaded app `bc04ae8d4c8d` and field `b9e23a849a61`, reached full-quality Mission, retained Close through ready Network and back, and reached full-quality Hardware 3D structure. Captured public errors were empty. No diagnostic fixture is loaded by production. Both loopback servers were stopped, browser emulation overrides reset and temporary tabs closed.
