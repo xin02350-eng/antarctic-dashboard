@@ -65,3 +65,13 @@ Preparation moves to first eligible use; it is not eliminated if the visitor
 returns. Context creation/reinitialization itself remains browser/driver work.
 No model, geometry, texture bytes, lighting, camera, render budget, UI text or
 data path changed. No screenshots were committed.
+
+## Release acceptance
+
+Feature `b5e54cf9` was pushed after its data merge as
+`f274e112436898d49640cd501b2cb2bfc4ce58ce`; Pages run `47669994927` succeeded.
+Public checks verified app `102eb0573f3a`, field `742cad19054f`, unchanged Earth
+`e300447217bd` and worker `0f44160456caa9aaf75c`. Live acceptance confirmed
+that field bundle at ready quality, network ready and mission restoration, with
+no captured console errors and zero test-context buttons in the normal page.
+Temporary media overrides were cleared and the current loopback server stopped.
