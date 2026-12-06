@@ -35,4 +35,3 @@ test('older renderers and XR retain their existing public setter behavior',()=>{
   const before=renderer(false),after=renderer(false);before.setPixelRatio(1.25);before.setSize(1365,767);apply(after,1365,767,1.25);assert.deepEqual(state(after),state(before));
   after.xr.isPresenting=true;assert.equal(apply(after,1920,1080,1.5),false);after.xr.isPresenting=false;apply(after,1920,1080,1.5);assert.deepEqual(after.getSize(),[1920,1080]);
 });
-
