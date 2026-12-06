@@ -222,3 +222,13 @@ above-view selection and hide/restore. Scene runtimes reached `ready`; the Earth
 runtime and all data/UI functions remain unchanged.
 The instrument-frame request revision is advanced so a newly loaded app does not
 reuse a previous drawing document from the browser HTTP cache during rollout.
+
+Published as `aa74cd2332548d5957ce2f35dd15627f1a9a68b5`; Pages run
+`47638532711` completed successfully. The later observation-data deployment also
+succeeded. Public entry documents reference app `0eeb7ebed452`, field
+`7a840b370267` and unchanged Earth `3e1993161646`; the worker release is
+`44ef21dd2dd7dba5f9f3`. Live browser checks verified mission and network ready,
+hardware 3D, photo/3D hide-and-restore and returning to mission, with no captured
+console errors in that acceptance session. Current observation timestamps and
+record counts displayed normally. These are functional checks, not a nationwide
+first-load or frame-rate benchmark.
