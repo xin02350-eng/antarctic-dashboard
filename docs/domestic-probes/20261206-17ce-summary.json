@@ -1,0 +1,46 @@
+[
+  {
+    "requestedUrl": "https://xin02350-eng.github.io/antarctic-dashboard/",
+    "provider": "17CE",
+    "reportedAt": "2026-12-06T18:36:23+08:00",
+    "reportUrl": "https://www.17ce.com/?task_id=a4776089-1e19-4486-ac05-3b4e538d06cc#home-detection",
+    "csv": "20261206-183623-home.csv",
+    "csvSha256": "7e6a2ccda42fa70c209d90dce7dbc2fede0a95d52de65969b362395ccadfda8e",
+    "scheduled": 90,
+    "returned": 82,
+    "completedWithoutProviderError": 65,
+    "returnedWithProviderError": 17,
+    "notReturned": 8,
+    "http200IncludingProviderError": 69,
+    "completedTimingsMs": {
+      "min": 350.882,
+      "max": 8955.987000000001,
+      "mean": 1722.1244769230766
+    },
+    "observedGzipContentLength": 2355,
+    "publicResultRedactsPath": true,
+    "scope": "Entry HTML probe, not a full browser/3D or nationwide availability guarantee"
+  },
+  {
+    "requestedUrl": "https://xin02350-eng.github.io/antarctic-dashboard/network.html",
+    "provider": "17CE",
+    "reportedAt": "2026-12-06T18:39:30+08:00",
+    "reportUrl": "https://www.17ce.com/?task_id=6c517c28-098d-43a7-a015-9b496c21f20d#home-detection",
+    "csv": "20261206-183930-network.csv",
+    "csvSha256": "e23bb2b31f9f7f8fe5ff1fbf90e5c390ba41208090f58b282d60db1a25b260ee",
+    "scheduled": 90,
+    "returned": 86,
+    "completedWithoutProviderError": 67,
+    "returnedWithProviderError": 19,
+    "notReturned": 4,
+    "http200IncludingProviderError": 72,
+    "completedTimingsMs": {
+      "min": 306.63,
+      "max": 9033.841,
+      "mean": 1624.3175074626865
+    },
+    "observedGzipContentLength": 2377,
+    "publicResultRedactsPath": true,
+    "scope": "Entry HTML probe, not a full browser/3D or nationwide availability guarantee"
+  }
+]
