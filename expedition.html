@@ -27,8 +27,8 @@
       if(!device&&!earth)return;
       const priority=background?'low':'high';
       preload('./assets/three.min.js','script',priority);
-      if(device)preload('./assets/runtime/field.58c2b014a1b3.js','script',priority); // runtime-preload:field
-      if(earth)preload('./assets/runtime/earth.70a1730ddde2.js','script',priority); // runtime-preload:earth
+      if(device)preload('./assets/runtime/field.179fa8428112.js','script',priority); // runtime-preload:field
+      if(earth)preload('./assets/runtime/earth.3e1993161646.js','script',priority); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
       preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority);

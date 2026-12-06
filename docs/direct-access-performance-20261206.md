@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 205 automated checks cover cache boundaries, content integrity, failed installs,
+- 209 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -107,3 +107,36 @@ Build/verification order: runtime bundles, `build-home-entry.cjs`, then scene
 cache. CI checks all generated entries against the canonical app and verifies
 their actual hashes. Scene runtimes, model geometry, textures, camera settings,
 visible layout/copy and data behavior remain unchanged in this follow-up.
+
+## Drawing-buffer follow-up
+
+Foreground profiling found a visible resizing cost, rather than a dominant world
+matrix calculation cost. The pinned Three.js r128 `setPixelRatio()` already calls
+`setSize()`. Both scene controllers then called `setSize()` again, sometimes
+allocating an intermediate drawing buffer before the requested final dimensions.
+
+The shared scene-surface helper uses r128's `setDrawingBufferSize()` once and
+preserves the exact CSS size, logical size, pixel ratio, physical floor rounding
+and viewport. Requests with unchanged dimensions and DPR avoid canvas resets.
+Independent renderers, outside canvas changes, older renderer APIs and the XR
+guard are covered. The standalone observatory keeps its compatibility path with
+no added script request. No geometry, texture, weather, lighting, render budget,
+quality thresholds, camera settings or displayed UI changed.
+
+Real browser instrumentation on a loopback fixture counted native canvas width/
+height writes. Two passes through 1280×720, 1440×900, 1366×768, 1200×800,
+1920×1080 and 1280×720 produced 40 writes before and 20 after. All corresponding
+physical dimensions and CSS dimensions matched. The Earth also produced 20 writes
+with identical targets and retained its polar-view control. A paired profiler
+sample attributed about 497 ms / 312 ms to the old/new resize handlers across
+the sequence; this is a local sample, not an end-to-end FPS guarantee.
+
+Normal-animation acceptance covers mission → network → hardware photographs →
+3D structure, detail-view selection, hiding/restoring the instrument, and returning
+to the mission. All scenes returned `ready`. All 209 automated checks pass.
+
+A proposed extra media-query DPR observer was removed before release because
+the current emulation test did not provide a stable event/result match. Existing
+window-resize handling is retained. No new polling or background render loop is
+introduced. Browser profiler, temporary viewport, media and visibility overrides
+were restored after measurement.
