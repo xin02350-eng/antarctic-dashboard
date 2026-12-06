@@ -35,3 +35,9 @@ Actual foreground Chromium, CPU 4x, latency 120 ms, throughput 1,250,000 B/s, no
 Median model construction: 44.2 to 41.1 ms. Whole-scene readiness was slightly slower in these samples (5219.2 to 5283.4 ms); no total-load improvement is claimed. The accepted benefit is reduced duplicate allocation and model construction work with identical output, rather than a major loading-speed change. The diagnostic hook is loopback-only and absent from production HTML. Browser CPU/network/media overrides were reset and the temporary tab closed.
 
 Domestic hosting/routing was not changed. Limits remain documented in the [domestic access audit](domestic-access-audit-20261206.md); client-side CPU improvements cannot make an unreachable origin universally accessible.
+
+## Published acceptance
+
+Feature `4810fd6c` merged the current observation data and was published as `6e4fc1975370ec24709e23cf3cc7de5d56a285d5`. Pages run `47702506096`, job `146249518217`, completed verification and deployment successfully. Public app/frame/worker responses were HTTP 200 with the expected runtime hashes and worker version.
+
+Live browser acceptance confirmed app `3fdb16700ab0` and field `64d2abea99bc`, full-quality Mission, Close view, A02 station update with ready branding, Network ready, and return to ready Mission. No captured page errors. The Earth renderer retained the original balanced profile and precompiled surface. The local probe server was stopped and temporary tabs closed.
