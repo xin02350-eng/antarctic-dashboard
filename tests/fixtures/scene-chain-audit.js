@@ -80,7 +80,7 @@
     if(!document.body)return;
     if(!output){output=document.createElement('script');output.type='application/json';output.id='sceneChainAudit';document.body.appendChild(output);}
     const scene=document.querySelector('#polarScene,#earthViewport');
-    if(fieldAudit&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
+    if((fieldAudit||earthAudit)&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
     if(!firstScene&&scene?.dataset.readyState==='ready'){firstScene={...scene.dataset};firstReadyAt=performance.now();}
     const resources=performance.getEntriesByType('resource');
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';

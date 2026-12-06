@@ -4,30 +4,28 @@ const {createEarthHarness}=require('./helpers/earth-runtime-harness.cjs');
 const data=name=>({type:'FeatureCollection',features:[],fixture:name});
 function allGeo(h){for(const name of ['countries','geolines','rivers'])h.resolveGeo(name,data(name));}
 
-test('initially hidden iframe defers shader warm and drawing until it is shown',()=>{
+test('initially hidden iframe defers the complete renderer and scene until it is shown',()=>{
   const h=createEarthHarness({frameVisible:false});
   h.frame();assert.equal(h.compiles.length,0);assert.equal(h.renders.length,0);
-  h.primary().success();h.frame();assert.equal(h.compiles.length,0);assert.equal(h.renders.length,0);
-  assert.equal(h.elements.earthViewport.dataset.surfaceSource,'precompiled','late image remains retained while hidden');
-  h.visibility(true);h.frame();
+  assert.equal(h.primary(),undefined);assert.equal(h.renderer(),undefined);assert.equal(h.timers.size,0);assert.equal(h.frames.size,0);
+  h.visibility(true);assert.ok(h.renderer());h.primary().success();h.frame();
   assert.equal(h.compiles.length,1);assert.equal(h.renders.length,1);assert.equal(h.elements.earthViewport.dataset.readyState,'ready');
   h.visibility(true);h.visibility(true);h.frame();assert.equal(h.compiles.length,1);assert.equal(h.frames.size,1);
 });
 
 test('bounds-derived initial hidden state recovers on show and resize without a parent message',()=>{
-  const h=createEarthHarness({frameVisible:false});h.primary().success();h.frame();
+  const h=createEarthHarness({frameVisible:false});assert.equal(h.renderer(),undefined);h.frame();
   assert.equal(h.compiles.length,0);assert.equal(h.renders.length,0);
-  h.rectVisible(true);h.resize();h.frame();
+  h.rectVisible(true);h.resize();h.primary().success();h.frame();
   assert.equal(h.compiles.length,1);assert.equal(h.renders.length,1);assert.equal(h.elements.earthViewport.dataset.readyState,'ready');
   h.resize();h.frame();assert.equal(h.compiles.length,1);assert.equal(h.frames.size,1);
 });
 
 test('authenticated parent hidden state survives positive bounds and resize until parent resumes',()=>{
   const h=createEarthHarness({frameVisible:false});h.sendVisibility(false);h.rectVisible(true);
-  h.resize();h.primary().success();h.frame();
+  h.resize();h.frame();assert.equal(h.renderer(),undefined);assert.equal(h.primary(),undefined);
   assert.equal(h.compiles.length,0);assert.equal(h.renders.length,0);assert.equal(h.frames.size,0);
-  assert.equal(h.elements.earthViewport.dataset.surfaceSource,'precompiled');
-  h.sendVisibility(true);h.frame();
+  h.sendVisibility(true);h.primary().success();h.frame();
   assert.equal(h.compiles.length,1);assert.equal(h.renders.length,1);assert.equal(h.elements.earthViewport.dataset.readyState,'ready');
 });
 
@@ -43,8 +41,8 @@ test('normal visible startup warms once, waits for a map, and reveals only its f
 
 test('a background document defers its initial warm and resumes when page visibility changes',()=>{
   const h=createEarthHarness({documentHidden:true});h.frame();assert.equal(h.compiles.length,0);
-  h.primary().success();h.frame();assert.equal(h.renders.length,0);
-  h.hidden(false);h.frame();assert.equal(h.compiles.length,1);assert.equal(h.renders.length,1);assert.equal(h.elements.earthViewport.dataset.readyState,'ready');
+  assert.equal(h.renderer(),undefined);h.frame();assert.equal(h.renders.length,0);
+  h.hidden(false);h.primary().success();h.frame();assert.equal(h.compiles.length,1);assert.equal(h.renders.length,1);assert.equal(h.elements.earthViewport.dataset.readyState,'ready');
 });
 
 test('normal precompiled completion while hidden retains the texture without drawing',()=>{

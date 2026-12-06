@@ -6,7 +6,6 @@
   document.documentElement.lang=en?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[en?'en':'zh']);
   const viewport=document.getElementById('earthViewport');viewport.setAttribute('aria-label',tr('三维地球，方向键旋转，加减键缩放','3D Earth. Arrow keys rotate, plus and minus zoom.'));
   const startupClock=typeof performance!=='undefined'?()=>performance.now():()=>0;
-  viewport.dataset.runtimeStartMs=startupClock().toFixed(1);
   function presentation(state){
     const root=document.documentElement;
     if(state==='ready'){root.classList.add('earth-presented');root.classList.remove('earth-unavailable');}
@@ -19,6 +18,38 @@
   }
   function unavailable(message){fallback.hidden=false;status.textContent=message;presentation('unavailable');}
   presentation('loading');
+  // Late runtime delivery must not construct a second hidden WebGL scene while
+  // another route is being demonstrated. Foreground startup remains immediate.
+  let initialized=false,waiting=false,bootPageActive=true,bootParentAllowed=true,bootDisposed=false,bootObserver;
+  function startEarth(){
+    if(initialized||bootDisposed||!bootPageActive||document.hidden||!bootParentAllowed||!frameBoundsVisible())return;
+    initialized=true;stopWaiting();initializeEarth();
+  }
+  function stopWaiting(){
+    bootObserver?.disconnect();if(!waiting)return;waiting=false;
+    window.removeEventListener('message',bootVisibility);window.removeEventListener('resize',startEarth);
+    window.removeEventListener('pagehide',bootHide);window.removeEventListener('pageshow',bootShow);
+    document.removeEventListener('visibilitychange',startEarth);
+  }
+  function bootVisibility(event){
+    if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='dms:earth-visibility'||typeof event.data.visible!=='boolean')return;
+    bootParentAllowed=event.data.visible;startEarth();
+  }
+  function bootHide(event){bootPageActive=false;if(!event.persisted){bootDisposed=true;stopWaiting();}}
+  function bootShow(){bootPageActive=true;startEarth();}
+  function frameBoundsVisible(){
+    try{const frame=window.frameElement;if(!frame)return true;const bounds=frame.getBoundingClientRect();return bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<window.parent.innerHeight;}
+    catch(error){return true;}
+  }
+  startEarth();
+  if(!initialized){
+    waiting=true;window.addEventListener('message',bootVisibility);window.addEventListener('resize',startEarth);
+    window.addEventListener('pagehide',bootHide);window.addEventListener('pageshow',bootShow);document.addEventListener('visibilitychange',startEarth);
+    try{if(window.IntersectionObserver&&window.frameElement){bootObserver=new window.IntersectionObserver(startEarth);bootObserver.observe(window.frameElement);}}
+    catch(error){/* Parent visibility messages remain available. */}
+  }
+  function initializeEarth(){
+  viewport.dataset.runtimeStartMs=startupClock().toFixed(1);
   let renderer;
   try{
     if(!T||!N||!window.EarthSurface)throw Error('runtime');
@@ -167,10 +198,6 @@
     if(!reduced.matches||target||dragging)raf=requestAnimationFrame(frame);
   }
   function setLabelProperty(label,key,value){if(label.paint[key]!==value){label.el.style.setProperty(key,value);label.paint[key]=value;}}
-  function frameBoundsVisible(){
-    try{const frame=window.frameElement;if(!frame)return true;const bounds=frame.getBoundingClientRect();return bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<window.parent.innerHeight;}
-    catch(error){return true;}
-  }
   function preparationVisible(){return !disposed&&pageActive&&inView&&!document.hidden&&!contextLost&&frameBoundsVisible();}
   function flushPreparation(){
     if(flushingPreparation||(!pendingGeographyPaint&&!shaderWarmPending)||!preparationVisible())return;
@@ -254,4 +281,5 @@
     const geometries=new Set([tailGeometry,headGeometry]),materials=new Set([trailMaterial,...fallbackTrailMaterials]);scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m));});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());releaseTexture(map);releaseTexture(pendingMap);renderer.dispose();
   });
   window.addEventListener('pageshow',()=>{if(disposed)return;pageActive=true;visibility();});resize();
+  }
 })();

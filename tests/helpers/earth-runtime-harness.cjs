@@ -13,7 +13,8 @@ function target(properties={}){
     setAttribute(name,value){attributes.set(name,String(value));},getAttribute(name){return attributes.get(name)??null;},
     removeAttribute(name){attributes.delete(name);},
     addEventListener(type,handler){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(handler);},
-    dispatch(type,event={}){for(const handler of listeners.get(type)||[])handler({type,preventDefault(){},...event});},
+    removeEventListener(type,handler){listeners.set(type,(listeners.get(type)||[]).filter(fn=>fn!==handler));},
+    dispatch(type,event={}){for(const handler of [...(listeners.get(type)||[])])handler({type,preventDefault(){},...event});},
     setPointerCapture(){},offsetWidth:192,offsetHeight:54,isConnected:true,...properties};
   return node;
 }
@@ -21,8 +22,8 @@ function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{reso
 async function flush(){await new Promise(setImmediate);await new Promise(setImmediate);}
 
 function createEarthHarness(options={}){
-  let now=0,sequence=0,rectVisible=options.frameVisible!==false,contextLost=false,renderError=!!options.renderError;
-  const frames=new Map(),timers=new Map(),messages=[],compiles=[],renders=[],paints=[],textures=[],requests=[],resets=[],releases=new Map();
+  let now=0,sequence=0,rectVisible=options.frameVisible!==false,contextLost=false,renderError=!!options.renderError,intersection,observerDisconnects=0;
+  const frames=new Map(),timers=new Map(),messages=[],compiles=[],renders=[],paints=[],textures=[],requests=[],resets=[],constructions=[],releases=new Map();
   const elements=Object.fromEntries(['earthViewport','earthLabels','globeFallback','globeStatus'].map(id=>[id,target({id})]));
   const buttons=['network','polar'].map(view=>target({dataset:{earthView:view}}));
   const root=target(),document=target({hidden:!!options.documentHidden,documentElement:root,
@@ -30,7 +31,7 @@ function createEarthHarness(options={}){
     querySelectorAll(selector){if(selector==='[data-earth-view]')return buttons;if(selector==='[data-zh]')return [];return [];}});
   const parent=target({innerWidth:1440,innerHeight:900,document:{hidden:!!options.documentHidden},postMessage(message,origin){messages.push({...message,origin,renderCount:renders.length});}});
   const frameElement=target({ownerDocument:parent.document,
-    getBoundingClientRect(){return rectVisible?{x:0,y:0,left:0,right:1440,top:0,bottom:900,width:1440,height:900}:{x:0,y:0,left:0,right:0,top:0,bottom:0,width:0,height:0};},
+    getBoundingClientRect(){if(options.boundsError)throw Error('Optional parent geometry unavailable');return rectVisible?{x:0,y:0,left:0,right:1440,top:0,bottom:900,width:1440,height:900}:{x:0,y:0,left:0,right:0,top:0,bottom:0,width:0,height:0};},
     getClientRects(){return rectVisible?[this.getBoundingClientRect()]:[];}});
   const media=target({matches:!!options.reduced});
   function texture(image){const result=new THREE.Texture(image);textures.push(result);result.addEventListener('dispose',()=>releases.set(result,(releases.get(result)||0)+1));return result;}
@@ -45,7 +46,7 @@ function createEarthHarness(options={}){
     }
   }
   class Renderer{
-    constructor(){renderer=this;this.domElement=target();this.capabilities={isWebGL2:options.webgl2!==false,getMaxAnisotropy:()=>8};this.extensions={has:()=>false};this.info={render:{calls:20}};this.disposals=0;this.ratio=1;}
+    constructor(){constructions.push({time:now,frameVisible:rectVisible,documentHidden:document.hidden});renderer=this;this.domElement=target();this.capabilities={isWebGL2:options.webgl2!==false,getMaxAnisotropy:()=>8};this.extensions={has:()=>false};this.info={render:{calls:20}};this.disposals=0;this.ratio=1;}
     getContext(){return {isContextLost:()=>contextLost};}
     setPixelRatio(ratio){this.ratio=ratio;}
     getPixelRatio(){return this.ratio;}
@@ -66,6 +67,7 @@ function createEarthHarness(options={}){
     navigator:{},document,parent,frameElement:options.standalone?null:frameElement,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
     location:{origin:'https://example.test',search:'?lang=zh&client=desktop'},matchMedia:()=>media});
   if(options.standalone)window.parent=window;
+  if(options.observer)window.IntersectionObserver=class{constructor(callback){intersection=callback;}observe(){}disconnect(){observerDisconnects++;}};
   function fetch(url,init={}){
     const pending=deferred(),name=String(url).split('/').pop().replace(/\.json$/,'');
     const request={url,name,signal:init.signal,resolve(value){pending.resolve({ok:true,json:async()=>value});},reject(){pending.reject(new Error('Geography unavailable'));}};
@@ -78,7 +80,8 @@ function createEarthHarness(options={}){
     setTimeout(callback,delay){const id=++sequence;timers.set(id,{callback,delay});return id;},clearTimeout(id){timers.delete(id);}};
   vm.runInNewContext(options.source||fs.readFileSync(sourcePath,'utf8'),context,{filename:'js/expedition-globe.js'});
   const geo=name=>{const request=requests.find(request=>request.name===name);if(!request)throw Error('Geography not requested: '+name);return request;};
-  return {elements,buttons,document,window,frameElement,media,frames,timers,messages,compiles,renders,paints,textures,requests,resets,
+  return {elements,buttons,document,window,frameElement,media,frames,timers,messages,compiles,renders,paints,textures,requests,resets,constructions,
+    intersect(){intersection?.();},observerDisconnects:()=>observerDisconnects,
     primary:()=>primary,renderer:()=>renderer,releases:value=>releases.get(value)||0,flush,
     rectVisible(value){rectVisible=value;},
     visibility(value,overrides={}){rectVisible=value;window.dispatch('message',{origin:window.location.origin,source:window.parent,data:{type:'dms:earth-visibility',visible:value},...overrides});},
