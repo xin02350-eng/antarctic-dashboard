@@ -12,12 +12,12 @@ function harness({entry='sensors',connection,hidden=false,pointer=true,desktop=t
   if(pointer)window.PointerEvent=function(){};
   const document={hidden,createElement:tag=>{assert.equal(tag,'link');return {};},
     head:{appendChild:link=>links.push(link)},addEventListener:(name,fn)=>{listeners[name]=fn;}};
-  const context={window,document,location:{search:'?view='+entry},URLSearchParams,active:entry,
+  const context={window,document,location:{search:'?view='+entry},URLSearchParams,active:entry,station:'a01',presentation:null,
     viewQuery:selector=>{assert.equal(selector,'.mission-stage:not(.is-ready)');return fieldPending?{}:null;}};
   vm.runInNewContext(read('expedition.html').match(/<script id="scenePreload">([\s\S]*?)<\/script>/)[1],context);
   vm.runInNewContext(app.slice(start,end),context);
   return {window,document,links,listeners,fieldReady(){fieldPending=false;},emit(type,route='network',extra={}){
-    const target={closest:selector=>{assert.equal(selector,'a[data-route]');return route?{dataset:{route}}:null;}};
+    const target={closest:selector=>{if(selector==='button')return null;assert.equal(selector,'a[data-route]');return route?{dataset:{route}}:null;}};
     listeners[type]({type,target,pointerType:'mouse',button:0,...extra});
   }};
 }

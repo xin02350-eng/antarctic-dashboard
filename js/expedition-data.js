@@ -10,12 +10,14 @@
   const valid = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
   const time = value => typeof value === 'string' ? Date.parse(value.trim().replace(' ', 'T')) : NaN;
   const snapshotSummaries=new WeakMap();
+  const rowTimes=new WeakMap(),summaryCache=new WeakMap(),columnCache=new WeakMap(),valueCache=new WeakMap();
+  function timestamp(row){if(!row||typeof row!=='object')return NaN;let value=rowTimes.get(row);if(value===undefined){value=time(row.time);if(Number.isFinite(value))rowTimes.set(row,value);}return value;}
   function normalize(data) {
     if (!Array.isArray(data)) throw new TypeError('Expected a telemetry array');
     const prepared=[];let order=0;
     for(const row of data){
       const timestamp=time(row?.time);
-      if(row&&Number.isFinite(timestamp)&&!excluded.some(x=>row.time.startsWith(x)))prepared.push({row:{...row,_order:order++},timestamp});
+      if(row&&Number.isFinite(timestamp)&&!excluded.some(x=>row.time.startsWith(x))){const copy={...row,_order:order++};rowTimes.set(copy,timestamp);prepared.push({row:copy,timestamp});}
     }
     return prepared.sort((a,b)=>b.timestamp-a.timestamp||b.row._order-a.row._order).map(item=>item.row);
   }
@@ -44,23 +46,35 @@
   function summary(rows, station, now = Date.now()) {
     const snapshot=snapshotSummaries.get(rows);
     if(snapshot&&snapshot.station===station)return {...snapshot.summary,latest:rows[0]||{},days:rows.length?Math.max(1,Math.round((time(rows[0].time)-time(snapshot.summary.first.time))/86400000)):null,state:!rows.length?'empty':now-time(rows[0].time)>86400000?'historical':'updated'};
+    const cached=summaryCache.get(rows)?.get(station);
+    if(cached&&cached.total===rows.length)return {...cached,state:!rows.length?'empty':now-timestamp(rows[0])>86400000?'historical':'updated'};
     const latest = rows[0] || {}, first = rows[rows.length-1] || {};
     const gps = rows.find(r => valid(r.x) && valid(r.y) && Math.abs(r.x) <= 90 && Math.abs(r.y) <= 180);
     const battery = rows.find(r => valid(r.soc) || ['v','voltage','batt','battery'].some(k => valid(r[k]))) || {};
     const voltageKey = ['v','voltage','batt','battery'].find(k => valid(battery[k]));
     const voltage = voltageKey ? Number(battery[voltageKey]) : null;
     const coverage = channels(station).map(c => ({...c, count:rows.filter(r=>valid(r[c.key])).length}));
-    return { latest, first, gps, voltage, soc:valid(battery.soc) ? Number(battery.soc) : voltageToSoc(voltage),
+    const result={ latest, first, gps, voltage, soc:valid(battery.soc) ? Number(battery.soc) : voltageToSoc(voltage),
       total:rows.length, days:rows.length ? Math.max(1,Math.round((time(latest.time)-time(first.time))/86400000)) : null,
       state:!rows.length ? 'empty' : now-time(latest.time)>86400000 ? 'historical' : 'updated', coverage,
       channels:coverage.filter(c=>c.count).length+(gps?1:0),
       firstS:rows.slice().reverse().find(r=>String(r.mode).toUpperCase()==='S'),
       firstE:rows.slice().reverse().find(r=>String(r.mode).toUpperCase()==='E') };
+    if(!summaryCache.has(rows))summaryCache.set(rows,new Map());summaryCache.get(rows).set(station,result);return {...result};
+  }
+  function valueRange(rows,key){
+    const cached=valueCache.get(rows)?.get(key);if(cached&&cached.length===rows.length)return {...cached.stats};
+    let count=0,min=Infinity,max=-Infinity;
+    for(const row of rows)if(valid(row?.[key])){const value=Number(row[key]);count++;min=Math.min(min,value);max=Math.max(max,value);}
+    const stats={count,min:count?min:null,max:count?max:null};
+    if(!valueCache.has(rows))valueCache.set(rows,new Map());valueCache.get(rows).set(key,{length:rows.length,stats});return {...stats};
   }
   function tableKeys(rows, station) {
+    const cached=columnCache.get(rows)?.get(station);if(cached&&cached.length===rows.length)return cached.keys.slice();
     const known=['mode','v','a',...channels(station).map(c=>c.key),'x','y','n'];
-    const present=new Set(rows.flatMap(r=>Object.keys(r).filter(k=>!['time','g','_order'].includes(k))));
-    return [...new Set(known.filter(k=>present.has(k)))].concat([...present].filter(k=>!known.includes(k)).sort());
+    const present=new Set();for(const row of rows)for(const key of Object.keys(row))if(!['time','g','_order'].includes(key))present.add(key);
+    const keys=[...new Set(known.filter(k=>present.has(k)))].concat([...present].filter(k=>!known.includes(k)).sort());
+    if(!columnCache.has(rows))columnCache.set(rows,new Map());columnCache.get(rows).set(station,{length:rows.length,keys:keys.slice()});return keys;
   }
   function route(file, query='') {
     let view=file.replace(/\.html$/,'').replace(/-a0[23]$/,'');
@@ -69,5 +83,5 @@
     if (!['dashboard','location','network','sensors','telemetry','hardware','analysis','download','globe'].includes(view)) return null;
     return {view,station:/a02/.test(file)?'a02':/a03/.test(file)?'a03':'a01'};
   }
-  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot};
+  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange};
 });

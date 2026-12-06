@@ -15,6 +15,8 @@
   let tableRenderJob=null,tableRenderGeneration=0;
   let renderedView=null,chartRenderJob=null,chartRenderGeneration=0;
   const chartStates=new WeakMap();
+  const trendSlices=new WeakMap(),chartTimelines=new WeakMap();
+  const presentation=window.PresentationPreload?.create(window,()=>station);
   const t=(zh,en)=>lang==='zh'?zh:en;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const n=(v,d=1)=>D.valid(v)?Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
@@ -65,8 +67,8 @@
   function mode(v){return ({N:t('正常','Normal'),S:t('待机','Standby'),E:t('应急','Emergency')})[String(v).toUpperCase()]|| (v?esc(v):t('等待数据','Awaiting data'));}
   function sensors() {
     const defs=D.channels(station);if(!defs.some(c=>c.key===channel))channel=defs[2].key;
-    const selected=defs.find(c=>c.key===channel),values=visibleTrend().map(r=>r[channel]).filter(D.valid).map(Number);
-    return `${title()}<div class="trend-workspace"><aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index">${String(i+1).padStart(2,'0')}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n((rows[0]||{})[c.key],c.key==='v'?3:1)}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity"><h2>${selected[lang]}</h2><div class="signal-value">${n((rows[0]||{})[channel],channel==='v'?3:1)}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近100','Last 100')],['24h',t('最近24小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="chart-box featured-chart"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${values.length?'':`<p class="chart-empty">${t('等待有效观测数据','Awaiting valid observations')}</p>`}</div><div class="signal-stats">${metric(t('区间最低','Minimum'),values.length?n(Math.min(...values),channel==='v'?3:1):'—',selected.unit)}${metric(t('区间最高','Maximum'),values.length?n(Math.max(...values),channel==='v'?3:1):'—',selected.unit)}${metric(t('有效采样','Valid samples'),values.length.toLocaleString())}<span>${badge()}</span></div></section></div>`;
+    const selected=defs.find(c=>c.key===channel),stats=D.valueRange(visibleTrend(),channel);
+    return `${title()}<div class="trend-workspace"><aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index">${String(i+1).padStart(2,'0')}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n((rows[0]||{})[c.key],c.key==='v'?3:1)}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity"><h2>${selected[lang]}</h2><div class="signal-value">${n((rows[0]||{})[channel],channel==='v'?3:1)}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近100','Last 100')],['24h',t('最近24小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="chart-box featured-chart"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count?'':`<p class="chart-empty">${t('等待有效观测数据','Awaiting valid observations')}</p>`}</div><div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,channel==='v'?3:1):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,channel==='v'?3:1):'—',selected.unit)}${metric(t('有效采样','Valid samples'),stats.count.toLocaleString())}<span>${badge()}</span></div></section></div>`;
   }
   function archive() {
     return `${title()}${recordMaintenance()}<div class="archive-toolbar"><div>${badge()}<span id="recordCount"></span></div><button class="outline-button" data-action="refresh">${refreshing?'…':'↻'} ${t('刷新记录','Refresh')}</button></div>`;
@@ -89,10 +91,29 @@
   function tableRows(list,keys,previous){
     return list.map((r,i)=>{
       const newer=i?list[i-1]:previous;
-      const gap=!client?.mobile&&newer&&D.time(newer.time)-D.time(r.time)>4*86400000;
-      const maintenance=gap?`<tr class="maintenance-table-row"><td colspan="${keys.length+1}"><div class="maintenance-row-content"><span>${date(r.time,true)} — ${date(newer.time,true)}</span><small>${t('V2 设备升级调试','V2 device commissioning')}</small></div></td></tr>`:'';
+      const maintenance=maintenanceRow(newer,r,keys);
       return maintenance+`<tr><th scope="row">${date(r.time,true)}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`;
     }).join('');
+  }
+  function maintenanceRow(newer,older,keys){
+    return !client?.mobile&&newer&&older&&D.time(newer.time)-D.time(older.time)>4*86400000?`<tr class="maintenance-table-row"><td colspan="${keys.length+1}"><div class="maintenance-row-content"><span>${date(older.time,true)} — ${date(newer.time,true)}</span><small>${t('V2 设备升级调试','V2 device commissioning')}</small></div></td></tr>`:'';
+  }
+  function tableReading(scroll,state){
+    if(!scroll||!state)return null;
+    const reading={left:scroll.scrollLeft,top:scroll.scrollTop,row:null,offset:0,trailing:0};if(reading.top<=1)return reading;
+    const table=scroll.querySelector('table'),items=scroll.querySelectorAll('tbody tr:not(.maintenance-table-row)');if(!items.length)return reading;
+    const edge=scroll.getBoundingClientRect().top+scroll.clientTop+(table.tHead?.getBoundingClientRect().height||0);
+    let low=0,high=items.length;while(low<high){const middle=(low+high)>>1;if(items[middle].getBoundingClientRect().bottom<=edge)low=middle+1;else high=middle;}
+    const index=Math.min(low,items.length-1),rect=items[index].getBoundingClientRect();reading.row=state.allowed[index];reading.offset=rect.top-edge;reading.trailing=Math.ceil(scroll.clientHeight/Math.max(1,rect.height))+2;return reading;
+  }
+  function tableAnchor(allowed,reading){
+    if(!reading?.row)return -1;const time=String(reading.row.time),identity=JSON.stringify(reading.row);let fallback=-1;
+    for(let i=0;i<allowed.length;i++)if(String(allowed[i].time)===time){if(fallback<0)fallback=i;if(JSON.stringify(allowed[i])===identity)return i;}return fallback;
+  }
+  function restoreTableReading(scroll,reading,index){
+    scroll.scrollLeft=reading?.left||0;if(!reading||reading.top<=1||index<0){scroll.scrollTop=0;return;}
+    const table=scroll.querySelector('table'),row=scroll.querySelectorAll('tbody tr:not(.maintenance-table-row)')[index];if(!row)return;
+    const edge=scroll.getBoundingClientRect().top+scroll.clientTop+(table.tHead?.getBoundingClientRect().height||0);scroll.scrollTop+=row.getBoundingClientRect().top-edge-reading.offset;
   }
   function renderTable() {
     cancelTableRender();
@@ -100,26 +121,49 @@
     const maintenanceCount=client?.mobile?0:window.ExpeditionCharts.gapIntervals(allowed.slice().reverse()).filter(gap=>gap.to).length;
     const meta=Object.fromEntries(D.channels(station).map(c=>[c.key,c]));
     Object.assign(meta,{mode:{zh:'模式',en:'Mode'},x:{zh:'纬度',en:'Latitude',unit:'°'},y:{zh:'经度',en:'Longitude',unit:'°'},n:{zh:'卫星数',en:'Satellites'}});
-    const count=$('recordCount');if(count)count.textContent=t(`可查看 ${allowed.length} 条 / 共 ${rows.length} 条`,`Available ${allowed.length} / ${rows.length} records`);
-    // The complete public allowance is present immediately in one continuous table.
-    let cursor=Math.min(100,allowed.length);
-    const host=$('telemetryData'),revision=tableRenderGeneration;
-    host.innerHTML=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+maintenanceCount+1}" aria-busy="${cursor<allowed.length}"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${tableRows(allowed.slice(0,cursor),keys)}</tbody></table>${!allowed.length?`<div class="empty-state">${note()}<p>${t('不会用模拟记录填充表格。','The table is never filled with simulated records.')}</p></div>`:''}</div>`;
-    if(cursor===allowed.length)return;
-    const table=host.querySelector('table'),body=host.querySelector('tbody');
-    const schedule=()=>{
-      const idle=typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function';
-      tableRenderJob={idle,id:idle?window.requestIdleCallback(append,{timeout:120}):setTimeout(append,16)};
+    const count=$('recordCount');if(count)count.textContent=t('可查看 '+allowed.length+' 条 / 共 '+rows.length+' 条','Available '+allowed.length+' / '+rows.length+' records');
+    const host=$('telemetryData'),revision=tableRenderGeneration,previous=host._dmsTableState,signature=JSON.stringify([station,lang,keys]);
+    const saved=host._dmsTableCache;
+    if(saved){host.replaceChildren(saved.scroll);saved.scroll.scrollTop=saved.top;saved.scroll.scrollLeft=saved.left;host._dmsTableCache=null;}
+    const oldScroll=host.querySelector('.table-scroll'),compatible=oldScroll&&previous?.signature===signature;
+    let table=oldScroll?.querySelector('table'),body=table?.tBodies?.[0],cursor=0,committed=false,incoming=null,state;
+    if(compatible&&previous.complete&&previous.rows===rows&&previous.allowed.length===allowed.length)return;
+    if(compatible&&previous.complete&&allowed.length>=previous.allowed.length){
+      const delta=window.RecordUpdates?.prefixChange(previous.allowed,allowed);
+      if(delta){
+        const top=oldScroll.scrollTop,anchor=body.firstElementChild,beforeTop=anchor?.getBoundingClientRect().top;
+        if(delta.added)body.insertAdjacentHTML('afterbegin',tableRows(allowed.slice(0,delta.added),keys)+maintenanceRow(allowed[delta.added-1],previous.allowed[0],keys));
+        let remaining=delta.removed;while(remaining&&body.lastElementChild){const tail=body.lastElementChild;if(!tail.classList.contains('maintenance-table-row'))remaining--;tail.remove();}
+        while(body.lastElementChild?.classList.contains('maintenance-table-row'))body.lastElementChild.remove();
+        // Include any anchoring the browser already applied during insertion.
+        if(top>1&&anchor?.isConnected)oldScroll.scrollTop+=anchor.getBoundingClientRect().top-beforeTop;else if(top<=1)oldScroll.scrollTop=0;
+        table.setAttribute('aria-rowcount',String(allowed.length+maintenanceCount+1));table.setAttribute('aria-busy','false');
+        host._dmsTableState={rows,allowed,station,signature,cursor:allowed.length,complete:true};return;
+      }
+    }
+    if(compatible&&previous.rows===rows&&previous.allowed.length===allowed.length){
+      state=previous;cursor=state.cursor;committed=true;if(state.complete)return;
+    }else{
+      cursor=Math.min(100,allowed.length);
+    const html=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+maintenanceCount+1}" aria-busy="${cursor<allowed.length}"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${tableRows(allowed.slice(0,cursor),keys)}</tbody></table>${!allowed.length?`<div class="empty-state">${note()}<p>${t('不会用模拟记录填充表格。','The table is never filled with simulated records.')}</p></div>`:''}</div>`;
+      state={rows,allowed,station,signature,cursor,complete:cursor===allowed.length};
+      if(oldScroll){const draft=document.createElement('div');draft.innerHTML=html;incoming=draft.querySelector('.table-scroll');table=incoming.querySelector('table');body=table.tBodies[0];}
+      else{host.innerHTML=html;table=host.querySelector('table');body=table.tBodies[0];committed=true;host._dmsTableState=state;}
+    }
+    const reset=previous&&(previous.station!==station||allowed.length<previous.allowed.length);
+    const commit=()=>{
+      if(committed)return;const reading=reset?null:tableReading(oldScroll,previous),index=tableAnchor(allowed,reading);
+      if(cursor<allowed.length&&index>=0&&index+reading.trailing>=cursor)return;
+      oldScroll.replaceChildren(...Array.from(incoming.childNodes));oldScroll.setAttribute('aria-label',incoming.getAttribute('aria-label'));
+      host._dmsTableState=state;committed=true;restoreTableReading(oldScroll,reading,index);
     };
+    commit();if(cursor===allowed.length)return;
+    const schedule=()=>{const idle=typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function';tableRenderJob={idle,id:idle?window.requestIdleCallback(append,{timeout:120}):setTimeout(append,16)};};
     const append=()=>{
-      if(revision!==tableRenderGeneration||active!=='telemetry'||!body.isConnected)return;
-      tableRenderJob=null;
-      // Yield between small batches after unlocking thousands of observations.
-      const end=Math.min(cursor+200,allowed.length);
-      body.insertAdjacentHTML('beforeend',tableRows(allowed.slice(cursor,end),keys,allowed[cursor-1]));cursor=end;
+      if(revision!==tableRenderGeneration||active!=='telemetry'||(committed?!body.isConnected:!oldScroll.isConnected))return;
+      tableRenderJob=null;const end=Math.min(cursor+200,allowed.length);body.insertAdjacentHTML('beforeend',tableRows(allowed.slice(cursor,end),keys,allowed[cursor-1]));cursor=end;state.cursor=cursor;state.complete=cursor===allowed.length;commit();
       if(cursor<allowed.length)schedule();else table.setAttribute('aria-busy','false');
-    };
-    schedule();
+    };schedule();
   }
   function network() {
     const s=D.summary(rows,station),gps=s.gps;
@@ -162,9 +206,12 @@
   function destroyView(preserveCharts=false){
     cancelTableRender();
     window.ExpeditionDependencies?.cancelCharts();
-    // A fully unlocked archive can contain tens of thousands of cells. It has
-    // no scene state to preserve and must not burden every later route scan.
-    if(active!=='telemetry')$('telemetryData')?.replaceChildren();
+    // Retain one detached table, so other routes never scan its cells and a
+    // return to the same archive does not rebuild it or lose the reading position.
+    if(active!=='telemetry'){
+      const host=$('telemetryData'),scroll=host?.querySelector('.table-scroll');
+      if(scroll){host._dmsTableCache={scroll,top:scroll.scrollTop,left:scroll.scrollLeft};scroll.remove();}
+    }
     cancelChartRender();
     viewQuery('.field-frame')?.contentWindow?.postMessage({type:'dms:field-visibility',visible:false},location.origin);
     viewQuery('.earth-frame')?.contentWindow?.postMessage({type:'dms:earth-visibility',visible:false},location.origin);
@@ -253,12 +300,18 @@
       viewRoot?.querySelectorAll?.('.chart-load-state').forEach(message=>{message.parentElement?.removeAttribute('aria-busy');message.remove();});
       if(active==='dashboard')drawChart('overviewChart',D.channels(station)[2],rows.slice(0,100));
       if(active==='sensors'){
-        const defs=D.channels(station),trend=visibleTrend(),ordered=trend.slice().reverse(),labels=ordered.map(r=>String(r.time).slice(0,16));
-        drawChart('signalChart',defs.find(c=>c.key===channel),trend,false,ordered,labels);
+        const defs=D.channels(station),trend=visibleTrend();let prepared=chartTimelines.get(trend);
+        if(!prepared){const ordered=trend.slice().reverse();prepared={ordered,labels:ordered.map(r=>String(r.time).slice(0,16))};chartTimelines.set(trend,prepared);}
+        drawChart('signalChart',defs.find(c=>c.key===channel),trend,false,prepared.ordered,prepared.labels);
       }
       if(active==='network'||active==='location')drawChart('networkTrend',D.channels(station)[0],rows.slice(0,48),true);
   }
-  function visibleTrend(){if(range==='all')return rows;if(range==='24h'){const end=D.time(rows[0]?.time);return rows.filter(r=>D.time(r.time)>=end-86400000);}return rows.slice(0,100);}
+  function visibleTrend(){
+    let cached=trendSlices.get(rows);if(!cached){cached=new Map();trendSlices.set(rows,cached);}if(cached.has(range))return cached.get(range);
+    let trend;if(range==='all')trend=rows;
+    else if(range==='24h'){const cutoff=D.timestamp(rows[0])-86400000;let low=0,high=rows.length;while(low<high){const middle=(low+high)>>1;if(D.timestamp(rows[middle])>=cutoff)low=middle+1;else high=middle;}trend=rows.slice(0,low);}
+    else trend=rows.slice(0,100);cached.set(range,trend);return trend;
+  }
   function drawChart(id,c,list,mini=false,preparedRows,preparedLabels) {
     const canvas=$(id);if(!canvas||!window.Chart||!c)return;
     const axisTime=lang==='zh'?'采集时间':'Observation time',axisValue=c[lang]+(c.unit?' ('+c.unit+')':'');
@@ -347,6 +400,10 @@
   }
   function sameObservationPayload(left,right){return left===right||(!D.isSnapshot(left)&&!D.isSnapshot(right)&&sameObservations(left,right));}
   function requiresHistory(){return ['telemetry','analysis'].includes(active)||(active==='sensors'&&range!=='100');}
+  function showPreparedHistory(){
+    const prepared=!client?.mobile&&window.ObservationLoader?.peek(station);if(!prepared)return false;
+    rows=prepared;networkRows[station]=rows;status='ready';render();load(true);return true;
+  }
   async function fetchObservations(id,signal){
     if(client?.native)return D.normalize(await client.readObservations(D.sources[id],signal));
     let timer;
@@ -364,11 +421,14 @@
     if(!quiet){status='loading';rows=[];render();}refreshing=true;
     try{
       const wasOffline=client?.offline(requestStation);
-      const next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;
+      let next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;
+      if(requiresHistory()&&D.isSnapshot(next)){next=await fetchObservations(requestStation,localController?.signal);if(request!==generation)return;}
       const unchanged=quiet&&status==='ready'&&wasOffline===client?.offline(requestStation)&&sameObservationPayload(next,rows);
       if(!unchanged)rows=next;networkRows[requestStation]=rows;status='ready';refreshing=false;if(!unchanged)render();
       else if(['dashboard','sensors'].includes(active))drawVisibleCharts();
       else if(active==='telemetry')syncRecordMaintenance();
+      if(!['dashboard','network','globe'].includes(active)&&!(active==='hardware'&&deviceView==='concept'))presentation?.ready();
+      presentation?.resume();
       if(active==='network'||active==='location'){
         let networkChanged=false;
         await Promise.all(Object.keys(D.sources).filter(id=>id!==requestStation).map(async id=>{try{const other=await fetchObservations(id,localController?.signal);if(request===generation&&!sameObservationPayload(other,networkRows[id])){networkRows[id]=other;networkChanged=true;}}catch(e){if(request===generation&&networkRows[id]!==null){networkRows[id]=null;networkChanged=true;}}}));
@@ -382,7 +442,7 @@
     const changed=node!==station;active=view;station=node;
     history.pushState({},'',url(view,node));
     if(changed){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}
-    else if(requiresHistory()&&D.isSnapshot(rows))load();
+    else if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}
     else{render();if(['network','location'].includes(view))load(true);}
     $('content').focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -396,6 +456,8 @@
     if(e.type!=='pointerdown'&&active==='dashboard'&&viewQuery('.mission-stage:not(.is-ready)'))return;
     const a=e.target?.closest?.('a[data-route]');
     if(a&&['network','globe'].includes(a.dataset.route))window.ExpeditionPreload?.(a.dataset.route);
+    if(a)presentation?.intent(a.dataset.route,a.dataset.node||station);
+    const b=e.target?.closest?.('button');if(b?.dataset.range&&b.dataset.range!=='100')presentation?.intent('telemetry');
   }
   document.addEventListener('focusin',preloadNetworkIntent);
   document.addEventListener('pointerover',preloadNetworkIntent,{passive:true});
@@ -405,7 +467,7 @@
     const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();navigate(a.dataset.route,a.dataset.node||station);return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.channel&&b.dataset.channel!==channel){channel=b.dataset.channel;render();window.scrollTo({top:0,behavior:'smooth'});}
-    if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;if(requiresHistory()&&D.isSnapshot(rows))load();else render();}
+    if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else render();}
     if(b.dataset.device){deviceView=b.dataset.device;render();}
     if(b.dataset.photo!==undefined){photo=Number(b.dataset.photo)===1?1:0;render();viewQuery('.photo-original')?.focus({preventScroll:true});}
     if(b.dataset.action==='language'){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('anx-lang',lang);}catch(e){}document.documentElement.dataset.lang=lang;window.dispatchEvent(new Event('anx:langchange'));render();}
@@ -414,16 +476,22 @@
     if(b.dataset.action==='retry-map')drawMap(true);
     if(['previous-photo','next-photo'].includes(b.dataset.action)){photo=photo===0?1:0;render();}
   });
-  document.addEventListener('visibilitychange',()=>{const frame=viewQuery('.field-frame');if(frame)fieldVisibility(frame);if(document.hidden)cancelChartRender();else drawVisibleCharts();});
+  document.addEventListener('visibilitychange',()=>{const frame=viewQuery('.field-frame');if(frame)fieldVisibility(frame);if(document.hidden)cancelChartRender();else{drawVisibleCharts();presentation?.resume();}});
   window.addEventListener('dms:client-orientation',()=>{const frame=viewQuery('.field-frame');if(frame)fieldVisibility(frame);earthObserver?.disconnect();observeEarth();});
   window.addEventListener('message',e=>{
+    if(e.origin===location.origin&&['ready','degraded','unavailable'].includes(e.data?.state)){
+      const visibleFrame=e.data.type==='dms:earth-ready'?viewQuery('.earth-frame'):e.data.type==='dms:field-ready'?viewQuery('.field-frame'):null;
+      if(visibleFrame&&e.source===visibleFrame.contentWindow)presentation?.ready();
+    }
     const frame=viewQuery('.field-hero .field-frame');
     if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow)return;
     if(e.data?.type==='dms:field-ready'&&['ready','degraded','unavailable'].includes(e.data.state))frame.closest('.mission-stage')?.classList.add('is-ready');
     if(e.data?.type==='dms:field-scroll'){const delta=e.data.deltaY;if(Number.isFinite(delta))window.scrollBy({top:Math.max(-innerHeight,Math.min(innerHeight,delta)),left:0,behavior:'instant'});}
   });
   window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){renderTable();finishSurfaces();}});
-  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if(requiresHistory()&&D.isSnapshot(rows))load();else{render();if(['network','location'].includes(active))load(true);}});
+  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
+  window.addEventListener('pagehide',event=>{if(!event.persisted)presentation?.dispose();});
+  window.addEventListener('pageshow',()=>presentation?.resume());
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}
   setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!refreshing)load(true);},60000);
   function useMobileLayout(){

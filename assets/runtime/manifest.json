@@ -7,22 +7,22 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.dfbec3671db7.js",
-      "src": "./assets/runtime/app.dfbec3671db7.js",
-      "url": "./assets/runtime/app.dfbec3671db7.js",
-      "sha256": "dfbec3671db773e9c821ec6de1d9460dc0067e29e7798a9e1a0c758f03dea74e",
-      "bytes": 133809,
-      "gzipBytes": 42289,
+      "file": "assets/runtime/app.c9b0ab7f9366.js",
+      "src": "./assets/runtime/app.c9b0ab7f9366.js",
+      "url": "./assets/runtime/app.c9b0ab7f9366.js",
+      "sha256": "c9b0ab7f93661650dfac2bc44c50f7dad927c0aa578f955085f657745c92ca46",
+      "bytes": 149838,
+      "gzipBytes": 46580,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
-          "sha256": "da7c83fda97e210da3941bc767a8a66239179252fa07283190c89f7960bdcdc0",
-          "bytes": 4115
+          "sha256": "9de95cbf16517a31b8d3294f30423410163147bb4ef89f8db9249c074bbf79e8",
+          "bytes": 4366
         },
         {
           "file": "js/expedition-data.js",
-          "sha256": "a55e423055cc41db1c7d7861962990a1e288e46dcb05f23fa3bd20e6a6ad2d40",
-          "bytes": 5092
+          "sha256": "39c0890193f0506cf6d934b96202b64ae3bd82fec02d5e0f0fde8d45182deba4",
+          "bytes": 6644
         },
         {
           "file": "js/telemetry-access.js",
@@ -31,13 +31,23 @@
         },
         {
           "file": "js/observation-loader.js",
-          "sha256": "ad218db94d047288fe1b9c71c65fd4942a8b1f0fcd46baa1bf2a027ea345ed2e",
-          "bytes": 2429
+          "sha256": "938ba724ef9c5cb23e6e332b21c3d4c28d59192e52530f52deb5bb1847a73892",
+          "bytes": 5698
+        },
+        {
+          "file": "js/presentation-preload.js",
+          "sha256": "09243f6730437e2cd32e73eb6df9042778400f061941c15cdf643179c115b7c4",
+          "bytes": 2490
+        },
+        {
+          "file": "js/record-updates.js",
+          "sha256": "5595736fa2e2eb1929b7c413f70f10734deaac2bf1bed7b92efd5d3819f3b1f8",
+          "bytes": 1282
         },
         {
           "file": "js/expedition-charts.js",
-          "sha256": "5b693de0f1ab290b688973ef40596e391fb78cf987c093f00f54f00842cd69b5",
-          "bytes": 15469
+          "sha256": "08f29d27f5b55955b95fac56dc81e045a93006b3ca07adfc4bdb147ff946f959",
+          "bytes": 15927
         },
         {
           "file": "js/expedition-atmosphere.js",
@@ -66,8 +76,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "606f6b2358f0d3db91c32579452b469a4476cb72fd6493bec7ea18960f803d82",
-          "bytes": 53002
+          "sha256": "2c38c937870c5aa6907f49251780f049571113a73b56a129734fd38f79198e25",
+          "bytes": 59647
         }
       ]
     },

@@ -1,5 +1,5 @@
 /* Optical chart treatment. Labels, observations, units and numeric scales are never rewritten. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ExpeditionCharts=api;})(typeof window==='undefined'?globalThis:window,function(){
+(function(root,factory){const api=factory(root.ExpeditionData);if(typeof module==='object'&&module.exports)module.exports=api;else root.ExpeditionCharts=api;})(typeof window==='undefined'?globalThis:window,function(D){
   'use strict';
   // Related sensors share one pigment; the restrained range still separates the physical quantities.
   const palette=Object.freeze({t:'#b5dbea',j:'#b5dbea',k:'#9ebcd6',h:'#9ebcd6',s:'#e0e7ec',l:'#e0e7ec',a:'#c2c9e5',v:'#badbdc',wind:'#a6cedf',b:'#afbed8',d:'#ccd5df'});
@@ -10,25 +10,31 @@
   const clip=(ctx,area)=>{ctx.beginPath();ctx.rect(area.left,area.top,area.right-area.left,area.bottom-area.top);ctx.clip();};
   const maintenanceAfter=4*24*60*60*1000;
   const observedTime=value=>typeof value==='string'?Date.parse(value.trim().replace(' ','T')):NaN;
+  const timelines=new WeakMap();
+  function timeline(observations){
+    const cached=timelines.get(observations);if(cached&&cached.length===observations.length)return cached;
+    const timestamps=observations.map(row=>D?.timestamp?D.timestamp(row):observedTime(row?.time)),gaps=[];let previous=null;
+    for(let i=0;i<observations.length;i++){
+      const time=timestamps[i];if(!Number.isFinite(time))continue;
+      if(previous&&time-previous.time>maintenanceAfter)gaps.push({from:previous.value,to:observations[i].time});
+      previous={time,value:observations[i].time};
+    }
+    const result={timestamps,gaps,previous,length:observations.length};timelines.set(observations,result);return result;
+  }
   // Input follows the chart's oldest-to-newest order. Reasons are project copy;
   // timestamps and the four-day threshold always come from actual records.
   function gapIntervals(observations,now=Date.now()){
-    const gaps=[];let previous=null;
-    for(const row of observations){
-      const time=observedTime(row?.time);if(!Number.isFinite(time))continue;
-      if(previous&&time-previous.time>maintenanceAfter)gaps.push({from:previous.value,to:row.time});
-      previous={time,value:row.time};
-    }
+    const cached=timeline(observations),gaps=cached.gaps.slice(),previous=cached.previous;
     if(previous&&now-previous.time>maintenanceAfter)gaps.push({from:previous.value,to:null});
     return gaps;
   }
   function gapSeries(observations,values,labels){
-    const data=[],ticks=[],spans=[],times=[];
+    const data=[],ticks=[],spans=[],times=[],timestamps=timeline(observations).timestamps;
     for(let i=0;i<observations.length;i++){
-      if(i&&observedTime(observations[i]?.time)-observedTime(observations[i-1]?.time)>maintenanceAfter){
-        const from=data.length-1;data.push(null);ticks.push('');times.push((observedTime(observations[i-1].time)+observedTime(observations[i].time))/2);spans.push({from,to:data.length});
+      if(i&&timestamps[i]-timestamps[i-1]>maintenanceAfter){
+        const from=data.length-1;data.push(null);ticks.push('');times.push((timestamps[i-1]+timestamps[i])/2);spans.push({from,to:data.length});
       }
-      data.push(values[i]);ticks.push(labels[i]);times.push(observedTime(observations[i]?.time));
+      data.push(values[i]);ticks.push(labels[i]);times.push(timestamps[i]);
     }
     return {data,labels:ticks,spans,times};
   }

@@ -21,6 +21,8 @@ const SOURCE_GROUPS = Object.freeze({
     'js/expedition-data.js',
     'js/telemetry-access.js',
     'js/observation-loader.js',
+    'js/presentation-preload.js',
+    'js/record-updates.js',
     'js/expedition-charts.js',
     'js/expedition-atmosphere.js',
     'js/expedition-specular.js',
