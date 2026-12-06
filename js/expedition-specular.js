@@ -140,6 +140,13 @@
       else if (entry.focus) focus(entry, true);
     });
 
+    function measureEntries(items) {
+      // Read every box before updating SVG/style; one card must not force a
+      // fresh layout after the previous card's reflection was just written.
+      items.forEach(entry => entry.read());
+      items.forEach(entry => entry.apply());
+    }
+
     function destroy() {
       if (raf) env.cancelAnimationFrame?.(raf);
       raf = 0; lastTime = undefined; settling.clear();
@@ -199,20 +206,27 @@
         const originalStyles = properties.map(name => ({ value: anchor.style.getPropertyValue(name), priority: anchor.style.getPropertyPriority?.(name) || '' }));
         anchor.classList.add(...classes); anchor.appendChild(frame);
         const entry = { source, anchor, frame, gradient, stops, paths, visible: true, hover: false, focus: false, tilt: 0, lift: small ? 2 : 0, addedClasses, originalStyles, current: neutral(), target: neutral(), steps: 0 };
-        entry.measure = () => {
+        entry.read = () => {
           entry.width = Math.max(4, finite(source.offsetWidth || source.clientWidth, 4));
           entry.height = Math.max(4, finite(source.offsetHeight || source.clientHeight, 4));
-          frame.setAttribute('viewBox', `0 0 ${entry.width} ${entry.height}`);
           if (ledger) {
             const sourceRect = source.getBoundingClientRect(), anchorRect = anchor.getBoundingClientRect();
-            frame.style.setProperty('left', `${coordinate(sourceRect.left - anchorRect.left + (anchor.scrollLeft || 0) - (anchor.clientLeft || 0))}px`);
-            frame.style.setProperty('top', `${coordinate(sourceRect.top - anchorRect.top + (anchor.scrollTop || 0) - (anchor.clientTop || 0))}px`);
+            entry.left = coordinate(sourceRect.left - anchorRect.left + (anchor.scrollLeft || 0) - (anchor.clientLeft || 0));
+            entry.top = coordinate(sourceRect.top - anchorRect.top + (anchor.scrollTop || 0) - (anchor.clientTop || 0));
+          }
+          const computed = env.getComputedStyle?.(source);
+          entry.radius = finite(parseFloat(computed?.borderTopLeftRadius), 10);
+          if (entry.hover) entry.bounds = bounds(entry);
+        };
+        entry.apply = () => {
+          frame.setAttribute('viewBox', `0 0 ${entry.width} ${entry.height}`);
+          if (ledger) {
+            frame.style.setProperty('left', `${entry.left}px`);
+            frame.style.setProperty('top', `${entry.top}px`);
             frame.style.setProperty('width', `${entry.width}px`); frame.style.setProperty('height', `${entry.height}px`);
           }
-          const computed = env.getComputedStyle?.(source), radius = finite(parseFloat(computed?.borderTopLeftRadius), 10);
-          const d = outline(entry.width, entry.height, radius);
+          const d = outline(entry.width, entry.height, entry.radius);
           paths.forEach(path => path.setAttribute('d', d));
-          if (entry.hover) entry.bounds = bounds(entry);
           paint(entry);
         };
         entry.handlers = {
@@ -224,13 +238,12 @@
           focusout: event => { if (!source.contains?.(event.relatedTarget)) focus(entry, false); }
         };
         Object.entries(entry.handlers).forEach(([name, handler]) => source.addEventListener(name, handler, { passive: true }));
-        entry.measure(); entries.push(entry);
-        if (source === doc.activeElement || source.contains?.(doc.activeElement)) focus(entry, true);
+        entries.push(entry);
       });
+      measureEntries(entries);
+      entries.forEach(entry => { if (entry.source === doc.activeElement || entry.source.contains?.(doc.activeElement)) focus(entry, true); });
       if (env.ResizeObserver) {
-        resize = new env.ResizeObserver(changes => changes.forEach(change => {
-          entries.filter(entry => entry.source === change.target || entry.anchor === change.target).forEach(entry => entry.measure());
-        }));
+        resize = new env.ResizeObserver(changes => measureEntries(entries.filter(entry => changes.some(change => entry.source === change.target || entry.anchor === change.target))));
         entries.forEach(entry => { resize.observe(entry.source); if (entry.source !== entry.anchor) resize.observe(entry.anchor); });
       }
       if (env.IntersectionObserver) {
