@@ -15,10 +15,10 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.82be29027e0a.js",
-      "src": "./assets/runtime/app.82be29027e0a.js",
-      "url": "./assets/runtime/app.82be29027e0a.js",
-      "sha256": "82be29027e0a9d2933010294d9e0db6e6fca0c5dc5c4e500cc27c59e4f7b011a",
+      "file": "assets/runtime/app.102eb0573f3a.js",
+      "src": "./assets/runtime/app.102eb0573f3a.js",
+      "url": "./assets/runtime/app.102eb0573f3a.js",
+      "sha256": "102eb0573f3aeda4e5c0ed0dfe812ca7ddf6bc7faf6560031208e9b7cd3b496f",
       "bytes": 130698,
       "gzipBytes": 41618,
       "sources": [
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "d7c62449258642f13a0f318a96eecb89b2e3f45564a42607934c5bd0ccf86174",
+          "sha256": "84f4ed3c0b536521bbc2b6cbff0cc669a5a47e91b53effc19becf93665884f7c",
           "bytes": 60458
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.6234728ed0a7.js",
-      "src": "./assets/runtime/field.6234728ed0a7.js",
-      "url": "./assets/runtime/field.6234728ed0a7.js",
-      "sha256": "6234728ed0a72932c6acf23b3a2df9d7ab4ecf83265c1c6605a6f7524180b9c3",
-      "bytes": 72586,
-      "gzipBytes": 21738,
+      "file": "assets/runtime/field.742cad19054f.js",
+      "src": "./assets/runtime/field.742cad19054f.js",
+      "url": "./assets/runtime/field.742cad19054f.js",
+      "sha256": "742cad19054f1ee379d0b34aa55e36cf3bc954f65a9bd2aff2c47d50c79b9aae",
+      "bytes": 72891,
+      "gzipBytes": 21794,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -144,8 +144,8 @@
         },
         {
           "file": "js/polar-environment.js",
-          "sha256": "02b8574145ad92643e6fbfd4d3d5e46dd73466cec6711e321e3bd247eca8fe94",
-          "bytes": 17214
+          "sha256": "a8571de04a0fd589f2db493cf84a57afaa9e5de74c9e214d63fa07a6f6f42d27",
+          "bytes": 17691
         },
         {
           "file": "js/polar-camera.js",
@@ -154,8 +154,8 @@
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "270c18e5d4ca3b54d2115b701fadf82721c97ff20480b2bbfa031f776d51a910",
-          "bytes": 33706
+          "sha256": "af5ac16d0c62b270e8fff951fb4fa246c8458c601dd7a1080ae0b1a3ba32971f",
+          "bytes": 33808
         },
         {
           "file": "js/field-frame.js",
