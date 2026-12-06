@@ -141,10 +141,16 @@
     var segments = Math.min(224, Math.max(64, quality.terrainSegments || 192));
     var groundGeometry = new T.PlaneGeometry(300, 300, segments, segments); groundGeometry.rotateX(-Math.PI / 2);
     var positions = groundGeometry.attributes.position, uv = groundGeometry.attributes.uv;
+    // Every row/column repeats the same input coordinate. Retain the full
+    // double result for height sampling before positions are rounded to Float32.
+    var side = Math.round(Math.sqrt(positions.count)), warpedX = new Float64Array(side), warpedZ = new Float64Array(side);
+    for (var axis = 0; axis < side; axis++) {
+      var axisX = positions.getX(axis), axisZ = positions.getZ(axis * side);
+      warpedX[axis] = Math.sign(axisX) * 150 * Math.pow(Math.abs(axisX) / 150, 1.6);
+      warpedZ[axis] = Math.sign(axisZ) * 150 * Math.pow(Math.abs(axisZ) / 150, 1.6);
+    }
     for (var i = 0; i < positions.count; i++) {
-      var x = positions.getX(i), z = positions.getZ(i);
-      x = Math.sign(x) * 150 * Math.pow(Math.abs(x) / 150, 1.6);
-      z = Math.sign(z) * 150 * Math.pow(Math.abs(z) / 150, 1.6);
+      var x = warpedX[i % side], z = warpedZ[Math.floor(i / side)];
       positions.setXYZ(i, x, heightAt(x, z), z); uv.setXY(i, x / 220 + 0.5, z / 220 + 0.5);
     }
     groundGeometry.computeVertexNormals();
