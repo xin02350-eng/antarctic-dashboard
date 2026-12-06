@@ -1,6 +1,10 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  Object.defineProperty(window,'ExpeditionSpecular',{configurable:true,set(api){
+    const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
+    Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
+  }});
   const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
   let contextAudit=query.has('contextAudit');
   if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit');}catch(error){}
@@ -86,7 +90,7 @@
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
