@@ -6,6 +6,14 @@ const path = require('node:path');
 const T = require('../assets/three.min.js');
 const environment = require('../js/polar-environment.js');
 
+test('optional bitmap source handles snow maps while panorama and PNG recovery retain original loading',()=>{
+  const selected=[];
+  const h=harness({textures:{load(three,renderer,loader,url,ready,error){selected.push(url);return loader.load(url,ready,undefined,error);}}});
+  assert.deepEqual(selected.map(url=>url.split('/').pop()).sort(),['compacted-snow-crust-v2.webp','wind-carved-snow-v1.webp']);
+  const snow=h.requests.find(request=>request.url.includes('wind-carved-snow-v1.webp'));snow.error();
+  assert.equal(selected.length,2);assert.ok(h.requests.some(request=>request.url.endsWith('wind-carved-snow-v1.png')));
+});
+
 function harness(options = {}) {
   const requests = [], statuses = [], reflections = [], uploads = [], timers = new Map();
   const scene = new T.Scene(), accumulation = options.accumulation === false ? null : new T.MeshStandardMaterial();
@@ -38,6 +46,7 @@ function harness(options = {}) {
     state => statuses.push(state), accumulation, {
       quality: { tier: 'balanced', terrainSegments: 64 },
       canPreupload: options.canPreupload,
+      textures: options.textures,
       setTimeout(callback, delay) { const id = ++next; timers.set(id, { callback, delay }); return id; },
       clearTimeout(id) { timers.delete(id); }
     });

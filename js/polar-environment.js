@@ -58,11 +58,15 @@
         deadline = schedule(report, name === 'antarctic-glacier-storm-v4' ? 6000 : 10000);
         if (deadline && deadline.unref) deadline.unref();
       }
-      loader.load('./assets/polar/' + name + '.webp', accept, undefined, function () {
+      var failure = function () {
         if (complete || fallbackStarted) return;
         fallbackStarted = true;
         loader.load('./assets/polar/' + name + '.png', accept, undefined, function () { clearDeadline(); report(); });
-      });
+      };
+      var source = options.textures || (typeof window !== 'undefined' && window.SceneTextures);
+      var url = './assets/polar/' + name + '.webp';
+      if (source && name !== 'antarctic-glacier-storm-v4') source.load(T, renderer, loader, url, accept, failure);
+      else loader.load(url, accept, undefined, failure);
     }
     var skyMaterial = new T.MeshBasicMaterial({ color: 0xe4edf6, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false });
     var skyGeometry = new T.SphereGeometry(450, 64, 40), skyUV = skyGeometry.attributes.uv;

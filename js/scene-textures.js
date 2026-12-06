@@ -1,0 +1,78 @@
+/* Optional lossless bitmap preparation; the original image loader remains the fallback. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SceneTextures=api.create(root);})(typeof window==='undefined'?globalThis:window,function(){
+  'use strict';
+  function create(env){
+    let support;
+    function visible(){
+      if(env.document?.hidden||env.document?.documentElement?.dataset.client==='mobile'||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||''))return false;
+      try{const frame=env.frameElement;if(!frame)return true;const r=frame.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<env.parent.innerHeight;}
+      catch(error){return true;}
+    }
+    function supported(){
+      if(support)return support;
+      support=new Promise(resolve=>{
+        let settled=false;const probes=[];
+        const finish=value=>{if(settled)return;settled=true;env.clearTimeout(timer);probes.forEach(bitmap=>bitmap.close());resolve(value);};
+        const timer=env.setTimeout(()=>finish(false),750);
+        try{
+          const canvas=env.document.createElement('canvas');canvas.width=1;canvas.height=2;
+          const context=canvas.getContext('2d',{willReadFrequently:true});if(!context){finish(false);return;}
+          const pixels=new env.ImageData(new Uint8ClampedArray([255,0,0,255,0,0,255,255]),1,2);
+          if(typeof canvas.toBlob!=='function'||typeof context.putImageData!=='function'){finish(false);return;}
+          context.putImageData(pixels,0,0);
+          canvas.toBlob(blob=>{
+          if(settled)return;if(!blob){finish(false);return;}
+          Promise.all(['none','flipY'].map(imageOrientation=>Promise.resolve().then(()=>env.createImageBitmap(blob,{imageOrientation,premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(bitmap=>{if(settled){bitmap.close();return null;}probes.push(bitmap);return bitmap;}))).then(bitmaps=>{
+            try{
+              if(settled)return;
+              const expected=[[255,0,0,255,0,0,255,255],[0,0,255,255,255,0,0,255]];
+              finish(bitmaps.every((bitmap,i)=>{context.clearRect(0,0,1,2);context.drawImage(bitmap,0,0);return Array.from(context.getImageData(0,0,1,2).data).every((value,j)=>value===expected[i][j]);}));
+            }catch(error){finish(false);}
+          },()=>finish(false));
+          },'image/png');
+        }catch(error){finish(false);}
+      });
+      return support;
+    }
+    function load(T,renderer,loader,url,onLoad,onError){
+      const nativeLoad=()=>loader.load(url,onLoad,undefined,onError);
+      if(T.REVISION!=='128'||!renderer.capabilities?.isWebGL2||typeof env.fetch!=='function'||typeof env.createImageBitmap!=='function'||typeof env.ImageData!=='function'||!env.document?.createElement||typeof env.setTimeout!=='function'||typeof env.clearTimeout!=='function'||loader.path||loader.withCredentials||Object.keys(loader.requestHeader||{}).length||!visible())return nativeLoad();
+      const texture=new T.Texture(),abort=typeof env.AbortController==='function'?new env.AbortController():null;
+      let phase='pending',disposed=false,bitmap,timer,managerEnded=false;
+      const manager=loader.manager,resolved=manager?.resolveURL?manager.resolveURL(url):url;
+      const end=()=>{if(!managerEnded){managerEnded=true;manager?.itemEnd?.(resolved);}};
+      const clear=()=>{if(timer){env.clearTimeout(timer);timer=0;}};
+      const complete=()=>{try{onLoad?.(texture);}finally{end();}};
+      function fallback(){
+        if(disposed||phase!=='pending')return;phase='fallback';clear();abort?.abort();
+        try{loader.load(url,image=>{
+          if(disposed){image.dispose();return;}
+          texture.image=image.image;texture.needsUpdate=true;image.dispose();phase='ready';complete();
+        },undefined,error=>{if(disposed)return;phase='error';try{onError?.(error);}finally{end();}});}
+        catch(error){phase='error';try{onError?.(error);}finally{end();}}
+      }
+      texture.addEventListener('dispose',()=>{disposed=true;clear();abort?.abort();if(bitmap){bitmap.close();bitmap=null;}end();});
+      manager?.itemStart?.(resolved);
+      let download;
+      try{download=env.fetch(resolved,{cache:'force-cache',mode:'no-cors',credentials:'same-origin',...(abort?{signal:abort.signal}:{})});}
+      catch(error){fallback();return texture;}
+      const capability=supported();capability.then(available=>{if(!available)fallback();});
+      Promise.all([capability,Promise.resolve(download).then(response=>{if(!response.ok||response.type==='opaque')throw Error('Texture response unavailable');return response.blob();})]).then(([available,blob])=>{
+        if(disposed||phase!=='pending')return;
+        if(!available||!visible()){fallback();return;}
+        timer=env.setTimeout(fallback,1000);
+        let preparation;
+        try{preparation=env.createImageBitmap(blob,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});}
+        catch(error){fallback();return;}
+        Promise.resolve(preparation).then(image=>{
+          if(disposed||phase!=='pending'){image.close();return;}
+          if(!image.width||!image.height){image.close();fallback();return;}
+          clear();bitmap=image;texture.image=image;texture.needsUpdate=true;phase='ready';complete();
+        },fallback);
+      },fallback);
+      return texture;
+    }
+    return {load};
+  }
+  return {create};
+});

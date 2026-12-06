@@ -1,11 +1,16 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[],constructions=[],surfaceWork=[],bitmaps=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension,initialization;
   Object.defineProperty(window,'ExpeditionSpecular',{configurable:true,set(api){
     const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
+  let bitmapAudit=query.has('bitmapAudit');
+  if(!bitmapAudit&&parent!==window)try{bitmapAudit=new URLSearchParams(parent.location.search).has('bitmapAudit');}catch(error){}
+  let bitmapBlobAudit=query.has('bitmapBlobAudit');
+  if(!bitmapBlobAudit&&parent!==window)try{bitmapBlobAudit=new URLSearchParams(parent.location.search).has('bitmapBlobAudit');}catch(error){}
+  bitmapAudit=bitmapAudit||bitmapBlobAudit;
   let contextAudit=query.has('contextAudit');
   if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit');}catch(error){}
   function contextNotice(state){
@@ -38,6 +43,26 @@
   if(pixelAudit||uploadAudit||earthAudit||contextAudit||fieldAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
+    let activeRenderer;
+    // Experimental image preparation, isolated to this local diagnostic flag.
+    // Keep panorama HTML images intact: their 2D reflection painter uses them.
+    if(bitmapAudit){const load=window.THREE.TextureLoader.prototype.load;window.THREE.TextureLoader.prototype.load=function(url,onLoad,progress,onError){
+      if(bitmapBlobAudit&&activeRenderer?.capabilities.isWebGL2&&typeof createImageBitmap==='function'&&/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp$/.test(url)){
+        const texture=new window.THREE.Texture(),entry={source:url,downloadStart:performance.now(),blob:true};bitmaps.push(entry);
+        fetch(url,{cache:'force-cache',mode:'no-cors',credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Bitmap download failed');return response.blob();}).then(blob=>{
+          entry.start=performance.now();return createImageBitmap(blob,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});
+        }).then(bitmap=>{entry.duration=performance.now()-entry.start;entry.width=bitmap.width;entry.height=bitmap.height;texture.image=bitmap;texture.needsUpdate=true;texture.addEventListener('dispose',()=>bitmap.close());onLoad?.(texture);report();},error=>{entry.error=String(error);onError?.(error);report();});
+        return texture;
+      }
+      return load.call(this,url,texture=>{
+        if(!activeRenderer?.capabilities.isWebGL2||typeof createImageBitmap!=='function'||!/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp$/.test(url)){onLoad?.(texture);return;}
+        const entry={source:url,start:performance.now()};bitmaps.push(entry);
+        createImageBitmap(texture.image,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'}).then(bitmap=>{
+          entry.duration=performance.now()-entry.start;entry.width=bitmap.width;entry.height=bitmap.height;
+          texture.image=bitmap;texture.needsUpdate=true;texture.addEventListener('dispose',()=>bitmap.close());onLoad?.(texture);report();
+        },error=>{entry.duration=performance.now()-entry.start;entry.error=String(error);onLoad?.(texture);report();});
+      },progress,onError);
+    };}
     if(contextAudit){
       const OriginalPMREM=window.THREE.PMREMGenerator;
       function AuditedPMREM(...args){const generator=new OriginalPMREM(...args),from=generator.fromEquirectangular;generator.fromEquirectangular=function(...inputs){const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),entry={start:performance.now(),active:document.getElementById('polarScene')?.dataset.runtimeActive,displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};reflections.push(entry);try{return from.apply(this,inputs);}finally{entry.duration=performance.now()-entry.start;contextNotice('reflection');}};return generator;}
@@ -51,14 +76,14 @@
         args[0]={...params,canvas,context};
       }
       const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
-      const renderer=new Original(...args),render=renderer.render;creation.duration=performance.now()-creation.start;let captured=false;
+      const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false;
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
       if(earthAudit){const compile=renderer.compile;renderer.compile=function(...args){const entry=workState('compile');earthWork.push(entry);try{return compile.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};}
       if(uploadAudit&&typeof renderer.initTexture==='function'){
         const init=renderer.initTexture;renderer.domElement.dataset.preuploadCount='0';
         renderer.initTexture=function(texture){
-          const host=document.getElementById('polarScene'),entry={start:performance.now(),source:texture.image?.currentSrc||texture.image?.src||'',active:host?.dataset.runtimeActive,pageVisible:!document.hidden};uploads.push(entry);
+          const host=document.getElementById('polarScene'),entry={start:performance.now(),source:texture.image?.currentSrc||texture.image?.src||'',imageKind:texture.image?.constructor?.name,active:host?.dataset.runtimeActive,pageVisible:!document.hidden};uploads.push(entry);
           try{return init.call(this,texture);}finally{entry.duration=performance.now()-entry.start;renderer.domElement.dataset.preuploadCount=String(uploads.length);report();}
         };
       }
@@ -69,6 +94,7 @@
         const earthReady=earth&&scene.isScene&&(!query.has('pixelFinalGeo')||lastPaint?.inputs.length===3);
         if(!captured&&(polarReady||earthReady)){
           captured=true;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
+          const kinds=new Set();scene.traverse(object=>{for(const material of Array.isArray(object.material)?object.material:[object.material])if(material?.map?.image)kinds.add(material.map.image.constructor?.name);});canvas.dataset.pixelAuditImageKinds=[...kinds].sort().join(',');
           try{gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let varied=0;for(let i=4;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])varied++;
             crypto.subtle.digest('SHA-256',pixels).then(hash=>{canvas.dataset.pixelAuditHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');canvas.dataset.pixelAuditSize=width+'x'+height;canvas.dataset.pixelAuditVaried=String(varied);});
           }catch(error){canvas.dataset.pixelAuditError=String(error.message);}
@@ -90,7 +116,7 @@
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
