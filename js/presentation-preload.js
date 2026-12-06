@@ -14,7 +14,7 @@
     }
     function intent(view,node=station()){
       if(!eligible())return;
-      if(['analysis','telemetry'].includes(view))attempt('history:'+node,()=>env.ObservationLoader?.warm(node));
+      if(view==='telemetry')attempt('history:'+node,()=>env.ObservationLoader?.warm(node));
       if(view==='sensors')attempt('charts',()=>env.ExpeditionDependencies?.warm('charts'));
       if(view==='location')attempt('map',()=>env.ExpeditionDependencies?.warm('map'));
       if(['network','globe'].includes(view))attempt('earth',()=>env.ExpeditionPreload?.('network',true));

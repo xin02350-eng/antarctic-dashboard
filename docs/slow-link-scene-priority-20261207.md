@@ -43,6 +43,8 @@ This improves a repeatable bandwidth-contention case; it does not make large col
 
 ## Published acceptance
 
+Subsequent iteration: the [analysis summary optimization](analysis-summary-feed-20261207.md) also makes Analysis use complete precomputed statistics from the short feed. The full-history Analysis requirement described above applies to this earlier release.
+
 Feature `ee58a44e` merged fresh observations and was published as `3e3474ab2c1196469a501ebfd7fc583a84b84679`. Pages run `47704168779`, job `146254797098`, completed every verification/artifact/deployment step successfully. Public entry/worker/feed responses were HTTP 200 with the expected app and worker versions. Published A01 feed contained 100 records / 16,595 total; its source SHA and complete ordered columns matched the merged source.
 
 Live browser loaded app `a3fb74e8110c`, reached ready Network and full-quality Mission, and opened the locked archive with 100 measurement rows, 19 columns, one dated maintenance row and the correct 16,595 total. Captured errors were empty. No diagnostic fixture is imported by the production app. Temporary tabs were closed and the local probe server stopped.
