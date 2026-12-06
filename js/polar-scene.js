@@ -40,7 +40,11 @@
     publishReady('unavailable');
     document.querySelectorAll('.view-controls button, #motionToggle').forEach(function (button) { button.disabled = true; }); return;
   }
-  renderer.setPixelRatio(quality.pixelRatio(window.innerWidth, window.innerHeight, window.devicePixelRatio));
+  function applyRenderSize(w,h){
+    var ratio=quality.pixelRatio(w,h,window.devicePixelRatio);
+    if(window.SceneSurface)window.SceneSurface.apply(renderer,w,h,ratio);
+    else{renderer.setPixelRatio(ratio);renderer.setSize(w,h);}
+  }
   renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.88;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -230,7 +234,7 @@
       if (selectedPreset) destination = Object.assign({}, presets[selectedPreset]);
     }
     camera.aspect = w / h; camera.setViewOffset(w, h, -w * offset, h * verticalOffset, w, h); camera.updateProjectionMatrix();
-    renderer.setPixelRatio(quality.pixelRatio(w,h,window.devicePixelRatio)); renderer.setSize(w, h);
+    applyRenderSize(w,h);
     requestFrame();
   }
   window.addEventListener('resize', resize); resize();
@@ -337,8 +341,7 @@
     needsFrame = false;
     if (lastFrame && !paused && quality.sample(now-lastFrame, now)) {
       host.dataset.renderQuality = quality.profile().tier;
-      renderer.setPixelRatio(quality.pixelRatio(window.innerWidth,window.innerHeight,window.devicePixelRatio));
-      renderer.setSize(window.innerWidth,window.innerHeight);
+      applyRenderSize(window.innerWidth,window.innerHeight);
       sun.shadow.mapSize.set(quality.profile().shadowSize,quality.profile().shadowSize);
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       renderer.shadowMap.needsUpdate = true;

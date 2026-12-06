@@ -28,7 +28,7 @@
   catch(e){unavailable(tr('三维场景不可用','3D unavailable'));return;}
   const budget=window.PolarRenderBudget?.create({navigator:window.navigator,mode:'globe'});
   function pixelRatio(w,h){return budget?.pixelRatio(w,h,devicePixelRatio||1)??Math.min(devicePixelRatio||1,1.5,Math.sqrt(2000000/Math.max(1,w*h)));}
-  function applyRenderSize(w=innerWidth,h=innerHeight){const ratio=pixelRatio(w,h);renderer.setPixelRatio(ratio);renderer.setSize(w,h);viewport.dataset.renderDpr=ratio.toFixed(2);viewport.dataset.renderTier=budget?.profile().tier||'balanced';}
+  function applyRenderSize(w=innerWidth,h=innerHeight){const ratio=pixelRatio(w,h);if(window.SceneSurface)window.SceneSurface.apply(renderer,w,h,ratio);else{renderer.setPixelRatio(ratio);renderer.setSize(w,h);}viewport.dataset.renderDpr=ratio.toFixed(2);viewport.dataset.renderTier=budget?.profile().tier||'balanced';}
   renderer.outputEncoding=T.sRGBEncoding;viewport.append(renderer.domElement);
   renderer.domElement.style.opacity='0';viewport.setAttribute('aria-busy','true');
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,1600);scene.add(new T.AmbientLight(0xb8d3e3,.52));const key=new T.DirectionalLight(0xe2f3fc,1.08);key.position.set(-180,220,260);scene.add(key);
