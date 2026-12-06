@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 216 automated checks cover cache boundaries, content integrity, failed installs,
+- 218 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -182,3 +182,43 @@ sensor entry still opened its corresponding modern route. All 216 checks pass.
 No production CSP or other interface change was added. This removes two foreign
 library origins from those compatibility paths; OpenStreetMap tiles and optional
 legacy-home font/recovery links remain explicit external dependencies.
+
+## Transparent wind-plume GPU follow-up
+
+The plume envelope is zero beyond padded UV bounds y < 0.115 or y > 0.975. The
+accepted shader returns the exact original RGB and zero alpha in those regions
+before evaluating the noise. It preserves the original arithmetic and order
+everywhere else. No fragment is discarded, so the original blending/dithering
+path remains. A fragment-high-precision guard retains the original path on GPUs
+without that support. Geometry, density, noise inputs, speed, color, lighting,
+textures, camera, render budgets and UI are unchanged.
+
+Two earlier proposals that reordered the noise/envelope calculations were not
+adopted: a 3,600-second sample produced six one-byte channel differences per API.
+The final candidate preserved the original calculation order and was extracted
+from the actual production material for verification.
+
+On the measured GPU, WebGL 1 and 2 high-precision cases at 0, 0.1, 1, 7.31, 19.4,
+123.456, 3,600, 54,000 and 1,000,000 seconds, plus medium-precision cases through
+19.4 seconds, compared **33,331,872 RGBA channels with zero differences**. Three
+seeds/strengths and both unobstructed and depth-occluded backgrounds were tested.
+The Node checks retain the complete original shader hash after removing only the
+added guard and verify the zero-envelope bounds with a conservative rounding
+margin.
+
+Native disjoint timer queries, seven alternating samples of twelve draws at
+1024×512, measured median plume draw time of 4.785364 -> 4.470468 ms on WebGL 1
+and 4.783645 -> 4.473333 ms on WebGL 2 (about 6.5%). This is an isolated shader
+measurement on this GPU, not the site's load-time or whole-frame speedup. It does
+not prove identical timing or bitwise output on every GPU driver.
+
+Reproduce with `node scripts/serve-snow-shader-probe.cjs`, then open the printed
+loopback URL and run pixel verification before timing. The page compares actual
+GL output and ignores disjoint/unavailable timer measurements. A missing WebGL
+context cannot produce a passing pixel result.
+
+All 218 checks pass. Integrated acceptance covers mission, network, hardware 3D,
+above-view selection and hide/restore. Scene runtimes reached `ready`; the Earth
+runtime and all data/UI functions remain unchanged.
+The instrument-frame request revision is advanced so a newly loaded app does not
+reuse a previous drawing document from the browser HTTP cache during rollout.
