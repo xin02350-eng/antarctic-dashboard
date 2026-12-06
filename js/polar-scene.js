@@ -69,6 +69,8 @@
     sample: function () { return false; }, reset: function () {}
   };
   host.dataset.renderQuality = quality.profile().tier;
+  host.dataset.initialRenderQuality = host.dataset.renderQuality;
+  host.dataset.initialSaveData = String(!!(window.navigator && window.navigator.connection && window.navigator.connection.saveData));
   function publishReady(state) {
     if (host.dataset.readyState !== state) host.dataset.readyState = state;
     if (!host.dataset.visibleFrameMs && state !== 'unavailable') host.dataset.visibleFrameMs = startupClock().toFixed(1);
@@ -85,11 +87,11 @@
     if (host.dataset.qualityState !== qualityState) host.dataset.qualityState = qualityState;
     if (failed || host.dataset.environment === 'ready') publishReady(failed ? 'degraded' : 'ready');
   }
-  var T = window.THREE, renderer;
+  var T = window.THREE, renderer, rendererFallback = false;
   try {
     if (!T || !window.createPolarPower || !window.createPolarMast || !window.createPolarSnow || !window.PolarEnvironment) throw new Error('3D runtime unavailable');
     try { renderer = new T.WebGLRenderer({ antialias: quality.profile().tier !== 'low', powerPreference: 'high-performance' }); }
-    catch (preferredError) { renderer = new T.WebGLRenderer({ antialias: false }); }
+    catch (preferredError) { rendererFallback = true; renderer = new T.WebGLRenderer({ antialias: false }); }
   } catch (error) {
     fallback.hidden = false;
     publishReady('unavailable');
@@ -100,6 +102,7 @@
     if(window.SceneSurface)window.SceneSurface.apply(renderer,w,h,ratio);
     else{renderer.setPixelRatio(ratio);renderer.setSize(w,h);}
   }
+  host.dataset.stationReuse = String(!rendererFallback && !!(renderer.capabilities && renderer.capabilities.isWebGL2));
   renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.88;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -349,6 +352,13 @@
       document.querySelectorAll('[data-view]').forEach(function (item) { item.setAttribute('aria-pressed', String(item === button)); });
       requestFrame();
     });
+  });
+  window.addEventListener('polar:reset-view', function () {
+    selectedPreset = 'wide'; destination = Object.assign({}, presets.wide); current = Object.assign({}, presets.wide);
+    detailMode = false; dragging = false; if (touchControls) touchControls.clear();
+    lastFrame = lastTick = 0; quality.reset();
+    document.querySelectorAll('[data-view]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.view === 'wide')); });
+    requestFrame();
   });
   var motionButton = document.getElementById('motionToggle');
   function publishMotion() { if (motionButton) motionButton.setAttribute('aria-pressed', String(paused)); window.dispatchEvent(new CustomEvent('polar:motion', { detail: { paused: paused } })); }

@@ -86,6 +86,7 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
   return {
     elements, buttons, messages, paints, motionEvents, media, frames, cancellations,brandOps,
     brandLoaded(){brandImage.onload();},brandFailed(){brandImage.onerror();},station(value){windowEvents.get('polar:station')({detail:value});},
+    resetView(){windowEvents.get('polar:reset-view')();},
     renderer: () => renderer, restores: () => restores, prepared: () => prepared,
     failPaint(value) { paintError = value; },
     status(next) { if (resources.panorama !== 'ready' && next.panorama === 'ready') reflectionPending = true;
@@ -100,6 +101,12 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
 }
 const refining = { panorama: 'ready', snow: 'loading', crust: 'loading' };
 const ready = { panorama: 'ready', snow: 'ready', crust: 'ready' };
+
+test('a reused station returns immediately to the same wide pose as a fresh scene without leaving an extra render loop',()=>{
+  const h=sceneHarness({reduced:true});h.brandLoaded();h.status(ready);h.frame();const wide=h.paints[0].lens.position.clone();
+  h.buttons[1].dispatch('click');h.frame();assert.ok(h.paints.at(-1).lens.position.distanceTo(wide)>1);
+  h.resetView();h.frame();assert.ok(h.paints.at(-1).lens.position.equals(wide));assert.equal(h.buttons[0].getAttribute('aria-pressed'),'true');assert.equal(h.buttons[1].getAttribute('aria-pressed'),'false');assert.equal(h.frames.size,0);
+});
 
 test('unchanged station metadata keeps the shared brand texture intact while real artwork replaces its fallback once',()=>{
   const h=sceneHarness({reduced:true});assert.deepEqual(h.brandOps,['clear','fallback']);h.station('a02');assert.deepEqual(h.brandOps,['clear','fallback']);
