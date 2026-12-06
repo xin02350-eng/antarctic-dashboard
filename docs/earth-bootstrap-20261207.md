@@ -31,4 +31,6 @@ The nonuniform-pixel count was 537,057 on all four captures. Browser CPU/network
 
 No server/domain/routing changes. Existing [domestic access evidence](domestic-access-audit-20261206.md) and its limits still apply. This change improves local work scheduling and cannot make an unreachable GitHub Pages origin universally reachable.
 
-Release acceptance is pending publication.
+## Published acceptance
+
+Feature `a8b4fa57` was pushed after merging current observation data as `92f29edb6d5734970c9792a521f05bf4aecd7e51`. Pages run `47672767893` succeeded. Public browser acceptance loaded app `107353386dff` and Earth `e9e343f4eefb`, then verified Network ready, Mission full quality, return to Network ready and Antarctica view selection. Captured page errors were empty. The published cache worker returned HTTP 200 with version `5116f63555a4f68b0059` and matching runtime URLs. No diagnostic script is included in production. The local probe server and temporary tabs were closed.
