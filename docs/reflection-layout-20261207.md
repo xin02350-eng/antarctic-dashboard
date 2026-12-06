@@ -33,4 +33,10 @@ Four additional functional tests verify batched layout reads, deduplicated resiz
 
 No hosting, domain, DNS or routing changes. Existing [domestic HTTP probe results](domestic-access-audit-20261206.md) remain the relevant access evidence; this CPU/layout change cannot guarantee access to an unreachable origin.
 
-Publication acceptance is pending.
+## Published acceptance
+
+Feature `0735a684` was pushed after merging current remote state as `0ed177f8a2c109f5bbc9ac31bca8c8b0093c176f`. Pages run `47673727939` succeeded, including the new layout suite. Full local suite: 292 passing tests; all generated-delivery and whitespace checks passed.
+
+Direct public HTTP checks returned app `887650889584` in both ordinary and fresh-query HTML and worker `770c053b37ea47648580`, HTTP 200. The first browser visit used previously cached app `107353386dff`; it was not counted as new-version acceptance. A fresh verification query then loaded app `887650889584` and verified Network ready, three original reflection frames (359×100), keyboard focus reaching the next node, Mission full-quality presentation, and return to Network ready. Existing clients may briefly retain the preceding valid shell according to ordinary cache lifetimes.
+
+Both the old cached browser visit and the new bundle visit emitted the previously observed source-less `MutationObserver.observe` error during CUA page opening. No application source was attached to those log records; this acceptance does not claim an empty console. The actual controls and both scene transitions completed. The normal website imports no diagnostic fixture. The loopback server, temporary tabs and CPU/network/media overrides were cleaned up.
