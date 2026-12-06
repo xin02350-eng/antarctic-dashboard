@@ -1,7 +1,28 @@
 (function(){
   'use strict';
-  const longTasks=[],changes=[],uploads=[],earthWork=[];let output,firstScene=null,firstReadyAt=null;
+  const longTasks=[],changes=[],uploads=[],earthWork=[],reflections=[];let output,firstScene=null,firstReadyAt=null,contextRenderer,contextExtension;
   const query=new URLSearchParams(location.search),pixelAudit=query.has('pixelAudit');let uploadAudit=query.has('uploadAudit');
+  let contextAudit=query.has('contextAudit');
+  if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit');}catch(error){}
+  function contextNotice(state){
+    if(parent!==window)parent.postMessage({type:'dms:audit-context-state',state,reflections:reflections.length},location.origin);
+    else if(output){if(state!=='reflection')output.dataset.contextState=state;output.dataset.reflectionCount=String(reflections.length);}
+    report();
+  }
+  function contextCommand(command){
+    if(!contextRenderer)return;
+    if(command==='lose')contextExtension=contextRenderer.getContext().getExtension('WEBGL_lose_context')||contextExtension;
+    if(!contextExtension){contextNotice('unsupported');return;}
+    if(command==='lose')contextExtension.loseContext();else contextExtension.restoreContext();
+  }
+  if(contextAudit)window.addEventListener('message',event=>{
+    if(event.origin!==location.origin)return;
+    if(event.data?.type==='dms:audit-context-command'&&event.source===parent)contextCommand(event.data.command);
+    if(event.data?.type==='dms:audit-context-state'){
+      const frame=document.querySelector('[data-route-page="dashboard"] iframe.field-frame');
+      if(frame&&event.source===frame.contentWindow&&output){if(event.data.state!=='reflection')output.dataset.contextState=event.data.state;output.dataset.reflectionCount=String(event.data.reflections);}
+    }
+  });
   const earthAudit=location.pathname.endsWith('/globe-frame.html');
   function workState(kind){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();return {kind,start:performance.now(),active:document.getElementById('earthViewport')?.dataset.runtimeActive,displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};}
   if(earthAudit)Object.defineProperty(window,'EarthSurface',{configurable:true,set(api){
@@ -9,9 +30,14 @@
     Object.defineProperty(window,'EarthSurface',{value:api,writable:true,configurable:true});
   }});
   if(!uploadAudit&&parent!==window)try{uploadAudit=new URLSearchParams(parent.location.search).has('uploadAudit');}catch(error){}
-  if(pixelAudit||uploadAudit||earthAudit)document.addEventListener('load',event=>{
+  if(pixelAudit||uploadAudit||earthAudit||contextAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
+    if(contextAudit){
+      const OriginalPMREM=window.THREE.PMREMGenerator;
+      function AuditedPMREM(...args){const generator=new OriginalPMREM(...args),from=generator.fromEquirectangular;generator.fromEquirectangular=function(...inputs){const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),entry={start:performance.now(),active:document.getElementById('polarScene')?.dataset.runtimeActive,displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};reflections.push(entry);try{return from.apply(this,inputs);}finally{entry.duration=performance.now()-entry.start;contextNotice('reflection');}};return generator;}
+      AuditedPMREM.prototype=OriginalPMREM.prototype;window.THREE.PMREMGenerator=AuditedPMREM;
+    }
     function AuditedRenderer(...args){
       if(new URLSearchParams(location.search).has('webgl1')){
         const params=args[0]||{},canvas=params.canvas||document.createElement('canvas');
@@ -20,6 +46,7 @@
         args[0]={...params,canvas,context};
       }
       const renderer=new Original(...args),render=renderer.render;let captured=false;
+      if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
       renderer.domElement.dataset.pixelAuditContext=renderer.capabilities.isWebGL2?'webgl2':'webgl1';
       if(earthAudit){const compile=renderer.compile;renderer.compile=function(...args){const entry=workState('compile');earthWork.push(entry);try{return compile.apply(this,args);}finally{entry.duration=performance.now()-entry.start;report();}};}
       if(uploadAudit&&typeof renderer.initTexture==='function'){
@@ -56,11 +83,16 @@
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,changes,longTasks,uploads,earthWork,reflections,
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
   function install(){
+    if(contextAudit&&(parent===window||document.getElementById('view'))){
+      const controls=document.createElement('div');controls.style.cssText='position:fixed;right:12px;bottom:12px;z-index:10000;display:flex;gap:8px';
+      for(const command of ['lose','restore']){const button=document.createElement('button');button.textContent=command==='lose'?'Test: lose field context':'Test: restore field context';button.addEventListener('click',()=>{const frame=document.querySelector('[data-route-page="dashboard"] iframe.field-frame');if(frame)frame.contentWindow.postMessage({type:'dms:audit-context-command',command},location.origin);else contextCommand(command);});controls.appendChild(button);}
+      document.body.appendChild(controls);
+    }
     new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'&&r.attributeName==='data-ready-state'))report();}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state']});
     document.addEventListener('click',event=>{const route=event.target.closest('a[data-route]');if(!route)return;const change={view:route.dataset.route,start:performance.now()};changes.push(change);output?.removeAttribute('data-route-ready');function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');if(scene?.dataset.readyState==='ready'){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
     report();setInterval(report,1000);

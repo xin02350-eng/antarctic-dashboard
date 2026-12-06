@@ -9,7 +9,7 @@ const environment = require('../js/polar-environment.js');
 function harness(options = {}) {
   const requests = [], statuses = [], reflections = [], uploads = [], timers = new Map();
   const scene = new T.Scene(), accumulation = options.accumulation === false ? null : new T.MeshStandardMaterial();
-  let next = 0;
+  let next = 0, reflectionAttempts = 0;
   const mock = { ...T, REVISION: 'revision' in options ? options.revision : T.REVISION,
     TextureLoader: class { load(url, success, _progress, error) {
       const texture = new T.Texture({ width: 1254, height: 1254, url });
@@ -18,6 +18,8 @@ function harness(options = {}) {
     } },
     PMREMGenerator: class {
       fromEquirectangular(input) {
+        reflectionAttempts++;
+        if (options.reflectionError) throw new Error('Reflection preparation unavailable');
         const target = { input, texture: new T.Texture(), releases: 0, dispose() { this.releases++; } };
         reflections.push(target); return target;
       }
@@ -59,7 +61,7 @@ function harness(options = {}) {
       accumulation?.map, accumulation?.bumpMap].filter(Boolean));
   }
   return { api, scene, accumulation, sky, snow, apron, requests, request, finish, uploads,
-    statuses, reflections, timers, sourceTextures };
+    statuses, reflections, timers, sourceTextures, reflectionAttempts: () => reflectionAttempts };
 }
 
 function assertDetailConfiguration(texture, repeat, anisotropy = 8) {
@@ -245,6 +247,90 @@ test('context restoration rebuilds only the reflection target and retains shared
   assert.deepEqual([h.sky.map, h.snow.map, h.snow.bumpMap, h.apron.map, h.apron.bumpMap,
     h.accumulation.map, h.accumulation.bumpMap], refs);
   assert.equal(h.requests.length, 3); assert.equal(h.api.presentationReady(), true);
+});
+
+test('repeated hidden reflection restores coalesce without changing maps, versions or requests', () => {
+  let visible = true;
+  const h = harness({ preupload: true, canPreupload: () => visible }); h.finish();
+  const maps = [...h.sourceTextures()], versions = maps.map(texture => texture.version), statuses = h.statuses.slice();
+  const originalEnvironment = h.scene.environment;
+  assert.equal(h.reflections.length, 1); visible = false;
+  h.api.restore(); h.api.restore(); h.api.restore();
+  assert.equal(h.reflections.length, 1); assert.equal(h.reflections[0].releases, 0);
+  assert.equal(h.scene.environment, originalEnvironment); assert.equal(h.api.pendingWork(), true); assert.equal(h.api.presentationReady(), false);
+  assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions);
+  assert.deepEqual(h.statuses, statuses); assert.equal(h.requests.length, 3); assert.equal(h.uploads.length, 3); assert.equal(h.timers.size, 0);
+  visible = true; h.api.afterFrame();
+  assert.equal(h.reflections.length, 2); assert.equal(h.reflections[0].releases, 1); assert.equal(h.reflections[1].releases, 0);
+  assert.equal(h.scene.environment, h.reflections[1].texture); assert.equal(h.reflections[1].input, h.sky.map);
+  assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+  h.api.afterFrame(); assert.equal(h.reflections.length, 2);
+  assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions);
+  assert.equal(h.requests.length, 3); assert.equal(h.uploads.length, 3);
+});
+
+test('visible and legacy reflection restore callers retain synchronous reconstruction', () => {
+  for (const canPreupload of [undefined, () => true]) {
+    const h = harness({ canPreupload }); h.finish();
+    const maps = [...h.sourceTextures()], versions = maps.map(texture => texture.version);
+    h.api.restore();
+    assert.equal(h.reflections.length, 2); assert.equal(h.reflections[0].releases, 1);
+    assert.equal(h.scene.environment, h.reflections[1].texture); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.pendingWork(), false);
+    h.api.afterFrame(); assert.equal(h.reflections.length, 2);
+    assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions); assert.equal(h.requests.length, 3);
+  }
+});
+
+test('restore eligibility exceptions defer work without stranding the next active frame', () => {
+  const h = harness({ canPreupload: () => { throw Error('Eligibility unavailable'); } }); h.finish();
+  const maps = [...h.sourceTextures()], versions = maps.map(texture => texture.version);
+  assert.doesNotThrow(() => { h.api.restore(); h.api.restore(); });
+  assert.equal(h.reflections.length, 1); assert.equal(h.api.pendingWork(), true); assert.equal(h.api.presentationReady(), false);
+  assert.doesNotThrow(() => h.api.afterFrame());
+  assert.equal(h.reflections.length, 2); assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+  assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions); assert.equal(h.requests.length, 3);
+  h.api.afterFrame(); assert.equal(h.reflections.length, 2);
+});
+
+test('restore before panorama arrival creates no phantom reflection task or later readiness deadlock', () => {
+  const h = harness({ canPreupload: () => false });
+  h.api.restore(); h.api.restore();
+  assert.equal(h.reflections.length, 0); assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), false);
+  h.finish();
+  assert.equal(h.reflections.length, 1); assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+  assert.equal(h.requests.length, 3); assert.equal(h.timers.size, 0);
+});
+
+test('a failed deferred reflection rebuild clears its pending task and permits a later explicit recovery', () => {
+  let visible = true;
+  const options = { canPreupload: () => visible, reflectionError: false }, h = harness(options); h.finish();
+  const maps = [...h.sourceTextures()], versions = maps.map(texture => texture.version);
+  visible = false; options.reflectionError = true; h.api.restore(); h.api.restore();
+  assert.equal(h.reflectionAttempts(), 1); assert.equal(h.reflections[0].releases, 0); assert.equal(h.api.presentationReady(), false);
+  visible = true; h.api.afterFrame();
+  assert.equal(h.reflectionAttempts(), 2); assert.equal(h.reflections[0].releases, 1); assert.equal(h.scene.environment, null);
+  assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), true);
+  h.api.afterFrame(); assert.equal(h.reflectionAttempts(), 2, 'failed rebuild does not become an unbounded frame retry');
+  options.reflectionError = false; h.api.restore();
+  assert.equal(h.reflectionAttempts(), 3); assert.equal(h.reflections.length, 2); assert.equal(h.scene.environment, h.reflections[1].texture);
+  assert.equal(h.api.degraded(), false); assert.equal(h.api.presentationReady(), true);
+  assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions); assert.equal(h.requests.length, 3);
+});
+
+test('hidden PNG and WebGL1 restoration retains original images and rebuilds once on active return', () => {
+  for (const webgl2 of [false, true]) {
+    let visible = true;
+    const h = harness({ webgl2, canPreupload: () => visible });
+    for (const request of [...h.requests]) request.error(); h.finish('png');
+    const maps = [...h.sourceTextures()], versions = maps.map(texture => texture.version);
+    for (const texture of maps) assert.match(texture.image.url, /\.png$/);
+    visible = false; h.api.restore(); h.api.restore(); assert.equal(h.reflections.length, 1); assert.equal(h.api.presentationReady(), false);
+    visible = true; h.api.afterFrame(); assert.equal(h.reflections.length, 2); assert.equal(h.reflections[1].input, h.sky.map);
+    assert.deepEqual([...h.sourceTextures()], maps); assert.deepEqual(maps.map(texture => texture.version), versions);
+    assertDetailConfiguration(h.snow.map, [23, 31]); assertDetailConfiguration(h.accumulation.map, [2.5, 2.5]);
+    assert.equal(h.requests.length, 6); assert.equal(h.api.pendingWork(), false); assert.equal(h.api.presentationReady(), true); assert.equal(h.api.degraded(), false);
+    h.api.afterFrame(); assert.equal(h.reflections.length, 2);
+  }
 });
 
 test('unknown Three revisions keep independent linear bump clones instead of assuming upload equivalence', () => {

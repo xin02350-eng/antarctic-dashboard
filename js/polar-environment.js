@@ -230,12 +230,21 @@
       if (!detailStarted) { prepare(); return; }
       if (reflectionPending) { reflectionPending = false; rebuildReflection(); }
     }
+    function restoreReflection() {
+      if (!panoramaTexture) return;
+      reflectionPending = true;
+      // Legacy callers retain synchronous restoration. The owned scene can
+      // defer hidden work until its existing active-frame preparation step.
+      if (!options.canPreupload) { rebuildReflection(); return; }
+      try { if (options.canPreupload()) rebuildReflection(); }
+      catch (error) { /* The next active frame still performs required recovery. */ }
+    }
     function presentationReady() {
       return detailStarted && !reflectionPending && resources.panorama !== 'loading' && resources.snow !== 'loading' && resources.crust !== 'loading';
     }
     return { group: group, heightAt: heightAt, prepare: prepare, afterFrame: afterFrame, presentationReady: presentationReady,
       degraded: function () { return reflectionFailed || resources.panorama === 'error' || resources.snow === 'error' || resources.crust === 'error'; },
-      pendingWork: function () { return !detailStarted || reflectionPending; }, restore: rebuildReflection, update: function (time, camera) {
+      pendingWork: function () { return !detailStarted || reflectionPending; }, restore: restoreReflection, update: function (time, camera) {
       sky.position.copy(camera.position); haze.material.uniforms.time.value = time; plumeTime.value = time;
     } };
   }

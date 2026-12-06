@@ -318,12 +318,13 @@
   function canRender() { return !document.hidden && !contextLost && (!activity || activity.active()); }
   function canPreupload() {
     if (!sceneInitialized || !canRender()) return false;
-    var embeddedFrame = window.frameElement;
-    if (!embeddedFrame) return true;
-    // Visibility messages can arrive after an image callback. Check layout only
-    // for this optional upload; never add a parent layout read to the frame loop.
-    var bounds = embeddedFrame.getBoundingClientRect();
-    return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.parent.innerHeight;
+    try {
+      var embeddedFrame = window.frameElement;
+      if (!embeddedFrame) return true;
+      // Check layout only for pending preparation, not ordinary animation.
+      var bounds = embeddedFrame.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.parent.innerHeight;
+    } catch (error) { return true; } // Unavailable hints must not block recovery.
   }
   function requestFrame() { needsFrame = true; if (sceneInitialized && canRender() && !raf) raf = requestAnimationFrame(frame); }
   function updateActivity() {
@@ -341,6 +342,7 @@
     if (!panoramaSettled) return; // Resource completion/timeout wakes one frame; no empty polling loop.
     // Finish reflection before the first visible render. Pending downloads wake us
     // through their callbacks instead of keeping an invisible animation loop alive.
+    if (environment.pendingWork && environment.pendingWork() && !canPreupload()) return;
     if (environment.afterFrame) environment.afterFrame();
     if (environment.presentationReady ? !environment.presentationReady() : !environmentSettled && !environmentFailed) return;
     var elapsed = lastTick ? now - lastTick : 1000 / 60;

@@ -37,7 +37,7 @@ setting changes are part of this work.
 
 ## Validation
 
-- 264 automated checks cover cache boundaries, content integrity, failed installs,
+- 274 automated checks cover cache boundaries, content integrity, failed installs,
   old/new revision reuse, entry-document freshness and failure timeouts, response
   stream ownership, native worker timer bindings, registration gating, existing
   data handling, geometry, chart maintenance and runtime hashes.
@@ -431,3 +431,12 @@ work. Parent visibility has a passive, deduplicated scroll fallback when
 IntersectionObserver is unavailable. All 264 checks pass; normal and fallback
 map pixels match the baseline on both measured WebGL versions. See
 [earth-preparation-20261206.md](earth-preparation-20261206.md).
+
+## Field context-recovery preparation
+
+Owned field scenes now coalesce reflection restoration while hidden and rebuild
+before their next eligible mapped draw. Legacy synchronous callers and original
+source maps remain supported. Pending-work eligibility has a bounds check without
+adding layout reads to ordinary animation. All 274 checks pass, and real WebGL
+context-loss/recovery probes preserved the baseline restored image on both APIs.
+See [field-context-recovery-20261206.md](field-context-recovery-20261206.md).
