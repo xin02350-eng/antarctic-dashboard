@@ -7,14 +7,25 @@
   var station = new T.Group(); station.name = 'single-axis-observatory';
   heightAt = heightAt || function () { return -0.055; };
   station.userData = { mainAxisCount: 1, conceptOnly: true };
+  var cylinders = new Map(), boxes = new Map();
+  function cylinderGeometry(r1, r2, h, segments) {
+    var key = [r1, r2, h, segments].join('|');
+    if (!cylinders.has(key)) cylinders.set(key, new T.CylinderGeometry(r1, r2, h, segments));
+    return cylinders.get(key);
+  }
+  function boxGeometry(w, h, d) {
+    var key = [w, h, d].join('|');
+    if (!boxes.has(key)) boxes.set(key, new T.BoxGeometry(w, h, d));
+    return boxes.get(key);
+  }
   function part(geometry, material, parent, x, y, z) {
     var object = new T.Mesh(geometry, material); object.position.set(x || 0, y || 0, z || 0);
     object.castShadow = object.receiveShadow = true; (parent || station).add(object); return object;
   }
-  function cylinder(r1, r2, h, material, x, y, z, segments) { return part(new T.CylinderGeometry(r1, r2, h, segments || 32), material, station, x, y, z); }
+  function cylinder(r1, r2, h, material, x, y, z, segments) { return part(cylinderGeometry(r1, r2, h, segments || 32), material, station, x, y, z); }
   function rod(a, b, r, material, parent) {
     var start = new T.Vector3().fromArray(a), end = new T.Vector3().fromArray(b);
-    var object = part(new T.CylinderGeometry(r, r, start.distanceTo(end), 12), material, parent || station);
+    var object = part(cylinderGeometry(r, r, start.distanceTo(end), 12), material, parent || station);
     object.position.copy(start.clone().add(end).multiplyScalar(0.5));
     object.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(start).normalize()); return object;
   }
@@ -91,11 +102,11 @@
     var panelWidth = (i % 2 === 0 ? bodyWidth : bodyDepth) - 0.24;
     face.name = 'equipment-service-face-' + (i + 1); face.userData = { side: i, panelWidth: panelWidth, brand: '寒域智测' };
     face.position.set(center.x, (bodyBottom + bodyTop) / 2, center.z); face.rotation.y = Math.atan2(center.x, center.z); enclosure.add(face);
-    part(new T.BoxGeometry(panelWidth + 0.05, 0.91, 0.013), m.dark, face, 0, 0, 0.007);
+    part(boxGeometry(panelWidth + 0.05, 0.91, 0.013), m.dark, face, 0, 0, 0.007);
     part(serviceGeometries[i % 2], m.white, face, 0, 0, 0.012);
     [-1, 1].forEach(function (side) {
       [-0.36, 0.36].forEach(function (y) {
-        var fastener = part(new T.CylinderGeometry(0.015, 0.015, 0.009, 6), m.silver, face, side * (panelWidth / 2 - 0.06), y, 0.031); fastener.rotation.x = Math.PI / 2;
+        var fastener = part(cylinderGeometry(0.015, 0.015, 0.009, 6), m.silver, face, side * (panelWidth / 2 - 0.06), y, 0.031); fastener.rotation.x = Math.PI / 2;
       });
     });
     if (m.decal) {
@@ -104,7 +115,7 @@
       brand.castShadow = false;
       brand.name = 'hanyu-zhice-brand-face-' + (i + 1); brand.userData = { brand: '寒域智测', side: i, finish: 'direct-print' };
     }
-    part(new T.BoxGeometry(0.16, 0.014, 0.008), m.dark, face, 0, -0.34, 0.031);
+    part(boxGeometry(0.16, 0.014, 0.008), m.dark, face, 0, -0.34, 0.031);
   }
   // Tension stays stabilize the one main mast; they are cables, not additional support poles.
   var stays = new T.Group(); stays.name = 'tension-cables'; station.add(stays);
@@ -113,7 +124,7 @@
     var x = Math.cos(angle) * 2.5, z = Math.sin(angle) * 2.5;
     var groundY = heightAt(x, z);
     rod([0, 0.68, 0], [x, groundY + 0.045, z], 0.009, m.silver, stays);
-    var anchor = part(new T.CylinderGeometry(0.07, 0.07, 0.16, 8), m.dark, stays, x, groundY + 0.03, z); anchor.rotation.z = 0.25;
+    var anchor = part(cylinderGeometry(0.07, 0.07, 0.16, 8), m.dark, stays, x, groundY + 0.03, z); anchor.rotation.z = 0.25;
   }
   var power = createPower(T, m); station.add(power.group);
   // Measurement crossarms attach to the single mast; cups measure wind speed.
@@ -123,12 +134,13 @@
   rod([0, 5.24, 0], [0.7, 5.24, 0], 0.029, m.silver);
   cylinder(0.042, 0.048, 0.30, m.silver, 0.7, 5.39, 0);
   var cups = new T.Group(); cups.name = 'wind-speed-sensor'; cups.position.set(0.7, 5.54, 0); station.add(cups);
-  part(new T.CylinderGeometry(0.055, 0.055, 0.13, 20), m.dark, cups);
+  part(cylinderGeometry(0.055, 0.055, 0.13, 20), m.dark, cups);
+  var cupGeometry = new T.SphereGeometry(0.094, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2);
   for (i = 0; i < 3; i++) {
     angle = i * Math.PI * 2 / 3;
     x = Math.cos(angle) * 0.28; z = Math.sin(angle) * 0.28;
     rod([0, 0, 0], [x, 0, z], 0.012, m.silver, cups);
-    var cup = part(new T.SphereGeometry(0.094, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m.dark, cups, x, 0, z);
+    var cup = part(cupGeometry, m.dark, cups, x, 0, z);
     cup.material = m.cups || m.dark; cup.rotation.z = Math.PI / 2; cup.rotation.y = -angle;
   }
   rod([0, 4.5, 0], [0.52, 4.5, 0.34], 0.024, m.silver);
