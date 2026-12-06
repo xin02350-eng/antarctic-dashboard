@@ -284,3 +284,12 @@ environment and brand; both Earth versions used the precompiled original map,
 balanced quality and DPR 1.5. Test network emulation was removed afterwards.
 
 Printer option reference: [Terser API](https://terser.org/docs/api-reference/).
+
+Published as `461c45b6a4d846afe8786bbbee0e288c7dcaef9a`, Pages run
+`47641489891` succeeded, including the external build-tool installation and
+runtime verification. Public root/field/globe documents now load app
+`c17459a18dc8`, field `396374d464c5` and Earth `80768ba71f35`; worker version is
+`5c55d909d83b9a66c040`. Live browser acceptance confirmed both compact scene
+runtimes ready and a return to mission ready, with no captured console errors.
+The public overview showed 16,564 records and a current 18:48 observation, so
+the data-only deployment feed continued to advance normally.
