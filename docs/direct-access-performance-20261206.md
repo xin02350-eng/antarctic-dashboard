@@ -175,8 +175,8 @@ Map marker images and chart source maps resolve locally. The original map tile
 provider and all map settings remain unchanged.
 
 A loopback CSP fixture allowed only same-origin scripts and styles. The retained
-network map initialized and its Nanjing popup opened; the location map initialized
-and accepted its keyboard input. The retained sensor path initialized ten chart
+network map initialized and its Nanjing popup opened; the location map initialized.
+The retained sensor path initialized ten chart
 canvases using the pinned local Chart script without script errors. The normal
 sensor entry still opened its corresponding modern route. All 216 checks pass.
 No production CSP or other interface change was added. This removes two foreign
