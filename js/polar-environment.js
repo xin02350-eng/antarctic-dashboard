@@ -36,6 +36,9 @@
     var quality = options.quality || { tier: 'balanced', terrainSegments: 192 };
     var group = new T.Group(); group.name = 'antarctic-environment'; scene.add(group);
     var loader = new T.TextureLoader(), reflectionTarget, panoramaTexture, detailStarted = false, reflectionPending = false, reflectionFailed = false;
+    // These are all same-origin images. Match the HTML/CSS preload request so
+    // the loader consumes that download instead of requesting a CORS variant.
+    if (loader.setCrossOrigin) loader.setCrossOrigin(undefined);
     // Equal-size, lossless delivery copies: original PNGs remain the recovery path.
     // No detail is resampled, and a blocked/unsupported WebP never removes a texture.
     function loadTexture(name, onLoad, onError) {

@@ -22,9 +22,9 @@
       const run=()=>{queued=null;if(!eligible())return;for(const view of ['sensors','network','hardware','location','telemetry'])intent(view);};
       const idle=typeof env.requestIdleCallback==='function';queued={idle,id:idle?env.requestIdleCallback(run,{timeout:3000}):env.setTimeout(run,300)};
     }
-    function ready(){settled=true;schedule();}
+    function ready(){settled=true;schedule();env.SceneCache?.ready();}
     function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);queued=null;images.clear();}
-    return {intent,ready,resume:schedule,dispose};
+    return {intent,ready,resume(){schedule();if(settled)env.SceneCache?.ready();},dispose};
   }
   return {create};
 });

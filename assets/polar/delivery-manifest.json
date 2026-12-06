@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "purpose": "Byte-only lossless delivery optimization; original PNG recovery files unchanged",
+  "encoder": "Pillow lossless WebP, quality=100, method=6",
+  "pixelValidation": "Decoded RGB pixels and dimensions compared exactly with the previous WebP before replacement",
+  "images": [
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "width": 1774,
+      "height": 887,
+      "rgbSha256": "25bb78ff3951d00f7e5e0a7a5dcc93037e9dfeb7719ddbb8b84433c532c575d3",
+      "originalBytes": 1660178,
+      "bytes": 1657010,
+      "sha256": "cf60d31643b51b120855dcc65d767166395e10f5e1974feef2804178356ec40e"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "width": 1254,
+      "height": 1254,
+      "rgbSha256": "5c1ad2c57661c562cdffd340b33f4564a8e0b3262acd60ab084a45c3d772eacc",
+      "originalBytes": 2026348,
+      "bytes": 2023426,
+      "sha256": "730bc446417c6a9c05fc6d403192f0aa9924087d327bd96ca3f29490129b1907"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "width": 1254,
+      "height": 1254,
+      "rgbSha256": "844e33477bb400afb3528e91a94c63007c9ee46eeeffbafe0b51bc0d268d67e6",
+      "originalBytes": 2210494,
+      "bytes": 2149220,
+      "sha256": "01555d2fe648e142ccf988da5876c0af82a97b5816c99d51add8b6a19f3d68c1"
+    }
+  ]
+}
