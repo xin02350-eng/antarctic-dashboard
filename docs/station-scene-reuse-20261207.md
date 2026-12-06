@@ -36,4 +36,8 @@ No CSS, visible wording, model, materials, texture bytes, camera presets or Eart
 
 This removes redundant local/GPU work and request pressure during eligible selections. It cannot make an unreachable GitHub Pages origin universally reachable. No server, domain or routing changes were made; the [existing domestic access audit](domestic-access-audit-20261206.md) still applies.
 
-Publication acceptance pending.
+## Published acceptance
+
+Feature `0326913c` was pushed after merging current data as `4e6872ccebfd307ffe6ee5ad28cda2c2c81b6668`. Pages run `47693627772` succeeded. Full local suite: 319 passing tests; all three generated-delivery checks and whitespace checks passed. Public app `d50dfb1e599d`, field `927a13a72ed6`, unchanged Earth `46b25114cbb1`, and worker `9478e169c5f441a72dc7` were verified (worker HTTP 200).
+
+Live acceptance started on balanced/full-quality A01, selected Detail, then selected A02. The iframe src stayed unchanged, runtimeStartMs remained 591.7, actual child URL changed to station=a02, visible selector and model metadata were A02, and Wide was selected with full quality retained. Network opened ready and returning to Mission remained full quality; captured page errors were empty. Diagnostic fixture code is not imported by the normal app. Local probe server was stopped, temporary tabs closed and all browser emulation overrides cleared.
