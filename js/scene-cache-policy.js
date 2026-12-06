@@ -1,0 +1,74 @@
+/* Versioned static presentation cache. Observation requests never enter it. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SceneCachePolicy=api;})(typeof self==='undefined'?globalThis:self,function(){
+  'use strict';
+  function create(env,config){
+    const scope=new URL(env.scope),prefix='dms-scenes:'+scope.pathname+':',name=prefix+config.version;
+    const resources=new Map(config.resources.map(item=>[new URL(item.url,scope).pathname,item]));
+    function resource(request){
+      if(request.method!=='GET')return null;
+      const url=new URL(request.url);if(url.origin!==scope.origin)return null;
+      const item=resources.get(url.pathname===scope.pathname?scope.pathname+'index.html':url.pathname);
+      if(item?.kind==='asset'&&!(item.searches||['']).includes(url.search))return null;
+      return item||null;
+    }
+    const cacheKey=item=>new URL(item.url,scope).href+'?dms-revision='+item.sha256;
+    async function valid(response,item){
+      if(!response?.ok||response.redirected||response.type==='opaque')return false;
+      const bytes=item.text?new TextEncoder().encode((await response.clone().text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')):await response.clone().arrayBuffer();
+      const digest=await env.crypto.subtle.digest('SHA-256',bytes);
+      return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('')===item.sha256;
+    }
+    async function install(){
+      const cache=await env.caches.open(name),oldNames=(await env.caches.keys()).filter(key=>key.startsWith(prefix)&&key!==name);
+      const old=await Promise.all(oldNames.map(key=>env.caches.open(key)));let cursor=0;
+      async function next(){
+        while(cursor<config.resources.length){
+          const item=config.resources[cursor++],key=cacheKey(item);if(await cache.match(key))continue;
+          let response;
+          for(const previous of old){response=await previous.match(key);if(response)break;}
+          if(!response){
+            const url=new URL(item.url,scope).href;
+            response=await env.fetch(url,{cache:'force-cache',credentials:'same-origin',priority:'low'});
+            if(!await valid(response,item)){
+              response=await env.fetch(url,{cache:'reload',credentials:'same-origin',priority:'low'});
+              if(!await valid(response,item))throw Error('Presentation cache integrity: '+item.url);
+            }
+          }
+          await cache.put(key,response);
+        }
+      }
+      // Two background readers bound bandwidth, memory and validation work.
+      await Promise.all([next(),next()]);await env.skipWaiting();
+    }
+    async function activate(){
+      const names=(await env.caches.keys()).filter(key=>key.startsWith(prefix)&&key!==name);
+      // Keep the preceding release for already-open presentation tabs.
+      await Promise.all(names.slice(0,-1).map(key=>env.caches.delete(key)));await env.clients.claim();
+    }
+    async function respond(request,event){
+      const item=resource(request);if(!item)return env.fetch(request);
+      const cache=await env.caches.open(name),cached=await cache.match(cacheKey(item));
+      if(item.kind!=='document'){
+        if(cached)return cached;
+        const response=await env.fetch(request),candidate=response.clone();
+        event.waitUntil((async()=>{if(await valid(candidate,item))await cache.put(cacheKey(item),candidate);})().catch(()=>{}));
+        return response;
+      }
+      // Entry HTML checks for new deployments. A slow/failed navigation can
+      // still open the last complete shell; its assets belong to that release.
+      const network=env.fetch(request).then(async response=>{
+        if(!response.ok)return cached||response;
+        // A new entry must not receive CSS/scripts from an older cached shell.
+        // Clear only this static release; the data and previous release survive.
+        if(!await valid(response,item))await env.caches.delete(name);
+        return response;
+      }).catch(error=>{if(cached)return cached;throw error;});
+      if(!cached)return network;
+      let timer;
+      try{return await Promise.race([network,new Promise(resolve=>{timer=env.setTimeout(()=>resolve(cached),config.navigationTimeout||2200);})]);}
+      finally{env.clearTimeout(timer);}
+    }
+    return {resource,install,activate,respond,name};
+  }
+  return {create};
+});

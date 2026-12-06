@@ -213,7 +213,9 @@
   }
   // The same lossless 4096 × 2048 painter output is built once, not on every visit.
   surfaceDeadline=delay(()=>{surfaceDeadline=0;stalledSurface();geographyFallback();},6000);
-  pendingMap=new T.TextureLoader().load('./assets/geo/earth-surface-v1.webp',texture=>{
+  const surfaceLoader=new T.TextureLoader();
+  if(surfaceLoader.setCrossOrigin)surfaceLoader.setCrossOrigin(undefined);
+  pendingMap=surfaceLoader.load('./assets/geo/earth-surface-v1.webp',texture=>{
     primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;clearDelay(geographyDeadline);geographyDeadline=0;
     installMap(EarthSurface.configure(T,renderer,texture),true,'precompiled');
   },undefined,()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();});

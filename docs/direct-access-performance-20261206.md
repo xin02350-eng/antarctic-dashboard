@@ -1,0 +1,74 @@
+# Desktop presentation and direct-access performance
+
+The user's long-term objective is faster mission/network loading and switching,
+including ordinary domestic access, with exactly the current interface and visual
+quality. No domestic host or domain is available. No hosting purchase or proxy/VPN
+setting changes are part of this work.
+
+## Current iteration
+
+- Match same-origin Three.js image loads to the existing HTML/CSS preloads. Do
+  not request an unnecessary CORS variant of the same image. Keep all texture
+  dimensions, material values, geometry, camera presets, particles and controls.
+- Re-encode three existing delivery WebPs losslessly. Before replacing each file,
+  compare every decoded RGB pixel and both dimensions with its previous version.
+  Total size: 5,897,020 -> 5,829,656 bytes; 67,364 bytes saved. Original PNG recovery
+  files are untouched. Pixel and file hashes are in the delivery manifest.
+- Register the optional desktop scene cache only after a settled scene, an
+  eight-second head start for initial switching/preloads, and an idle callback.
+  Skip registration for mobile, hidden pages, data saver, 2G and unsupported APIs.
+- Cache 22 explicitly listed static resources, about 7.97 MB uncompressed,
+  including the complete shell, scene documents, pinned Three/chart runtimes and
+  original textures. Never intercept observation JSON, latest feeds, uploads,
+  APKs, unknown paths or external services.
+- Verify SHA-256 before installation, use a content-derived release namespace,
+  reuse only equal-revision files, and activate only a complete installation.
+  Normalize text line endings for Windows/Linux deployment parity. Keep one
+  preceding cache and leave unrelated applications' caches alone.
+- Entry documents prefer the network and can fall back to the complete cached
+  shell after a failed/slow request. Versioned scene documents and assets read
+  directly from the verified cache. A policy exception falls back to normal
+  fetch; installation failures do not replace the working version. No automatic
+  page reload or new visible UI is introduced.
+- A changed entry clears only its old static cache before returning new HTML,
+  so new application code cannot be paired with old cached CSS. Unknown asset
+  version queries bypass the cache. The preceding release and observations are
+  left alone.
+
+## Validation
+
+- 197 automated checks cover cache boundaries, content integrity, failed installs,
+  old/new revision reuse, entry-document freshness and failure timeouts, response
+  stream ownership, native worker timer bindings, registration gating, existing
+  data handling, geometry, chart maintenance and runtime hashes.
+- Real-browser test: one desktop browser, local origin, browser HTTP caching
+  enabled, 120 ms added latency and 1,250,000 bytes/s download throughput. After
+  installation, scene readiness measured from each iframe's navigation was
+  289.5 ms for network and 441.5 ms for mission. Both were fully textured, with
+  original render budgets and model draw counts. These are measured samples,
+  not a universal FPS/load-time guarantee or a domestic ISP measurement.
+- DevTools reports the scene documents, scripts and images served by the worker.
+  The preview server recorded one real download for each of the five WebP files
+  in the initial mission/network sequence, including the brand artwork.
+- A separate browser session opened the cached network and mission while the
+  preview origin returned HTTP 503 for static resources. Both reached `ready`;
+  live observation requests still returned current data, full trends worked and
+  both historical maintenance bands remained present.
+
+## Boundary and next work
+
+The first visit still needs to reach the existing GitHub Pages address. Client
+caching cannot make an unreachable origin reachable before a successful visit,
+or guarantee every domestic ISP, DNS path, browser or computer. No domestic node
+has been activated. Browser storage can also be cleared or evicted. Observation
+data continues to validate online rather than silently freezing an old snapshot.
+
+Continue measuring cold entry overhead and CPU/GPU initialization, checking that
+repeat navigation retains one scene per route and that releases/data updates are
+never stuck behind static caching. Prefer reversible, measured improvements over
+lowering visual quality. A genuinely independent domestic first-visit path needs
+an accessible hosting destination supplied or approved by the user.
+
+Implementation references: [HTML preload keys](https://html.spec.whatwg.org/),
+[Service worker caching](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching),
+[Worker update cache policy](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache).
