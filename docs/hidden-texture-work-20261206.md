@@ -73,3 +73,20 @@ rebuilding on context restoration, Earth startup compilation and hidden fallback
 geography painting are separate paths requiring their own measured audits.
 This report does not claim that every hidden GPU/CPU operation has been removed.
 No UI, model, geometry, texture bytes, visual settings or render budgets changed.
+
+## Release acceptance
+
+Feature commit `5b882603` was merged/pushed as
+`c8ec604eb044fdf4c2b96331c3cc31e5d01b7714`. Run `47651622492` passed validation,
+feed generation, artifact upload and visibility checks; the Pages deployment
+step returned the platform's generic "try again later" failure. A newer
+observation-data commit `61a6c3f393e4ebf13ca40dc960476e3e221102a3`, containing the
+same fix, succeeded in run `47651958772`. The older failed run was not rerun over
+the newer data release.
+
+Public entry checks verified app `3df59a27ba01`, field `6234728ed0a7`, unchanged
+Earth `80768ba71f35` and worker `921e3a7de51a8cceea15`. Live browser acceptance
+verified the exact field bundle with ready quality, network ready and mission
+restoration, with no captured console errors. Current observations displayed
+16,570 records and a 20:50 latest timestamp. Temporary CPU/network/media
+overrides were cleared, and this turn's loopback probe server was stopped.
