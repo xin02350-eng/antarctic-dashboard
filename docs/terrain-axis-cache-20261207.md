@@ -36,4 +36,8 @@ Full local suite: 329 passing tests. The new byte-equivalence/work-count tests a
 
 No server/domain/routing changes. Domestic reachability limits remain those documented in the [access audit](domestic-access-audit-20261206.md); CPU savings cannot guarantee access to an unreachable host.
 
-Publication acceptance pending.
+## Published acceptance
+
+Feature `3ca69e6d` was pushed after merging current observation data as `4cf0818ac8169fe275f6878904b00e4d9eebb06e`. Pages run `47699652696`, job `146240534377`, completed verification and deployment successfully. Public worker HTTP 200 contained app `a1555412cb2e`, field `994118352651`, unchanged Earth `46b25114cbb1` and version `b5c566b8093cb637c531`.
+
+Live browser acceptance loaded those app/field hashes, reached full quality, selected Above, opened Network ready and returned to full-quality Mission with Above retained. Captured page errors were empty. Local probe server was stopped, temporary browser tabs closed and all test emulation overrides reset. The production app imports no diagnostic fixture.
