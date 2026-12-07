@@ -63,7 +63,8 @@ const SOURCE_GROUPS = Object.freeze({
 const INLINE_SOURCES = Object.freeze({
   terrainPreparation: Object.freeze({ file: 'js/terrain-preparation.js', classic: false }),
   scenePreload: Object.freeze({ file: 'js/scene-preload.js', classic: false }),
-  appRecovery: Object.freeze({ file: 'js/app-recovery.js', classic: true })
+  appRecovery: Object.freeze({ file: 'js/app-recovery.js', classic: true }),
+  sceneRecovery: Object.freeze({ file: 'js/scene-recovery.js', classic: true })
 });
 
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -145,7 +146,7 @@ function entryOutputs(rootDir, manifest, inlinePrograms) {
     }
     if(html.includes(recoveryStart)||html.includes(recoveryEnd)){
       if(html.split(recoveryStart).length!==2||html.split(recoveryEnd).length!==2||html.indexOf(recoveryStart)>html.indexOf(recoveryEnd))throw new Error(`Invalid scene recovery markers in ${file}.`);
-      const recovery=normalizeSource(fs.readFileSync(path.join(rootDir,'js/scene-recovery.js'),'utf8'));if(/<\/script/i.test(recovery))throw new Error('Scene recovery source cannot contain a closing script tag.');
+      const recovery=inlinePrograms.sceneRecovery;if(typeof recovery!=='string')throw new Error('Scene recovery inline source is missing.');
       const first=html.indexOf(recoveryStart)+recoveryStart.length,last=html.indexOf(recoveryEnd);
       html=html.slice(0,first)+'\n<script id="sceneRecovery">\n'+recovery.trimEnd()+'\n</script>\n'+html.slice(last);
     }
@@ -226,7 +227,7 @@ async function buildRuntimeBundles({ rootDir = ROOT, dependencies, check = false
   const inlinePrograms = {}; manifest.inlineScripts = {};
   const entryHtml = ENTRIES.map(file => { try { return fs.readFileSync(path.join(rootDir, file), 'utf8'); } catch (error) { if (error.code === 'ENOENT') return ''; throw error; } }).join('\n');
   for (const [id, definition] of Object.entries(INLINE_SOURCES)) {
-    if (!inlineScriptPattern(id).test(entryHtml) && !(id === 'terrainPreparation' && entryHtml.includes('<!-- preparation:terrain -->'))) continue;
+    if (!inlineScriptPattern(id).test(entryHtml) && !(id === 'terrainPreparation' && entryHtml.includes('<!-- preparation:terrain -->')) && !(id === 'sceneRecovery' && entryHtml.includes('<!-- recovery:scene -->'))) continue;
     const source = normalizeSource(fs.readFileSync(path.join(rootDir, definition.file), 'utf8'));
     const resolved = resolveRuntimePreloads(source, definition.file, manifest);
     if (/<\/script/i.test(resolved)) throw new Error(`Closing script tag in ${definition.file}.`);

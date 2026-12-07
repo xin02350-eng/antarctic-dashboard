@@ -277,6 +277,15 @@
       "outputSha256": "cb18ac594df80086991454aa3466a21d4ce1f223037d0e0b5d6f5f1a367a8291",
       "outputBytes": 1531,
       "classic": true
+    },
+    "sceneRecovery": {
+      "file": "js/scene-recovery.js",
+      "sourceSha256": "11e2f43cf5b4bf67580f2396310a713b101aafd69379cde25d092189b4809f02",
+      "sourceBytes": 5026,
+      "resolvedSha256": "11e2f43cf5b4bf67580f2396310a713b101aafd69379cde25d092189b4809f02",
+      "outputSha256": "13e034f5c8fce91203a1871a4c15f2b4b42e9c91e5446f0c4de20444e1687023",
+      "outputBytes": 4656,
+      "classic": true
     }
   }
 }
