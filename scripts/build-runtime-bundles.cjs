@@ -60,6 +60,11 @@ const SOURCE_GROUPS = Object.freeze({
     'js/expedition-globe.js'
   ])
 });
+const INLINE_SOURCES = Object.freeze({
+  terrainPreparation: Object.freeze({ file: 'js/terrain-preparation.js', classic: false }),
+  scenePreload: Object.freeze({ file: 'js/scene-preload.js', classic: false }),
+  appRecovery: Object.freeze({ file: 'js/app-recovery.js', classic: true })
+});
 
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const normalizeSource = text => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -95,7 +100,17 @@ function sameFile(file, expected) {
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 }
 
-function entryOutputs(rootDir, manifest) {
+function resolveRuntimePreloads(text, file, manifest) {
+  return text.replace(/^([^\r\n]*?)(\/\/[ \t]*runtime-preload:(app|field|earth|terrain)[ \t]*)(\r?)$/gm,
+    (_line, code, marker, name, carriageReturn) => {
+      const url = new RegExp(`(["'])\\./assets/runtime/${name}\\.[^"']+\\.js\\1`, 'g');
+      if ([...code.matchAll(url)].length !== 1) throw new Error(`Invalid runtime-preload:${name} in ${file}; expected one quoted runtime URL.`);
+      return code.replace(url, (_match, quote) => `${quote}${manifest.bundles[name].src}${quote}`) + marker + carriageReturn;
+    });
+}
+const inlineScriptPattern = id => new RegExp(`(<script\\b[^>]*\\sid\\s*=\\s*(?:"${id}"|'${id}')[^>]*>)[\\s\\S]*?(<\\/script>)`, 'g');
+
+function entryOutputs(rootDir, manifest, inlinePrograms) {
   const outputs = [];
   for (const file of ENTRIES) {
     let html;
@@ -120,19 +135,12 @@ function entryOutputs(rootDir, manifest) {
     }
     // Only explicitly marked preload lines are managed. Keep their surrounding
     // JS and quotes untouched, including preload(url, 'script') arguments.
-    html = html.replace(/^([^\r\n]*?)(\/\/[ \t]*runtime-preload:(app|field|earth|terrain)[ \t]*)(\r?)$/gm,
-      (_line, code, marker, name, carriageReturn) => {
-        const url = new RegExp(`(["'])\\./assets/runtime/${name}\\.[^"']+\\.js\\1`, 'g');
-        if ([...code.matchAll(url)].length !== 1) {
-          throw new Error(`Invalid runtime-preload:${name} in ${file}; expected one quoted runtime URL.`);
-        }
-        return code.replace(url, (_match, quote) => `${quote}${manifest.bundles[name].src}${quote}`) + marker + carriageReturn;
-      });
+    html = resolveRuntimePreloads(html, file, manifest);
     const recoveryStart='<!-- recovery:scene -->',recoveryEnd='<!-- /recovery:scene -->';
     const preparationStart='<!-- preparation:terrain -->',preparationEnd='<!-- /preparation:terrain -->';
     if(html.includes(preparationStart)||html.includes(preparationEnd)){
       if(html.split(preparationStart).length!==2||html.split(preparationEnd).length!==2||html.indexOf(preparationStart)>html.indexOf(preparationEnd))throw new Error('Invalid terrain preparation markers in '+file+'.');
-      const source=normalizeSource(fs.readFileSync(path.join(rootDir,'js/terrain-preparation.js'),'utf8'));if(/<\/script/i.test(source))throw new Error('Terrain preparation source cannot contain a closing script tag.');
+      const source=inlinePrograms.terrainPreparation;if(typeof source!=='string')throw new Error('Terrain preparation inline source is missing.');
       const first=html.indexOf(preparationStart)+preparationStart.length,last=html.indexOf(preparationEnd);html=html.slice(0,first)+'\n<script id="terrainPreparation">\n'+source.trimEnd()+'\n</script>\n'+html.slice(last);
     }
     if(html.includes(recoveryStart)||html.includes(recoveryEnd)){
@@ -140,6 +148,12 @@ function entryOutputs(rootDir, manifest) {
       const recovery=normalizeSource(fs.readFileSync(path.join(rootDir,'js/scene-recovery.js'),'utf8'));if(/<\/script/i.test(recovery))throw new Error('Scene recovery source cannot contain a closing script tag.');
       const first=html.indexOf(recoveryStart)+recoveryStart.length,last=html.indexOf(recoveryEnd);
       html=html.slice(0,first)+'\n<script id="sceneRecovery">\n'+recovery.trimEnd()+'\n</script>\n'+html.slice(last);
+    }
+    for (const [id, code] of Object.entries(inlinePrograms)) {
+      const pattern = inlineScriptPattern(id);
+      const matches = [...html.matchAll(pattern)];
+      if (matches.length > 1) throw new Error(`Duplicate head-inline ${id} in ${file}.`);
+      if (matches.length) html = html.replace(pattern, (_match, open, close) => open + '\n' + code + '\n' + close);
     }
     outputs.push({ file, contents: Buffer.from(html, 'utf8') });
   }
@@ -209,10 +223,32 @@ async function buildRuntimeBundles({ rootDir = ROOT, dependencies, check = false
     };
     outputs.push({ file, contents });
   }
+  const inlinePrograms = {}; manifest.inlineScripts = {};
+  const entryHtml = ENTRIES.map(file => { try { return fs.readFileSync(path.join(rootDir, file), 'utf8'); } catch (error) { if (error.code === 'ENOENT') return ''; throw error; } }).join('\n');
+  for (const [id, definition] of Object.entries(INLINE_SOURCES)) {
+    if (!inlineScriptPattern(id).test(entryHtml) && !(id === 'terrainPreparation' && entryHtml.includes('<!-- preparation:terrain -->'))) continue;
+    const source = normalizeSource(fs.readFileSync(path.join(rootDir, definition.file), 'utf8'));
+    const resolved = resolveRuntimePreloads(source, definition.file, manifest);
+    if (/<\/script/i.test(resolved)) throw new Error(`Closing script tag in ${definition.file}.`);
+    let code = resolved.trimEnd();
+    if (minifier) {
+      if (definition.classic) minifier.parse(resolved, { ecmaVersion: 5, sourceType: 'script' });
+      const result = await minifier.minify({ [definition.file]: resolved }, { compress: false, mangle: false, module: false,
+        format: { comments: 'some', semicolons: true, keep_quoted_props: true, ecma: definition.classic ? 5 : 2020 } });
+      if (typeof result.code !== 'string') throw new Error(`No inline output for ${definition.file}.`);
+      code = normalizeSource(result.code);
+      if (syntaxFingerprint(resolved, minifier.parse) !== syntaxFingerprint(code, minifier.parse)) throw new Error(`Inline syntax changed while compacting ${definition.file}.`);
+      if (definition.classic) minifier.parse(code, { ecmaVersion: 5, sourceType: 'script' });
+    }
+    if (/<\/script/i.test(code)) throw new Error(`Closing script tag in compacted ${definition.file}.`);
+    new vm.Script(code, { filename: definition.file }); inlinePrograms[id] = code;
+    manifest.inlineScripts[id] = { file: definition.file, sourceSha256: sha256(source), sourceBytes: Buffer.byteLength(source),
+      resolvedSha256: sha256(resolved), outputSha256: sha256(code), outputBytes: Buffer.byteLength(code), classic: definition.classic };
+  }
   outputs.push({ file: `${OUTPUT}/manifest.json`, contents: Buffer.from(JSON.stringify(manifest, null, 2) + '\n') });
   // Pages without markers are deliberately untouched. Marked entry URLs and
   // head preloads follow every rebuild so a new hash cannot stay disconnected.
-  outputs.push(...entryOutputs(rootDir, manifest));
+  outputs.push(...entryOutputs(rootDir, manifest, inlinePrograms));
   if (check) {
     const stale = outputs.filter(output => !sameFile(path.join(rootDir, output.file), output.contents));
     if (stale.length) throw new Error(`Runtime bundles are stale or damaged: ${stale.map(output => output.file).join(', ')}. Run node scripts/build-runtime-bundles.cjs.`);
@@ -241,7 +277,7 @@ function parseArgs(args) {
   return options;
 }
 
-module.exports = { SOURCE_GROUPS, buildRuntimeBundles, normalizeSource, syntaxFingerprint, parseArgs };
+module.exports = { SOURCE_GROUPS, INLINE_SOURCES, buildRuntimeBundles, normalizeSource, syntaxFingerprint, resolveRuntimePreloads, parseArgs };
 if (require.main === module) {
   (async () => {
     const options = parseArgs(process.argv.slice(2));

@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),T=require('../assets/three.min.js');
 const preparation=require('../js/terrain-preparation.js'),environment=require('../js/polar-environment.js'),heightBuild=require('../scripts/build-terrain-height-source.cjs');
+const {parse}=require('acorn'),{syntaxFingerprint}=require('../scripts/build-runtime-bundles.cjs');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8'),manifest=()=>JSON.parse(read('assets/runtime/manifest.json'));
 function outputs(first=192){const messages=[],self={postMessage:message=>messages.push(message),close(){this.closed=true;}};vm.runInNewContext(read(manifest().bundles.terrain.file),{self});self.onmessage({data:{first}});assert.equal(self.closed,true);return messages;}
 function axes(segments){const g=new T.PlaneGeometry(300,300,segments,segments);g.rotateX(-Math.PI/2);const p=g.attributes.position,side=segments+1,x=new Float64Array(side),z=new Float64Array(side);for(let i=0;i<side;i++){const a=p.getX(i),b=p.getZ(i*side);x[i]=Math.sign(a)*150*Math.pow(Math.abs(a)/150,1.6);z[i]=Math.sign(b)*150*Math.pow(Math.abs(b)/150,1.6);}return{g,x,z};}
@@ -74,7 +75,7 @@ test('complete geometry preparation is bounded to supported grids and leaves inp
 });
 test('the early bootstrap is exact and emits every critical preload before optional preparation',()=>{
   const source=read('js/terrain-preparation.js').trim().replace(/\r\n?/g,'\n');
-  for(const file of ['expedition.html','index.html','network.html']){const html=read(file).replace(/\r\n?/g,'\n'),inline=html.match(/<script id="terrainPreparation">([\s\S]*?)<\/script>/);assert.ok(inline);assert.equal(inline[1].trim(),source);assert.ok(html.indexOf('id="terrainPreparation"')<html.indexOf('id="scenePreload"'));}
+  for(const file of ['expedition.html','index.html','network.html']){const html=read(file).replace(/\r\n?/g,'\n'),inline=html.match(/<script id="terrainPreparation">([\s\S]*?)<\/script>/);assert.ok(inline);assert.equal(syntaxFingerprint(inline[1],parse),syntaxFingerprint(source,parse));assert.ok(html.indexOf('id="terrainPreparation"')<html.indexOf('id="scenePreload"'));}
   for(const view of ['dashboard','network']){const links=[],counts=[],window={matchMedia:()=>({matches:true}),TerrainPreparation:{begin(){counts.push(links.length);}}},document={createElement:()=>({}),head:{appendChild:link=>links.push(link)}};const code=read('expedition.html').match(/<script id="scenePreload">([\s\S]*?)<\/script>/)[1];vm.runInNewContext(code,{window,document,location:{search:'?view='+view+'&client=desktop'},URLSearchParams});assert.deepEqual(counts,[view==='dashboard'?6:4]);assert.equal(window.ExpeditionTerrainWorkerURL,manifest().bundles.terrain.src);}
 });
 test('implicit touch clients skip early preparation and explicit desktop retains the existing override',()=>{
