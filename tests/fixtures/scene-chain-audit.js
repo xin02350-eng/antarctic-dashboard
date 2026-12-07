@@ -160,7 +160,7 @@
     if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
     output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,firstObservationReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,terrainWork,modelWork,modelPrograms,routeWork,tubeWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
-      resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,type:e.initiatorType})),
+      resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,status:e.responseStatus,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
   function install(){
