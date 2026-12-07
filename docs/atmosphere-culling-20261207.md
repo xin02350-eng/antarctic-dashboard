@@ -35,4 +35,6 @@ The temporary canvas probe process was stopped and its QA tab closed. The [exist
 
 ## Published acceptance
 
-Pending final release validation.
+Feature `4d931e4b` merged the current observation update and was published as `c922a467a278720b64b810b318353cee07aa0d21`. Pages run `47777572822`, job `146488414702`, completed every verification, artifact and deployment step successfully. Public root/canonical entry, static worker and all four runtime files matched their complete local normalized hashes.
+
+Live browser loaded app `7a5d84e085e9`. Network reached ready with an animated atmosphere, a visible aria-hidden canvas, the original pixel cap (1,998,100 backing pixels in this window) and current observations. Mission reached ready/full quality with prepared terrain; its background switched to the original hero mask. Returning to Network restored animated mode. Captured public errors were empty. The CUA session reset after inactivity before this check; the first attempted creation was explicitly not executed, and a fresh QA tab was created and verified. No public FPS or timing claim is derived from this smoke check. The tab was closed, and the local probe process was already stopped.
