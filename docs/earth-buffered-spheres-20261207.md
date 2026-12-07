@@ -34,3 +34,11 @@ Actual first-frame RGBA at 1713 × 790, reduced motion, matched baseline and buf
 `070bca6e5ff52246a84b222f6270e7801cb5a2c69d5e55e70a69de4d7b04bd8d`
 
 The browser diagnostic kernel reset once before creating the measurement tab; the first create call explicitly did not execute and was then retried. Temporary tabs were closed, CPU/media settings restored, and the loopback server stopped. Diagnostic constructor wrappers are not imported by production. No server, domain, mirror or network setting changed; the existing overseas first-origin boundary remains.
+
+## Published acceptance
+
+Feature `f11a07cc` merged current observations and was published as `429f09ecd4dbcacb26c2b00e6211a7ce183512cc`. Pages run `47819720140`, job `146630804230`, completed all verification, feed generation, artifact and deployment steps successfully. The public index, network, canonical and Earth entries, static worker, all four runtime files and new license file match their complete normalized local hashes.
+
+The first browser visit used the preceding coherent cached app `ea8bddbd0473`. An ordinary reload selected app `ae128a0c04d5` and Earth document `20261207w`; ready Earth reported buffered sphere construction and its original precompiled surface. Nanjing, Northeast/Harbin and Antarctica labels were present. Polar/network view toggles and a keyboard arrow action remained usable. Mission reached ready branding/full quality; return to Network retained its exact `1147.0` ms first-draw marker and buffered geometry source. These are functional acceptance markers, not a controlled public latency benchmark.
+
+A previously observed source-less MutationObserver non-Node diagnostic was recorded on the initial old-page visit; no empty-console claim or production attribution is inferred. The temporary tab was closed; no browser override, probe process or manual takeover remains pending.
