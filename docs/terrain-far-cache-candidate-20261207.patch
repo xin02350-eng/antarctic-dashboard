@@ -1,0 +1,53 @@
+diff --git a/js/polar-environment.js b/js/polar-environment.js
+index e99787c0..aa1bf480 100644
+--- a/js/polar-environment.js
++++ b/js/polar-environment.js
+@@ -8,11 +8,16 @@
+   // Reuse nearby integer noise hashes without changing a single terrain value.
+   // The bounded Float64 cache leaves distant samples on the original path.
+   var latticeValues=new Float64Array(256*256),latticeReady=new Uint8Array(256*256);
++  // A small tagged cache covers distant terrain without expanding the dense
++  // near-field grid. Full integer keys reject collisions; no sample is rounded.
++  var farValues=new Float64Array(8192),farKeys=new Uint32Array(8192);
+   function latticeHash(a,b){
+     var local=a>=-128&&a<128&&b>=-128&&b<128,index=local?(a+128)*256+b+128:0;
+     if(local&&latticeReady[index])return latticeValues[index];
++    var far=!local&&a>=-512&&a<512&&b>=-512&&b<512,key=far?(a+512)*1024+b+513:0,slot=(a*131^b*521)&8191;
++    if(far&&farKeys[slot]===key)return farValues[slot];
+     var n=Math.sin(a*127.1+b*311.7)*43758.5453,value=n-Math.floor(n);
+-    if(local){latticeValues[index]=value;latticeReady[index]=1;}return value;
++    if(local){latticeValues[index]=value;latticeReady[index]=1;}else if(far){farValues[slot]=value;farKeys[slot]=key;}return value;
+   }
+   function noise(x, z) {
+     var ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+diff --git a/tests/terrain-far-cache.test.cjs b/tests/terrain-far-cache.test.cjs
+new file mode 100644
+--- /dev/null
++++ b/tests/terrain-far-cache.test.cjs
+@@ -0,0 +1,26 @@
++'use strict';
++const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),T=require('../assets/three.min.js');
++function originalNoise(x,z){let ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);const hash=(a,b)=>{let n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};const a=hash(ix,iz)*(1-fx)+hash(ix+1,iz)*fx,b=hash(ix,iz+1)*(1-fx)+hash(ix+1,iz+1)*fx;return a*(1-fz)+b*fz;}
++function originalFbm(x,z){return originalNoise(x,z)*.52+originalNoise(x*2.07+7,z*2.07)*.26+originalNoise(x*4.17,z*4.17+11)*.14+originalNoise(x*8.31,z*8.31)*.08;}
++function originalHeight(x,z){
++  const blend=Math.min(1,Math.max(0,(Math.hypot(x,z)-.5)/3)),warp=originalFbm(x*.28,z*.28)*2;
++  const ridges=Math.pow(1-Math.abs(originalNoise(x*.6+warp,z*2.2)*2-1),4)*.17,dunes=(originalFbm(x*.085,z*.13)-.48)*1.9;
++  return -.055+blend*(dunes+ridges);
++}
++function fresh(zero=false){let calls=0;const allocations=[];const math=Object.create(Math);math.sin=value=>{calls++;return zero?0:Math.sin(value);};const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/polar-environment.js'),'utf8'),{module,Math:math,Float64Array:class extends Float64Array{constructor(size){super(size);allocations.push(size*8);}},Uint8Array:class extends Uint8Array{constructor(size){super(size);allocations.push(size);}},Uint32Array:class extends Uint32Array{constructor(size){super(size);allocations.push(size*4);}}});return{api:module.exports,calls:()=>calls,allocations};}
++test('tagged far samples preserve collision, negative-boundary and zero-valued results',()=>{
++  const h=fresh(),seen=new Map();let pair;
++  for(let a=128;a<200&&!pair;a++)for(let b=200;b<400;b++){const slot=(a*131^b*521)&8191;if(seen.has(slot)){pair=[seen.get(slot),[a,b]];break;}seen.set(slot,[a,b]);}
++  assert.ok(pair);for(const point of [...pair,pair[0],[-512,-512],[511,511],[-512.25,-512.25],[511.25,511.25]]){const[x,z]=point;assert.equal(h.api.noise(x+.125,z+.125),originalNoise(x+.125,z+.125));}
++  const z=fresh(true);assert.equal(z.api.noise(150.25,200.25),0);assert.equal(z.calls(),4);assert.equal(z.api.noise(150.25,200.25),0);assert.equal(z.calls(),4);
++});
++test('out-of-range samples retain uncached evaluation and storage remains bounded',()=>{
++  const h=fresh();for(let i=0;i<2;i++)assert.equal(h.api.noise(1000.25,-1000.25),originalNoise(1000.25,-1000.25));assert.equal(h.calls(),8);
++  for(let i=0;i<10000;i++)h.api.noise(i%900-450,(i*23)%900-450);
++  assert.deepEqual(h.allocations,[524288,65536,65536,32768]);
++});
++test('actual balanced terrain heights retain every double while reducing sine work',()=>{
++  const h=fresh(),g=new T.PlaneGeometry(300,300,192,192);g.rotateX(-Math.PI/2);
++  for(let i=0;i<g.attributes.position.count;i++){const p=g.attributes.position;let x=p.getX(i),z=p.getZ(i);x=Math.sign(x)*150*Math.pow(Math.abs(x)/150,1.6);z=Math.sign(z)*150*Math.pow(Math.abs(z)/150,1.6);assert.equal(h.api.heightAt(x,z),originalHeight(x,z));}
++  assert.ok(h.calls()<240000,'previous near-only cache used 307988 sine calls for this exact grid; current='+h.calls());
++});
