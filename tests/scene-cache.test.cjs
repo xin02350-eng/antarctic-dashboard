@@ -4,11 +4,11 @@ const vm=require('node:vm');
 const scope='https://example.test/polar/',hash=text=>crypto.createHash('sha256').update(text).digest('hex');
 const item=(url,body,kind='asset',text=false)=>({url,sha256:hash(body),bytes:Buffer.byteLength(body),kind,text});
 function harness(resources){
-  const stores=new Map(),calls=[],timers=new Map(),waits=[];let backend,sequence=0,activated=0,claimed=0;
+  const stores=new Map(),calls=[],timers=new Map(),waits=[],delays=[];let backend,sequence=0,activated=0,claimed=0;
   const caches={async keys(){return [...stores.keys()];},async delete(key){return stores.delete(key);},async open(name){if(!stores.has(name))stores.set(name,new Map());const data=stores.get(name);return {async match(key){return data.get(typeof key==='string'?key:key.url)?.clone();},async put(key,response){data.set(typeof key==='string'?key:key.url,response.clone());}};}};
-  const env={scope,caches,crypto:crypto.webcrypto,fetch:async(req,options)=>{calls.push({url:typeof req==='string'?req:req.url,options});return backend(req,options);},setTimeout(fn){timers.set(++sequence,fn);return sequence;},clearTimeout(id){timers.delete(id);},async skipWaiting(){activated++;},clients:{async claim(){claimed++;}}};
-  const config={version:'one',resources,navigationTimeout:2200};
-  return {env,config,calls,stores,timers,waits,event:{waitUntil(work){waits.push(work);}},backend(fn){backend=fn;},policy(version='one',next=resources){return create(env,{...config,version,resources:next});},state(){return {activated,claimed};}};
+  const env={scope,caches,crypto:crypto.webcrypto,fetch:async(req,options)=>{calls.push({url:typeof req==='string'?req:req.url,options});return backend(req,options);},setTimeout(fn,ms){delays.push(ms);timers.set(++sequence,fn);return sequence;},clearTimeout(id){timers.delete(id);},async skipWaiting(){activated++;},clients:{async claim(){claimed++;}}};
+  const config={version:'one',resources,navigationTimeout:1000};
+  return {env,config,calls,stores,timers,waits,delays,event:{waitUntil(work){waits.push(work);}},backend(fn){backend=fn;},policy(version='one',next=resources){return create(env,{...config,version,resources:next});},state(){return {activated,claimed};}};
 }
 
 test('static cache excludes observations, uploads, external URLs and unrelated paths',()=>{
@@ -132,6 +132,16 @@ test('activation discards its own retired alias when returning to an earlier rel
 });
 test('retirement copies only configured static revision keys, never foreign observation entries',async()=>{
   const entry=item('./expedition.html','old HTML','document'),h=harness([entry]),p=h.policy();h.backend(()=>new Response('old HTML'));await p.install();h.stores.get(p.name).set(scope+'data.json',new Response('unrelated readings'));h.backend(()=>new Response('new HTML'));await p.respond(new Request(scope+'expedition.html'),h.event);await Promise.all(h.waits);const retired=h.stores.get(p.name+':retired');assert.equal(retired.size,1);assert.ok(!retired.has(scope+'data.json'));
+});
+test('the shorter budget applies only to an existing verified entry and preserves its complete assets',async()=>{
+  const entry=item('./expedition.html','complete shell','document'),asset=item('./scene.webp','pixels'),h=harness([entry,asset]),p=h.policy();h.backend(req=>new Response(String(req).includes('scene.webp')?'pixels':'complete shell'));await p.install();let finish;h.backend(()=>new Promise(resolve=>finish=resolve));const reading=p.respond(new Request(scope+'expedition.html'),h.event);await new Promise(setImmediate);assert.deepEqual(h.delays,[1000]);[...h.timers.values()][0]();assert.equal(await(await reading).text(),'complete shell');assert.ok(h.stores.has(p.name));finish(new Response('complete shell'));await new Promise(setImmediate);h.backend(()=>{throw Error('offline');});assert.equal(await(await p.respond(new Request(scope+'scene.webp'),h.event)).text(),'pixels');
+});
+test('an uncached first request has no cached deadline and a fast origin response still wins',async()=>{
+  const entry=item('./expedition.html','current shell','document'),h=harness([entry]),p=h.policy();let finish;h.backend(()=>new Promise(resolve=>finish=resolve));const reading=p.respond(new Request(scope+'expedition.html'),h.event);await new Promise(setImmediate);assert.deepEqual(h.delays,[]);finish(new Response('current shell'));assert.equal(await(await reading).text(),'current shell');
+  h.backend(()=>new Response('current shell'));await p.install();h.backend(()=>new Response('current shell',{headers:{'X-Probe-Origin':'fresh'}}));const fresh=await p.respond(new Request(scope+'expedition.html'),h.event);assert.equal(fresh.headers.get('X-Probe-Origin'),'fresh');assert.equal(h.timers.size,0);
+});
+test('navigation behavior is part of the generated release identity without changing presentation resources',()=>{
+  const fast=generate(),previous=generate(undefined,{navigationTimeout:2200});assert.equal(fast.navigationTimeout,1000);assert.notEqual(fast.version,previous.version);assert.deepEqual(fast.resources,previous.resources);assert.ok(fast.code.includes('"navigationTimeout":1000'));for(const value of [0,-1,Infinity,NaN,10001])assert.throws(()=>generate(undefined,{navigationTimeout:value}),/navigation timeout/);
 });
 
 test('registration waits for a settled scene, remains optional and skips mobile/constrained connections',async()=>{
