@@ -29,3 +29,8 @@ test('browsers without idle callbacks still register only after eligible readine
 test('ready, degraded and unavailable scenes all permit optional caching once settled',()=>{
   for(const kind of ['field','earth'])for(const state of ['ready','degraded','unavailable']){const h=harness();h.scene(kind,state);h.api.ready();h.timer();h.runIdle();assert.equal(h.calls.length,1);}
 });
+
+test('degraded current-image transfers close every registration stage until they settle',()=>{
+  const h=harness();let pending=true;h.env.ExpeditionPreload={pending:view=>view==='dashboard'&&pending};h.scene('field','degraded');h.api.ready();assert.equal(h.timers.size,0);pending=false;h.api.ready();assert.equal(h.timers.size,1);pending=true;h.timer();assert.equal(h.idle.size,0);assert.equal(h.calls.length,0);
+  pending=false;h.api.ready();h.timer();pending=true;h.runIdle();assert.equal(h.calls.length,0);pending=false;h.api.ready();h.timer();h.runIdle();assert.equal(h.calls.length,1);
+});

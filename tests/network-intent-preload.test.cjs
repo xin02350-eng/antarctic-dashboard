@@ -76,3 +76,10 @@ test('older mouse browsers and unavailable optional preload support stay functio
   delete h.window.ExpeditionPreload;assert.doesNotThrow(()=>h.emit('focusin'));
   assert.equal(harness().listeners.mouseover,undefined,'modern browsers register no duplicate mouse handler');
 });
+
+test('current-scene pending hints settle on load or error without adding or repeating requests',async()=>{
+  const h=harness({entry:'dashboard'}),api=h.window.ExpeditionPreload;assert.equal(api.pending('dashboard'),true);assert.equal(api.pending('network'),false);assert.equal(api.pending('unknown'),false);
+  const count=h.links.length;let done=false;const settled=api.settled('dashboard').then(()=>{done=true;});api('dashboard');assert.equal(h.links.length,count);
+  h.links.slice(0,-1).forEach(link=>link.onload());await Promise.resolve();assert.equal(done,false);assert.equal(api.pending('dashboard'),true);h.links.at(-1).onerror();await settled;assert.equal(api.pending('dashboard'),false);assert.equal(done,true);
+  api('globe',true);assert.equal(api.pending('network'),true);assert.equal(api.pending('globe'),true);assert.equal(api.pending('dashboard'),false);h.links.slice(count).forEach(link=>link.onload());await api.settled('network');assert.equal(api.pending('globe'),false);
+});

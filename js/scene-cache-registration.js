@@ -8,7 +8,8 @@
       try{
         const frame=env.document.querySelector('.route-page:not([hidden]) .field-frame:not([hidden]),.route-page:not([hidden]) .earth-frame:not([hidden])');
         if(!frame)return env.document.querySelector('.route-page:not([hidden])')?.dataset.observationState!=='loading';
-        const host=frame.contentDocument?.getElementById(frame.classList.contains('earth-frame')?'earthViewport':'polarScene');
+        const earth=frame.classList.contains('earth-frame'),host=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene');
+        if(host?.dataset.readyState==='degraded'&&env.ExpeditionPreload?.pending?.(earth?'network':'dashboard')===true)return false;
         return ['ready','degraded','unavailable'].includes(host?.dataset.readyState);
       }catch(error){return false;}
     }

@@ -2,12 +2,14 @@
 window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.RUNTIME.js'; // runtime-preload:terrain
   /* Inline so selecting the critical lane never adds a blocking script request. */
   (function(){
-    const requested=new Map(),completed=new Map();
-    function preload(href,as,priority='high'){
+    const requested=new Map(),completed=new Map(),loading=new Set(),lanes=new Map();
+    const laneKey=view=>view==='globe'?'network':view;
+    function load(href,as,priority='high'){
       if(requested.has(href)){if(priority!=='low')requested.get(href).fetchPriority=priority;return completed.get(href);}
       const link=document.createElement('link');link.rel='preload';link.as=as;link.href=href;link.fetchPriority=priority;
       requested.set(href,link);
-      const ready=new Promise(resolve=>{link.onload=()=>resolve(true);link.onerror=()=>resolve(false);});completed.set(href,ready);
+      loading.add(href);
+      const ready=new Promise(resolve=>{link.onload=()=>{loading.delete(href);resolve(true);};link.onerror=()=>{loading.delete(href);resolve(false);};});completed.set(href,ready);
       if(as==='image')link.type='image/webp';document.head.appendChild(link);
       return ready;
     }
@@ -17,6 +19,8 @@ window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.RUNTIME.js'; // runt
       if(!window.matchMedia('(min-width:769px)').matches&&!['mobile','desktop'].includes(new URLSearchParams(location.search).get('client'))&&!window.ExpeditionClient?.mobile)return;
       const device=view==='dashboard',earth=['network','globe'].includes(view);
       if(!device&&!earth)return;
+      const key=laneKey(view),resources=lanes.get(key)||new Set();lanes.set(key,resources);
+      function preload(href,as,priority='high'){resources.add(href);return load(href,as,priority);}
       const priority=background?'low':'high';
       const pending=[preload('./assets/three.min.js','script',priority)];
       if(device)pending.push(preload('./assets/runtime/field.RUNTIME.js','script',priority)); // runtime-preload:field
@@ -37,5 +41,7 @@ window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.RUNTIME.js'; // runt
       if(!background)window.TerrainPreparation?.begin();
       return Promise.all(pending);
     };
+    window.ExpeditionPreload.pending=view=>[...(lanes.get(laneKey(view))||[])].some(href=>loading.has(href));
+    window.ExpeditionPreload.settled=view=>Promise.all(Array.from(lanes.get(laneKey(view))||[],href=>completed.get(href)));
     window.ExpeditionPreload(window.ExpeditionEntry?.view||new URLSearchParams(location.search).get('view')||'dashboard');
   })();

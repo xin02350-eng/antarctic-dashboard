@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PresentationPreload=api;})(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   function create(env,station){
-    const images=new Map(),attempts=new Map(),primed=new Set(),inflightScenes=new Set();let queued=null,settled=false,stopped=false,waiting=false,deadline=0;
+    const images=new Map(),attempts=new Map(),primed=new Set(),inflightScenes=new Set(),currentWaits=new Map();let queued=null,settled=false,stopped=false,waiting=false,deadline=0;
     function eligible(){const n=env.navigator||{};return !stopped&&!env.document.hidden&&!env.ExpeditionClient?.mobile&&!n.connection?.saveData&&!['slow-2g','2g'].includes(n.connection?.effectiveType);}
     function attempt(key,work){const now=Date.now();if(attempts.has(key)&&now-attempts.get(key)<10000)return;attempts.set(key,now);try{Promise.resolve(work()).catch(()=>{});}catch(error){}}
     function photos(node=station()){
@@ -21,11 +21,23 @@
       if(['dashboard','hardware'].includes(view))attempt('instrument',()=>env.ExpeditionPreload?.('dashboard',true));
       if(view==='hardware')photos(node);
     }
+    function waitCurrent(view){
+      if(currentWaits.has(view))return !!currentWaits.get(view);
+      try{
+        const work=env.ExpeditionPreload?.settled?.(view);if(!work||typeof work.then!=='function')return false;
+        currentWaits.set(view,work);
+        // One completion per scene also bounds stale or rejected optional hints.
+        const finish=()=>{if(currentWaits.get(view)!==work)return;currentWaits.set(view,null);if(!stopped){schedule();if(settled)env.SceneCache?.ready();}};
+        work.then(finish,finish);return true;
+      }catch(error){return false;}
+    }
     function visibleScene(){
       const frame=env.document.querySelector?.('.route-page:not([hidden]) .field-frame:not([hidden]),.route-page:not([hidden]) .earth-frame:not([hidden])');
       if(!frame){const page=env.document.querySelector?.('.route-page:not([hidden])');return {view:null,ready:page?.dataset.observationState!=='loading'};}
       const earth=frame.classList.contains('earth-frame');
-      try{const state=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene')?.dataset.readyState;return {view:earth?'network':'dashboard',ready:['ready','degraded','unavailable'].includes(state),complete:state==='ready'};}
+      try{const state=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene')?.dataset.readyState,view=earth?'network':'dashboard';let blocked=false;
+        try{blocked=state==='degraded'&&env.ExpeditionPreload?.pending?.(view)===true&&waitCurrent(view);}catch(error){}
+        return {view,ready:['ready','degraded','unavailable'].includes(state)&&!blocked,complete:state==='ready'};}
       catch(error){return {view:earth?'network':'dashboard',ready:false};}
     }
     function queue(work){
@@ -54,7 +66,7 @@
       queue(()=>{intent('sensors');primary(visibleScene().view==='network'?'dashboard':'network');photos();});
     }
     function ready(){settled=true;schedule();env.SceneCache?.ready();}
-    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();inflightScenes.clear();}
+    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();inflightScenes.clear();currentWaits.clear();}
     return {intent,ready,resume(){schedule();if(settled)env.SceneCache?.ready();},dispose};
   }
   return {create};
