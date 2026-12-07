@@ -26,6 +26,10 @@
   const constructionPhases=[];let constructionAudit=query.has('constructionAudit');
   if(parent!==window)try{constructionAudit=constructionAudit||new URLSearchParams(parent.location.search).has('constructionAudit')||parent.document.getElementById('sceneChainAudit')?.dataset.constructionAudit==='true';}catch(error){}
   if(constructionAudit){
+    Object.defineProperty(window,'EarthSphere',{configurable:true,set(api){
+      const wrapped={...api};wrapped.create=function(...args){const entry={phase:'EarthSphere.create',radius:args[1],start:performance.now()};constructionPhases.push(entry);try{return api.create.apply(this,args);}finally{entry.ms=performance.now()-entry.start;}};
+      Object.defineProperty(window,'EarthSphere',{value:wrapped,writable:true,configurable:true});
+    }});
     for(const [name,method] of [['PolarBatch','compact'],['PolarEnvironment','create'],['SceneTransforms','freeze']])Object.defineProperty(window,name,{configurable:true,set(api){
       const wrapped={...api};wrapped[method]=function(...args){const entry={phase:name+'.'+method,start:performance.now()};constructionPhases.push(entry);try{return api[method].apply(this,args);}finally{entry.ms=performance.now()-entry.start;}};
       Object.defineProperty(window,name,{value:wrapped,writable:true,configurable:true});

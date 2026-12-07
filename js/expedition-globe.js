@@ -73,13 +73,15 @@
   const material=new T.MeshPhongMaterial({color:0x112630,shininess:30,specular:0x04080a});
   // Match the previous globe's radius, tessellation and UV orientation exactly.
   // Routes and controls already belong to us; no second globe engine is needed.
-  const earth=new T.Group(),surface=new T.Mesh(new T.SphereGeometry(100,75,75),material);
+  const sphere=(radius,width,height)=>window.EarthSphere?.create?.(T,radius,width,height)||new T.SphereGeometry(radius,width,height);
+  const earth=new T.Group(),surface=new T.Mesh(sphere(100,75,75),material);
   surface.rotation.y=-Math.PI/2;earth.add(surface);scene.add(earth);
-  const rim=new T.Mesh(new T.SphereGeometry(100.7,96,64),new T.ShaderMaterial({
+  const rim=new T.Mesh(sphere(100.7,96,64),new T.ShaderMaterial({
     vertexShader:'varying vec3 n;varying vec3 eye;void main(){vec4 p=modelViewMatrix*vec4(position,1.0);n=normalize(normalMatrix*normal);eye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
     fragmentShader:'varying vec3 n;varying vec3 eye;void main(){float edge=1.0-max(0.0,dot(normalize(n),normalize(eye)));float veil=pow(edge,3.0)*0.08;float line=pow(edge,12.0)*0.52;vec3 ice=mix(vec3(0.20,0.46,0.68),vec3(0.73,0.89,1.0),pow(edge,6.0));gl_FragColor=vec4(ice,veil+line);}',
     transparent:true,depthWrite:false,blending:T.AdditiveBlending
   }));earth.add(rim);
+  viewport.dataset.sphereSource=window.EarthSphere?.owns?.(surface.geometry)&&window.EarthSphere.owns(rim.geometry)?'buffered':'native';
   function point(lat,lng,r=101){const a=lat*Math.PI/180,b=lng*Math.PI/180;return new T.Vector3(r*Math.cos(a)*Math.sin(b),r*Math.sin(a),r*Math.cos(a)*Math.cos(b));}
   const locations=N.nodes,labels=[],beacons=[],visibleLabels=[];
   function markerMarkup(p){return `<small>${p.code}</small><b>${p[en?'en':'zh']}</b><em>${Math.abs(p.lat).toFixed(2)}°${p.lat<0?'S':'N'} / ${p.lng.toFixed(2)}°E</em>`;}

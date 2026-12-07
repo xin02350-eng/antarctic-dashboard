@@ -56,6 +56,7 @@ const SOURCE_GROUPS = Object.freeze({
     'js/scene-transforms.js',
     'js/earth-network.js',
     'js/earth-surface.js',
+    'js/earth-sphere.js',
     'js/expedition-globe.js'
   ])
 });
