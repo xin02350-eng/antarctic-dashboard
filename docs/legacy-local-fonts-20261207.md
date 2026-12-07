@@ -38,4 +38,10 @@ The retained emergency jsDelivr library fallback and original external map tiles
 
 ## Published acceptance
 
-Pending release verification.
+Feature `91d36a1b9068e73ead66871a62a5914e67a5a9a4` was published with follow-up `1fd82cdfcf36d4bed64982b5a6f2bcf3329df6ee`, which preserves upstream OFL whitespace through a narrowly scoped vendor-license Git attribute. The original license bytes remain unchanged. The follow-up's Pages run was cancelled by the newer observation update, not retried. Descendant `0864bcea5be173dd49e9a471ccdfbec77cdcee6f` deployed successfully in Pages run `47756799071`, job `146421997965`; every verification, artifact and deployment step succeeded.
+
+Public HTTP checks matched the local legacy entry, both active CSS variants and package manifest (normalizing text line endings), plus the full binary SHA-256 of ten sampled WOFF2 files, two from each family. In the live 640 x 900 desktop window, the real selector requested the same-origin `modern.css` and activated `media=all`. Actual English/Chinese language buttons remained functional. Loaded English heading widths matched the healthy local reference: 228.45834350585935 and 405.8020935058594 CSS pixels, using the unchanged Noto families/weights; Chinese retained the LXGW stack.
+
+The live modern Mission page reached its visible scene state and showed current observations. Navigating through the actual Network link and back preserved the existing frame URLs (`v=20261207q`), headers, chart and station data. The app still loaded `app.cf4477289365.js`. This is a navigation smoke check, not a new FPS benchmark or rendered-model pixel comparison. One source-less MutationObserver diagnostic also seen in earlier browser controls remained recorded; this check does not establish its origin or claim an empty browser console.
+
+The loopback probe process was stopped, temporary viewport overrides reset and QA tabs closed. No production diagnostics, data changes, mobile/APK changes or alternate hosting settings were introduced.
