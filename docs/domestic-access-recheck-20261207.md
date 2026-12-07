@@ -47,3 +47,9 @@ This corroborates the two submitted project paths, rather than the bare-host 404
 The currently delivered frontend remains the last verified 451-test release, with exact full-quality model/sphere output and normal view controls. This round changes only diagnostic records. No domestic node or independent origin has been silently connected.
 
 The first HTML connection still varies across the observed paths. If that initial connection cannot be established, the origin's JavaScript/preloads cannot run, and a new browser has no prior same-origin service-worker cache to fall back on. Existing cached presentations improve repeat visits but cannot guarantee an uncached first visit on every network. The missing existing Worker public address/account read access remains the concrete dependency for the second-origin comparison; no host/domain purchase is authorized by this audit. All temporary tabs were closed and no test process or browser override remains pending.
+
+## Published evidence acceptance
+
+Audit `e83a2655` and byte-preservation fix `4f9f65a7` merged current observations and were published as `cdbcc6d02b529f18875d2b2a220c352ea69ba148`. The scoped attribute change triggered Pages run `47826566616`, job `146654329235`; every required verification, feed-generation, artifact and deployment step succeeded. Transient status-read TLS failures were retried against the same head/run, without restarting deployment.
+
+All four CSVs downloaded from the public Pages deployment match their recorded original byte hashes, including the restored prior-day exports. The canonical entry, static worker and all four runtime files also match the unchanged local frontend bytes. No new visual/performance release is implied by this diagnostics publication; the last 451-test frontend remains intact. There is no pending browser takeover, probe task or local process.
