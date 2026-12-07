@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.95d3a88d8a91.js",
-      "src": "./assets/runtime/app.95d3a88d8a91.js",
-      "url": "./assets/runtime/app.95d3a88d8a91.js",
-      "sha256": "95d3a88d8a91a5476e6f6a65da3a2ff8ea23003b75bd82547c1155986bd8114d",
+      "file": "assets/runtime/app.09bd77dc939c.js",
+      "src": "./assets/runtime/app.09bd77dc939c.js",
+      "url": "./assets/runtime/app.09bd77dc939c.js",
+      "sha256": "09bd77dc939c93cf2cf8c6bb58966184239b4a98b39c6cc6caa64a46741203a1",
       "bytes": 140248,
-      "gzipBytes": 43866,
+      "gzipBytes": 43867,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,7 +89,7 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "cbfd51eabecf8aaa15ecfaa05fbf944b776a50e57b4b6ab0b65488b478b57aef",
+          "sha256": "22d4c485ec3a499b0cb9cb305f5e029f6916da354297dab58dc539e7c2916a98",
           "bytes": 61203
         }
       ]
@@ -195,12 +195,12 @@
       ]
     },
     "earth": {
-      "file": "assets/runtime/earth.1b4ad073c19d.js",
-      "src": "./assets/runtime/earth.1b4ad073c19d.js",
-      "url": "./assets/runtime/earth.1b4ad073c19d.js",
-      "sha256": "1b4ad073c19dd020cadbb64ec7fb4d2b1b75fc0aeba3ca3d36c106ee05dfb2e8",
-      "bytes": 48190,
-      "gzipBytes": 15334,
+      "file": "assets/runtime/earth.8bfeed8eea31.js",
+      "src": "./assets/runtime/earth.8bfeed8eea31.js",
+      "url": "./assets/runtime/earth.8bfeed8eea31.js",
+      "sha256": "8bfeed8eea3159f9d69a61e74fefdff73252566ed8858aa2e8e1d25ba0c7f6b3",
+      "bytes": 48374,
+      "gzipBytes": 15399,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -244,8 +244,8 @@
         },
         {
           "file": "js/expedition-globe.js",
-          "sha256": "b5d028c37fd89162aa39c8133674f796fd11b388ec9aadcff2cba8a43705f5e0",
-          "bytes": 30756
+          "sha256": "773bef60736cf280ce7c5080138709fd2a6a52488be5499bd34c28d96844dbcc",
+          "bytes": 30967
         }
       ]
     }
@@ -264,8 +264,8 @@
       "file": "js/scene-preload.js",
       "sourceSha256": "e1eae1bb5a4ef68bf6f819aba3b6d786ccc8c3e97422908af25fed92146d87a4",
       "sourceBytes": 3652,
-      "resolvedSha256": "50107ff9a8debfe9834c2db46935363c685f8bed0d87da064c941a06b4d8b99d",
-      "outputSha256": "7230cee527c0f69dc5235e9b4bc61bdf448f5d6d2c1f4c15c5a1f9dd369f78a6",
+      "resolvedSha256": "f00e60523140cf876decb6aa18e08dda768ea450b2afe5dbd80ef5690ea92a45",
+      "outputSha256": "ab6bf899fd53016c2d15528161fc5ebe3b0afda8f9d5f4a0cee75ce46bb4919f",
       "outputBytes": 2530,
       "classic": false
     },

@@ -23,7 +23,7 @@ async function flush(){await new Promise(setImmediate);await new Promise(setImme
 
 function createEarthHarness(options={}){
   let now=0,sequence=0,rectVisible=options.frameVisible!==false,contextLost=false,renderError=!!options.renderError,intersection,observerDisconnects=0,tier=options.initialTier||'balanced';
-  const frames=new Map(),timers=new Map(),messages=[],compiles=[],renders=[],paints=[],textures=[],requests=[],resets=[],constructions=[],releases=new Map();
+  const frames=new Map(),timers=new Map(),messages=[],compiles=[],renders=[],paints=[],textures=[],requests=[],resets=[],constructions=[],releases=new Map(),failedGeography=new Set();
   const elements=Object.fromEntries(['earthViewport','earthLabels','globeFallback','globeStatus'].map(id=>[id,target({id})]));
   const buttons=['network','polar'].map((view,i)=>target({dataset:{earthView:view,zh:['网络视角','南极视角'][i],en:['Network','Antarctica'][i]}}));
   const root=target(),document=target({hidden:!!options.documentHidden,documentElement:root,
@@ -71,13 +71,13 @@ function createEarthHarness(options={}){
   const recoveredLibrary=window.THREE;if(options.libraryMissing){window.DMSSceneRecovery=true;window.THREE=undefined;}
   if(options.observer)window.IntersectionObserver=class{constructor(callback){intersection=callback;}observe(){}disconnect(){observerDisconnects++;}};
   function fetch(url,init={}){
-    const pending=deferred(),name=String(url).split('/').pop().replace(/\.json$/,'');
-    const request={url,name,signal:init.signal,resolve(value){pending.resolve({ok:true,json:async()=>value});},reject(){pending.reject(new Error('Geography unavailable'));}};
+    const pending=deferred(),name=String(url).split('/').pop().replace(/\.json$/,'').replace(/^surface-/,'');
+    const request={url,name,signal:init.signal,resolve(value){pending.resolve({ok:true,json:async()=>value});},reject(){pending.reject(new Error('Geography unavailable'));},httpError(){pending.resolve({ok:false});},badJSON(){pending.resolve({ok:true,json:async()=>{throw new SyntaxError('Invalid geography JSON');}});}};
     if(init.signal){if(init.signal.aborted)pending.reject(new Error('Aborted'));else init.signal.addEventListener('abort',()=>pending.reject(new Error('Aborted')),{once:true});}
-    requests.push(request);return pending.promise;
+    requests.push(request);if(failedGeography.has(name))request.reject();return pending.promise;
   }
   const context={window,document,parent:window.parent,location:window.location,history,URL,URLSearchParams,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
-    EarthSurface:surface,performance:{now:()=>now},matchMedia:window.matchMedia,AbortController,fetch,
+    EarthSurface:surface,performance:{now:()=>now},matchMedia:window.matchMedia,AbortController:options.abortMissing?undefined:AbortController,fetch,
     requestAnimationFrame(callback){const id=++sequence;frames.set(id,callback);return id;},cancelAnimationFrame(id){frames.delete(id);},
     setTimeout(callback,delay){const id=++sequence;timers.set(id,{callback,delay});return id;},clearTimeout(id){timers.delete(id);}};
   vm.runInNewContext(options.source||fs.readFileSync(sourcePath,'utf8'),context,{filename:'js/expedition-globe.js'});
@@ -92,7 +92,7 @@ function createEarthHarness(options={}){
     hidden(value){document.hidden=value;parent.document.hidden=value;document.dispatch('visibilitychange');},
     frame(step=16){const next=frames.entries().next().value;if(!next)return false;frames.delete(next[0]);now+=step;next[1](now);return true;},
     timer(delay){const next=[...timers].find(([,value])=>value.delay===delay);if(!next)throw Error('Timer not pending: '+delay);timers.delete(next[0]);now+=delay;next[1].callback();},
-    resolveGeo(name,value){geo(name).resolve(value);},rejectGeo(name){geo(name).reject();},
+    resolveGeo(name,value){geo(name).resolve(value);},rejectGeo(name){failedGeography.add(name);requests.filter(request=>request.name===name).forEach(request=>request.reject());},
     loseContext(){contextLost=true;renderer.domElement.dispatch('webglcontextlost');},
     restoreContext(){contextLost=false;renderer.domElement.dispatch('webglcontextrestored');},
     pagehide(persisted=false){window.dispatch('pagehide',{persisted});},pageshow(){window.dispatch('pageshow');},

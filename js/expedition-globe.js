@@ -265,8 +265,12 @@
     // complete response may refine this bounded preview, but never replace a
     // successfully loaded lossless precompiled surface.
     geographyDeadline=delay(()=>{previewed=true;paintGeography();},2500);
+    async function readGeography(name){
+      for(const prefix of ['surface-',''])try{const r=await fetch('./assets/geo/'+prefix+name+'.json',abort?{signal:abort.signal}:{});if(!r.ok)throw Error('geography');return await r.json();}
+      catch(error){if(!prefix||disposed||abort?.signal.aborted)throw error;}
+    }
     Promise.all(['countries','geolines','rivers'].map(async name=>{
-      try{const r=await fetch('./assets/geo/'+name+'.json',abort?{signal:abort.signal}:{});if(!r.ok)throw Error('geography');geography[name]=await r.json();if(geography[name])revision++;if(previewed&&name==='countries')paintGeography();}
+      try{geography[name]=await readGeography(name);if(geography[name])revision++;if(previewed&&name==='countries')paintGeography();}
       catch(e){geography[name]=null;}
     })).then(()=>{clearDelay(geographyDeadline);geographyDeadline=0;if(!previewed||Object.values(geography).some(Boolean))paintGeography();});
   }

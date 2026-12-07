@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "generator": "scripts/build-earth-geography.cjs",
+  "normalization": "UTF-8 without BOM; LF line endings",
+  "purpose": "Earth fallback painting only; original datasets are retained. Geometry, feature order and country fill codes are unchanged.",
+  "renderer": {
+    "file": "js/earth-surface.js",
+    "sha256": "5c8a51debcf24f18bcbd96e1bf821557ae7531cd638aa20cff56be40fb429876"
+  },
+  "datasets": [
+    {
+      "name": "countries",
+      "source": {
+        "file": "assets/geo/countries.json",
+        "sha256": "6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f",
+        "bytes": 838726,
+        "gzipBytes": 208316
+      },
+      "output": {
+        "file": "assets/geo/surface-countries.json",
+        "sha256": "8f34a9ea2f662be05d698bc297923d245f4a5bfde7c814cf62769d7e8d022d10",
+        "bytes": 259851,
+        "gzipBytes": 93351
+      },
+      "features": 177
+    },
+    {
+      "name": "geolines",
+      "source": {
+        "file": "assets/geo/geolines.json",
+        "sha256": "c09c7883df618dfefb56fb37c349fedb38e7f926d5eb85d11648f33c8bdf5fbf",
+        "bytes": 60565,
+        "gzipBytes": 15082
+      },
+      "output": {
+        "file": "assets/geo/surface-geolines.json",
+        "sha256": "6693ffc77e0be60c9c3ddbdea53fe123a5c23276434d83c5cf32cc0faea65f23",
+        "bytes": 54770,
+        "gzipBytes": 11861
+      },
+      "features": 6
+    },
+    {
+      "name": "rivers",
+      "source": {
+        "file": "assets/geo/rivers.json",
+        "sha256": "55aa4497405afc07cdc931b7fbe062c4d6693ba2a550c0d24899953f5d507c8d",
+        "bytes": 38087,
+        "gzipBytes": 15117
+      },
+      "output": {
+        "file": "assets/geo/surface-rivers.json",
+        "sha256": "37dcefd5c15b3658bdb5953f219ebaccd16662419475972111ac21a4ee832eef",
+        "bytes": 27816,
+        "gzipBytes": 11502
+      },
+      "features": 13
+    }
+  ]
+}
