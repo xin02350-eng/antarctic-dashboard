@@ -46,4 +46,6 @@ No server, domain, alternate host, proxy/VPN setting, visible copy or observatio
 
 ## Published acceptance
 
-Pending release verification.
+Feature `924dd95b` merged current observations and was published as `e410880efc8521635eb1a6f0dc8f4c5b0eb424c7`. Pages run `47739845243`, job `146368293929`, completed every verification, feed, artifact and deployment step successfully. Public app, Field and Earth responses matched their complete manifest SHA-256; entry, both frame documents and worker matched local normalized release content.
+
+Live Chromium loaded all three current runtime hashes, reached ready Network and ready/full-quality Mission with ready branding and modern-context eligibility, then returned to ready Network. Captured public-page errors were empty. All local probe processes stopped, browser emulation overrides were reset and temporary QA tabs closed. No diagnostic code or shared test-asset rewrite is present in production.
