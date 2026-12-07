@@ -45,3 +45,13 @@ A prior offline SVG transport experiment reduced gzip size to318,589bytes, or229
 The local-only generator/probe scripts retain this investigation without storing or publishing generated SVGs. Reproduce with node scripts/generate-earth-vector-probe.cjs tmp/earth-vector-probe, then node scripts/serve-earth-vector-probe.cjs tmp/earth-vector-probe and the printed measure button. Probe durations include readback/comparison/hash work and are not decoder benchmarks. This alternative was rejected in favor of equivalent input data with unchanged painting.
 
 All local servers stopped, temporary tabs closed and network/media overrides reset. No primary-checkout edits, purchased host/domain, alternate public origin, account/credential or proxy/VPN setting change occurred. The existing overseas-first-origin access boundary remains; the long-term goal stays active. Published acceptance follows below.
+
+## Published acceptance
+
+Feature `4076c99f` merged current observations and published as `4597e62f078454f97cd02ce22e75d872dfdc8dc4`. Pages run `47868137385`, job `146799945872`, completed every verification, feed, artifact and deployment step successfully, including the new geography generation/Canvas-equivalence checks. Initial public API TLS reads retried successfully against the same head/run; no deployment restart or security/network setting change was used.
+
+The public three compact datasets, geography manifest, three root documents, Earth frame, static worker, runtime manifest and four runtime files match complete normalized local hashes. Separate public HTTP gzip requests verified the largest dataset's actual encoded body: original countries.json **215,418bytes**, compact **95,452bytes**; both decoded to their exact source texts. The server's compression settings differ from the local level9 table, so these are separate wire measurements, not a public latency benchmark.
+
+Native public acceptance selected app `09bd77dc939c`, Earth frame 20261208a and runtime `8bfeed8eea31`. Earth reached ready with buffered geometry, its unchanged precompiled surface and balanced tier. Polar/network view controls worked; Mission reached ready/full quality with prepared terrain, branding and balanced tier. Returning to Network retained Earth's exact `1272.6`ms first-draw marker. Nanjing, Northeast/Harbin and Antarctica labels and the ready observation state were present. The captured error/warning list for this visit was empty. These are functional/reuse markers, not a public cold-load/FPS claim.
+
+The temporary acceptance tab closed. All probes remain stopped, with no browser override, authentication or takeover pending. The long-term optimization goal remains active.
