@@ -1,7 +1,7 @@
 /* Original blue-line Earth: isolated from data UI, one bounded render loop. */
 (function(){
   'use strict';
-  const T=window.THREE,N=window.EarthNetwork,q=new URLSearchParams(location.search);let en=q.get('lang')==='en';
+  let T=window.THREE;const N=window.EarthNetwork,q=new URLSearchParams(location.search);let en=q.get('lang')==='en';
   const fallback=document.getElementById('globeFallback'),status=document.getElementById('globeStatus'),tr=(zh,eng)=>en?eng:zh;
   function translateCopy(){document.documentElement.lang=en?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[en?'en':'zh']);}
   translateCopy();
@@ -24,11 +24,14 @@
   let initialized=false,waiting=false,bootPageActive=true,bootParentAllowed=true,bootDisposed=false,bootObserver;
   function startEarth(){
     if(initialized||bootDisposed||!bootPageActive||document.hidden||!bootParentAllowed||!frameBoundsVisible())return;
+    if(!T&&window.THREE)T=window.THREE;
+    if(window.DMSSceneRecovery&&(!T||typeof T.WebGLRenderer!=='function')&&window.DMSSceneLibraryFailed!==true)return;
     initialized=true;stopWaiting();initializeEarth();
   }
   function stopWaiting(){
     bootObserver?.disconnect();if(!waiting)return;waiting=false;
     window.removeEventListener('message',bootVisibility);window.removeEventListener('resize',startEarth);
+    window.removeEventListener('dms:scene-library-state',startEarth);
     window.removeEventListener('pagehide',bootHide);window.removeEventListener('pageshow',bootShow);
     document.removeEventListener('visibilitychange',startEarth);
   }
@@ -45,6 +48,7 @@
   startEarth();
   if(!initialized){
     waiting=true;window.addEventListener('message',bootVisibility);window.addEventListener('resize',startEarth);
+    if(window.DMSSceneRecovery)window.addEventListener('dms:scene-library-state',startEarth);
     window.addEventListener('pagehide',bootHide);window.addEventListener('pageshow',bootShow);document.addEventListener('visibilitychange',startEarth);
     try{if(window.IntersectionObserver&&window.frameElement){bootObserver=new window.IntersectionObserver(startEarth);bootObserver.observe(window.frameElement);}}
     catch(error){/* Parent visibility messages remain available. */}

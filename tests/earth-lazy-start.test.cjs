@@ -25,3 +25,11 @@ test('intersection can wake a waiting Earth without parent messages, and disconn
 test('visible and standalone Earth retain synchronous initialization and optional hint failure fallback',()=>{
   for(const options of [{},{standalone:true},{boundsError:true}]){const h=createEarthHarness(options);assert.equal(h.constructions.length,1);assert.equal(h.compiles.length,1);h.primary().success();h.frame();assert.equal(h.elements.earthViewport.dataset.readyState,'ready');}
 });
+test('Earth waits for an absent library, then initializes once using the recovered namespace',()=>{
+  const h=createEarthHarness({libraryMissing:true});assert.equal(h.constructions.length,0);h.libraryReady();assert.equal(h.constructions.length,1);h.primary().success();h.frame();assert.equal(h.elements.earthViewport.dataset.readyState,'ready');h.libraryReady();assert.equal(h.constructions.length,1);
+});
+test('recovered libraries respect hidden/disposed ownership and terminal library failures settle existing fallback',()=>{
+  const hidden=createEarthHarness({libraryMissing:true,frameVisible:false});hidden.libraryReady();assert.equal(hidden.constructions.length,0);hidden.visibility(true);assert.equal(hidden.constructions.length,1);
+  const left=createEarthHarness({libraryMissing:true});left.pagehide();left.libraryReady();assert.equal(left.constructions.length,0);
+  const failed=createEarthHarness({libraryMissing:true});failed.libraryFailed();assert.equal(failed.constructions.length,0);assert.equal(failed.elements.earthViewport.dataset.readyState,'unavailable');assert.equal(failed.elements.globeFallback.hidden,false);
+});
