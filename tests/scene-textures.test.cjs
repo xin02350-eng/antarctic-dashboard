@@ -4,11 +4,12 @@ const {create}=require('../js/scene-textures.js');
 const flush=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};}
 function harness(options={}){
-  const fetches=[],original=[],calls=[],images=[],success=[],errors=[],timers=new Map(),pendingImage=deferred(),pendingFetch=deferred(),pendingProbes=[],managerCalls=[];let sequence=0;
-  function bitmap(data,width=2,height=2){const image={data,width,height,closed:0,close(){this.closed++;}};images.push(image);return image;}
+  const fetches=[],original=[],calls=[],images=[],success=[],errors=[],offscreenDraws=[],timers=new Map(),pendingImage=deferred(),pendingFetch=deferred(),pendingProbes=[],managerCalls=[];let sequence=0;
+  class TestBitmap{}
+  function bitmap(data,width=2,height=2){const image=Object.assign(options.foreignBitmap&&!data?{}:new TestBitmap(),{data,width,height,closed:0,close(){this.closed++;}});images.push(image);return image;}
   const env={document:{hidden:!!options.hidden,documentElement:{dataset:{client:options.mobile?'mobile':'desktop'}},createElement(){let drawn,pixels;return {toBlob(callback){callback(pixels);},getContext:()=>({putImageData(image){pixels=image;},clearRect(){},drawImage(image){drawn=image;},getImageData:()=>({data:drawn.data})})};}},
     location:{origin:'https://example.test',search:''},frameElement:options.offscreen?{getBoundingClientRect:()=>({width:0,height:0,bottom:0,top:0})}:null,parent:options.parent||{innerHeight:900},
-    ImageData:class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;this.probe=true;}},AbortController,
+    ImageBitmap:TestBitmap,ImageData:class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;this.probe=true;}},AbortController,
     setTimeout(callback,ms){timers.set(++sequence,{callback,ms});return sequence;},clearTimeout(id){timers.delete(id);},
     fetch(url,init){fetches.push({url,init});if(options.fetchThrow)throw Error('Network unavailable');if(options.fetchReject)return Promise.reject(Error('Network rejected'));if(options.pendingFetch)return pendingFetch.promise;return Promise.resolve({ok:true,type:'basic',blob:async()=>({blob:true})});},
     createImageBitmap(source,settings){calls.push({source,settings});if(source.probe){
@@ -18,14 +19,16 @@ function harness(options={}){
       return Promise.resolve(image);
     }
     if(options.bitmapThrow)throw Error('Bitmap creation unavailable');if(options.bitmapReject)return Promise.reject(Error('Bitmap decode unavailable'));
-    if(options.bitmapPending)return pendingImage.promise;return Promise.resolve(bitmap(null,1254,1254));}
+    if(options.bitmapPending)return pendingImage.promise;return Promise.resolve(bitmap(null,options.bitmapWidth??1254,options.bitmapHeight??1254));}
   };
   if(options.missingBitmap)delete env.createImageBitmap;
+  if(options.missingBitmapType)delete env.ImageBitmap;
+  if(options.offscreenBitmap)env.OffscreenCanvas=class{constructor(width,height){this.width=width;this.height=height;}getContext(){if(options.offscreenNoContext)return null;return {drawImage(image){offscreenDraws.push(image);if(options.offscreenError)throw Error('Unsupported offscreen bitmap');}};}};
   const loader={path:options.path||'',withCredentials:false,requestHeader:{},manager:{resolveURL:url=>url,itemStart:url=>managerCalls.push(['start',url]),itemEnd:url=>managerCalls.push(['end',url])},
     load(url,onLoad,progress,onError){const texture=new T.Texture();original.push({url,onLoad,onError,texture});return texture;}};
-  const api=(options.factory||create)(env),three={...T,REVISION:options.revision||'128'},renderer={capabilities:{isWebGL2:options.webgl2!==false}};
-  const load=()=>api.load(three,renderer,loader,'./texture.webp',texture=>success.push(texture),error=>errors.push(error));
-  return {env,api,load,fetches,original,calls,images,success,errors,timers,pendingFetch,pendingImage,pendingProbes,managerCalls,
+  const api=(options.factory||create)(env),three={...T,REVISION:options.revision||'128'},renderer={capabilities:{isWebGL2:options.webgl2!==false,maxTextureSize:options.maxTextureSize??16384},getContext:()=>({isContextLost:()=>!!options.contextLost})};
+  const load=()=>api.load(three,renderer,loader,'./texture.webp',texture=>success.push(texture),error=>errors.push(error),options.legacyResize?{allowWebGL1Resize:true}:undefined);
+  return {env,api,load,fetches,original,calls,images,success,errors,offscreenDraws,timers,pendingFetch,pendingImage,pendingProbes,managerCalls,
     bitmap,fire(ms){const item=[...timers].find(([,task])=>task.ms===ms);assert.ok(item,'pending timer '+ms);timers.delete(item[0]);item[1].callback();},
     originalSuccess(index=0){const request=original[index];request.texture.image={kind:'original'};request.texture.needsUpdate=true;request.onLoad(request.texture);},originalError(){original[0].onError(Error('Original failed'));}};
 }
@@ -40,7 +43,7 @@ test('bitmap path preserves texture identity, sampler state, dimensions and conf
 test('default flipped textures and premultiplied callers configure bitmap creation rather than changing the sampler',async()=>{
   const h=harness(),texture=h.load();texture.premultiplyAlpha=true;await flush();assert.equal(h.calls.find(call=>call.source.blob).settings.imageOrientation,'flipY');assert.equal(h.calls.find(call=>call.source.blob).settings.premultiplyAlpha,'premultiply');
 });
-test('older runtimes, WebGL1, mobile, hidden frames and missing APIs retain the exact original loader',()=>{
+test('older runtimes, unopted WebGL1, mobile, hidden frames and missing APIs retain the exact original loader',()=>{
   for(const options of [{revision:'129'},{webgl2:false},{mobile:true},{hidden:true},{offscreen:true},{missingBitmap:true},{path:'./custom/'}]){
     const h=harness(options),texture=h.load();assert.equal(h.original.length,1);assert.equal(texture,h.original[0].texture);assert.equal(h.fetches.length,0);assert.equal(h.calls.length,0);
   }
@@ -86,6 +89,26 @@ test('anonymous native wrappers and unknown proof versions cannot bypass local v
 test('a cached proof never overrides runtime, graphics, visibility, mobile or custom-loader eligibility',()=>{
   const parent=appParent(),factory=nativeFactory();parent.DMSBitmapProof='red-blue-png-orientation-v1\nfunction createImageBitmap() { [native code] }';
   for(const options of [{revision:'129'},{webgl2:false},{mobile:true},{hidden:true},{offscreen:true},{path:'./custom/'}]){const h=harness({...options,parent,factory});h.load();assert.equal(h.original.length,1);assert.equal(h.fetches.length,0);assert.equal(h.calls.length,0);}
+});
+test('opted-in WebGL1 resize sources remain unflipped until the original canvas upload and retain caller flags',async()=>{
+  const h=harness({webgl2:false,legacyResize:true,offscreenBitmap:true}),texture=h.load();texture.repeat.set(23,31);texture.wrapS=T.RepeatWrapping;await flush();
+  assert.equal(h.original.length,0);assert.equal(h.success[0],texture);assert.equal(texture.flipY,true);assert.equal(texture.wrapS,T.RepeatWrapping);assert.deepEqual(texture.repeat.toArray(),[23,31]);assert.equal(h.calls.find(c=>c.source.blob).settings.imageOrientation,'none');assert.equal(h.offscreenDraws.length,1);
+  const paint=[];h.api.paint(texture,{drawImage:()=>paint.push('draw'),save:()=>paint.push('save')},512,256);assert.deepEqual(paint,['draw']);h.load();await flush();assert.equal(h.offscreenDraws.length,1,'one local offscreen type check is enough');
+});
+test('WebGL1 inputs that will not be resized retain native image loading instead of a wrong upload orientation',async()=>{
+  for(const mode of ['powerOfTwo','linear','mipmaps','foreign','lost']){const h=harness({webgl2:false,legacyResize:true,bitmapWidth:mode==='powerOfTwo'?1024:1254,bitmapHeight:mode==='powerOfTwo'?1024:1254,foreignBitmap:mode==='foreign',contextLost:mode==='lost'}),texture=h.load();
+    if(mode==='linear'){texture.minFilter=T.LinearFilter;texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping;}if(mode==='mipmaps')texture.mipmaps=[{}];await flush();assert.equal(h.original.length,1,mode);assert.ok(h.images.filter(i=>!i.data).every(i=>i.closed===1));h.originalSuccess();assert.equal(h.success[0],texture);assert.equal(texture.flipY,true);
+  }
+});
+test('oversized power-of-two sources can retain the native resize route, while unknown limits and classes cannot opt in',async()=>{
+  const resized=harness({webgl2:false,legacyResize:true,maxTextureSize:512,bitmapWidth:1024,bitmapHeight:1024});resized.load();await flush();assert.equal(resized.original.length,0);assert.equal(resized.success.length,1);
+  for(const options of [{maxTextureSize:0},{maxTextureSize:NaN},{maxTextureSize:Infinity},{missingBitmapType:true},{mobile:true},{hidden:true}]){const h=harness({webgl2:false,legacyResize:true,...options});h.load();assert.equal(h.original.length,1);assert.equal(h.fetches.length,0);}
+});
+test('failed offscreen bitmap acceptance falls back without repeating the optional check or leaking images',async()=>{
+  for(const options of [{offscreenError:true},{offscreenNoContext:true}]){const h=harness({webgl2:false,legacyResize:true,offscreenBitmap:true,...options});h.load();await flush();assert.equal(h.original.length,1);assert.ok(h.images.filter(i=>!i.data).every(i=>i.closed===1));if(options.offscreenNoContext)assert.equal(h.fetches.length,0);h.load();await flush();assert.equal(h.original.length,2);assert.ok(h.offscreenDraws.length<=1);}
+});
+test('hidden or disposed legacy completions cannot start offscreen preparation and late bitmaps close once',async()=>{
+  for(const dispose of [false,true]){const h=harness({webgl2:false,legacyResize:true,offscreenBitmap:true,bitmapPending:true}),texture=h.load();await flush();if(dispose)texture.dispose();else h.env.document.hidden=true;const late=h.bitmap(null,1254,1254);h.pendingImage.resolve(late);await flush();assert.equal(late.closed,1);assert.equal(h.offscreenDraws.length,0);assert.equal(h.original.length,dispose?0:1);}
 });
 test('probe rejection releases successful probe images without starting an image bitmap',async()=>{
   const h=harness({probeReject:true});h.load();await flush();assert.equal(h.original.length,1);assert.ok(h.images.filter(image=>image.data&&image.data[0]===255).every(image=>image.closed===1));

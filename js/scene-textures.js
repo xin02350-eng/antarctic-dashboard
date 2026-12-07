@@ -2,7 +2,28 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.SceneTextures=api.create(root);})(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   function create(env){
-    let support;const inverted=new WeakSet();
+    let support,legacyResizeSupport,legacyResizeTarget;const inverted=new WeakSet();
+    function legacyBackendAvailable(){
+      if(legacyResizeSupport!==undefined)return legacyResizeSupport;
+      if(typeof env.OffscreenCanvas!=='function'||legacyResizeTarget)return true;
+      try{const canvas=new env.OffscreenCanvas(1,1),context=canvas.getContext('2d');if(!context)return legacyResizeSupport=false;legacyResizeTarget={canvas,context};return true;}
+      catch(error){return legacyResizeSupport=false;}
+    }
+    function legacyImageCanResize(T,renderer,texture,image){
+      try{
+        if(!(image instanceof env.ImageBitmap)||texture.mipmaps.length||renderer.getContext?.().isContextLost?.())return false;
+        const powerOfTwo=value=>(value&(value-1))===0;
+        const needsPowerOfTwo=texture.wrapS!==T.ClampToEdgeWrapping||texture.wrapT!==T.ClampToEdgeWrapping||texture.minFilter!==T.NearestFilter&&texture.minFilter!==T.LinearFilter;
+        const resized=image.width>renderer.capabilities.maxTextureSize||image.height>renderer.capabilities.maxTextureSize||needsPowerOfTwo&&(!powerOfTwo(image.width)||!powerOfTwo(image.height));
+        if(!resized)return false;
+        if(typeof env.OffscreenCanvas!=='function')return true;
+        if(legacyResizeSupport!==undefined)return legacyResizeSupport;
+        if(!legacyBackendAvailable())return false;
+        const target=legacyResizeTarget;
+        try{target.context.drawImage(image,0,0,1,1);return legacyResizeSupport=true;}
+        finally{target.canvas.width=1;target.canvas.height=1;legacyResizeTarget=null;}
+      }catch(error){legacyResizeTarget=null;return legacyResizeSupport=false;}
+    }
     function sharedProof(){
       try{
         const owner=env.parent,signature=Function.prototype.toString.call(env.createImageBitmap);
@@ -51,9 +72,11 @@
       });
       return support;
     }
-    function load(T,renderer,loader,url,onLoad,onError){
+    function load(T,renderer,loader,url,onLoad,onError,options={}){
       const nativeLoad=()=>loader.load(url,onLoad,undefined,onError);
-      if(T.REVISION!=='128'||!renderer.capabilities?.isWebGL2||typeof env.fetch!=='function'||typeof env.createImageBitmap!=='function'||typeof env.ImageData!=='function'||!env.document?.createElement||typeof env.setTimeout!=='function'||typeof env.clearTimeout!=='function'||loader.path||loader.withCredentials||Object.keys(loader.requestHeader||{}).length||!visible())return nativeLoad();
+      const legacy=!renderer.capabilities?.isWebGL2,allowLegacy=options?.allowWebGL1Resize===true&&Number.isFinite(renderer.capabilities?.maxTextureSize)&&renderer.capabilities.maxTextureSize>0&&typeof env.ImageBitmap==='function';
+      if(T.REVISION!=='128'||legacy&&!allowLegacy||typeof env.fetch!=='function'||typeof env.createImageBitmap!=='function'||typeof env.ImageData!=='function'||!env.document?.createElement||typeof env.setTimeout!=='function'||typeof env.clearTimeout!=='function'||loader.path||loader.withCredentials||Object.keys(loader.requestHeader||{}).length||!visible())return nativeLoad();
+      if(legacy&&!legacyBackendAvailable())return nativeLoad();
       const texture=new T.Texture(),abort=typeof env.AbortController==='function'?new env.AbortController():null;
       let phase='pending',disposed=false,bitmap,timer,managerEnded=false;
       const manager=loader.manager,resolved=manager?.resolveURL?manager.resolveURL(url):url;
@@ -78,12 +101,15 @@
         if(disposed||phase!=='pending')return;
         if(!available||!visible()){fallback();return;}
         timer=env.setTimeout(fallback,1000);
-        let preparation;const flipped=texture.flipY;
+        // r128's GL1 resize converts the source to a canvas, so
+        // preserve its ordinary upload flip instead of baking it into the bitmap.
+        let preparation;const flipped=!legacy&&texture.flipY;
         try{preparation=env.createImageBitmap(blob,{imageOrientation:flipped?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});}
         catch(error){fallback();return;}
         Promise.resolve(preparation).then(image=>{
           if(disposed||phase!=='pending'){image.close();return;}
           if(!image.width||!image.height){image.close();fallback();return;}
+          if(legacy&&(!visible()||!legacyImageCanResize(T,renderer,texture,image))){image.close();fallback();return;}
           clear();bitmap=image;if(flipped)inverted.add(texture);texture.image=image;texture.needsUpdate=true;phase='ready';complete();
         },fallback);
       },fallback);
