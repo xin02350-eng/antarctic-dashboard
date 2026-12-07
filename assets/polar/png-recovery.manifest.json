@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "4aa86db08e03211e79fa4dd0b737b2812e02f864",
+  "encoder": {
+    "name": "Pillow",
+    "version": "12.3.0",
+    "format": "PNG",
+    "optimize": true,
+    "compressLevel": 9
+  },
+  "provenance": "Derived pixel-identical delivery copies. Original signed PNGs remain in sourceCommit; caBX signatures are not copied to re-encoded files.",
+  "images": [
+    {
+      "file": "assets/polar/antarctic-glacier-storm-v4.png",
+      "width": 1774,
+      "height": 887,
+      "rgbaSha256": "866453d43ea0803efc2cd6800489efe089a72289f0bebc2611acbec7fdd057c5",
+      "source": {
+        "bytes": 2387963,
+        "sha256": "3b6f8bf271bb74a4f3e8e2f584f2cbe620f5df3615e0b7f9e53cdad2a7a4eb6f"
+      },
+      "output": {
+        "bytes": 2270934,
+        "sha256": "267cfe4e1b6c7d8bcbcd02dbfbd53d7e0300f1e33ec74694ab01e447e9af1439"
+      }
+    },
+    {
+      "file": "assets/polar/compacted-snow-crust-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "rgbaSha256": "4d98a69c07b26030648fa3e2a571b2a7e25bd8f26cab9c750a11e624bb70aa8f",
+      "source": {
+        "bytes": 3077805,
+        "sha256": "306e636fa12cc338d31a193294c575ed58260b6dc81e1b55500660b8cf08cce8"
+      },
+      "output": {
+        "bytes": 2931603,
+        "sha256": "6da721cc0eb93fc199836ac226db23ad781b95e02fc656b620d03d894c2067b8"
+      }
+    },
+    {
+      "file": "assets/polar/wind-carved-snow-v1.png",
+      "width": 1254,
+      "height": 1254,
+      "rgbaSha256": "9663082353d915d585cad825eb6dca5edec2bbbe3380a644e0b87538d22752f6",
+      "source": {
+        "bytes": 3339006,
+        "sha256": "d5c1d7a025015cd160893c5209b5fed900cb1224143083adb4778976c39b4adf"
+      },
+      "output": {
+        "bytes": 3161636,
+        "sha256": "2c7b1badfb97ea066b1076e5d04e7451452ad5364007f93885c603915ba1396c"
+      }
+    }
+  ]
+}
