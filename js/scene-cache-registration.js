@@ -3,14 +3,22 @@
   'use strict';
   function create(env){
     let started=false;
+    function settled(){
+      if(typeof env.document.querySelector!=='function')return true;
+      try{
+        const frame=env.document.querySelector('.route-page:not([hidden]) .field-frame:not([hidden]),.route-page:not([hidden]) .earth-frame:not([hidden])');
+        if(!frame)return env.document.querySelector('.route-page:not([hidden])')?.dataset.observationState!=='loading';
+        const host=frame.contentDocument?.getElementById(frame.classList.contains('earth-frame')?'earthViewport':'polarScene');
+        return ['ready','degraded','unavailable'].includes(host?.dataset.readyState);
+      }catch(error){return false;}
+    }
+    function eligible(){const connection=env.navigator?.connection;return !env.document.hidden&&!env.ExpeditionClient?.mobile&&!!env.navigator?.serviceWorker&&env.isSecureContext&&!connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType)&&settled();}
     function ready(){
-      if(started||env.document.hidden||env.ExpeditionClient?.mobile||!env.navigator?.serviceWorker||!env.isSecureContext)return;
-      const connection=env.navigator.connection;
-      if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
+      if(started||!eligible())return;
       started=true;
       const state=value=>{if(env.document.documentElement)env.document.documentElement.dataset.sceneCache=value;};
       const register=()=>{
-        if(env.document.hidden){started=false;return;}
+        if(!eligible()){started=false;return;}
         state('preparing');
         env.navigator.serviceWorker.register('./scene-cache-worker.js',{scope:'./',updateViaCache:'none'}).then(registration=>{
           if(registration?.active)state('ready');
@@ -20,7 +28,7 @@
       };
       // Let the first scene switch and its low-priority preloads finish before
       // filling persistent storage. This work must not compete with the demo.
-      env.setTimeout(()=>{if(env.requestIdleCallback)env.requestIdleCallback(register,{timeout:5000});else register();},8000);
+      env.setTimeout(()=>{if(!eligible()){started=false;return;}if(env.requestIdleCallback)env.requestIdleCallback(register,{timeout:5000});else register();},8000);
     }
     return {ready};
   }
