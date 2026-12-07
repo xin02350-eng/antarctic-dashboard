@@ -3,6 +3,13 @@
   'use strict';
   function create(env){
     let support;const inverted=new WeakSet();
+    function sharedProof(){
+      try{
+        const owner=env.parent,signature=Function.prototype.toString.call(env.createImageBitmap);
+        if(!owner||owner===env||owner.location.origin!==env.location.origin||typeof owner.ExpeditionView?.render!=='function'||!/^\s*function\s+createImageBitmap\s*\([^)]*\)\s*\{\s*\[native code\]\s*\}\s*$/.test(signature))return null;
+        return {owner,key:'red-blue-png-orientation-v1\n'+signature};
+      }catch(error){return null;}
+    }
     function paint(texture,context,width,height){
       if(!inverted.has(texture)){context.drawImage(texture.image,0,0,width,height);return;}
       context.save();
@@ -16,9 +23,13 @@
     }
     function supported(){
       if(support)return support;
+      const shared=sharedProof();
+      // Retain only a positive primitive key in our own application parent. No
+      // child objects, promises or images may keep a discarded frame alive.
+      try{if(shared&&shared.owner.DMSBitmapProof===shared.key)return support=Promise.resolve(true);}catch(error){/* Verify locally if the parent cannot retain a proof. */}
       support=new Promise(resolve=>{
         let settled=false;const probes=[];
-        const finish=value=>{if(settled)return;settled=true;env.clearTimeout(timer);probes.forEach(bitmap=>bitmap.close());resolve(value);};
+        const finish=value=>{if(settled)return;settled=true;env.clearTimeout(timer);probes.forEach(bitmap=>bitmap.close());if(value&&shared)try{shared.owner.DMSBitmapProof=shared.key;}catch(error){/* Sharing is optional; local preparation remains valid. */}resolve(value);};
         const timer=env.setTimeout(()=>finish(false),750);
         try{
           const canvas=env.document.createElement('canvas');canvas.width=1;canvas.height=2;
