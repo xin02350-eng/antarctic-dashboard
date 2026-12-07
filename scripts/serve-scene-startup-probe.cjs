@@ -4,13 +4,13 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'..');
 const entries=['index.html','network.html','expedition.html','field-frame.html','globe-frame.html','observatory.html'];
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,failSnowWebp=false,appFailures=0,appFailureMode='status',threeFailures=0,fieldFailures=0,earthFailures=0,sceneRetryDelay=0,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0,sharedAssetBase=null,cacheWorker=false,injectAudit=true,fieldSurfaceDelay=0,terrainRuntimeDelay=0,blockTerrainWorkers=false,observationDelay=0}={}){
+function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,failSnowWebp=false,failPolarWebp=false,appFailures=0,appFailureMode='status',threeFailures=0,fieldFailures=0,earthFailures=0,sceneRetryDelay=0,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0,sharedAssetBase=null,cacheWorker=false,injectAudit=true,fieldSurfaceDelay=0,terrainRuntimeDelay=0,blockTerrainWorkers=false,observationDelay=0}={}){
   if(!/^[a-f0-9]{7,40}$/.test(before))throw Error('Use an explicit Git commit hash for --before.');
   if(!Number.isInteger(appFailures)||appFailures< -1||!['status','empty','syntax','runtime'].includes(appFailureMode))throw Error('Invalid app failure probe configuration.');
   if(sharedAssetBase!==null&&!/^\/run\d+\/$/.test(sharedAssetBase))throw Error('Shared assets must use a loopback run prefix.');
   if(cacheWorker&&(injectAudit||sharedAssetBase))throw Error('Real cache probes require unchanged entry bytes.');
   const audit=fs.readFileSync(path.join(root,'tests/fixtures/scene-chain-audit.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'tests/fixtures/scene-gpu-audit.js'),'utf8');
-  const baseline=new Map([...entries,'js/polar-scene.js','assets/geo/earth-surface-v1.webp',...(cacheWorker?['scene-cache-worker.js']:[])].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root})]));
+  const baseline=new Map([...entries,'js/polar-scene.js','assets/geo/earth-surface-v1.webp',...['antarctic-glacier-storm-v4','compacted-snow-crust-v2','wind-carved-snow-v1'].map(name=>'assets/polar/'+name+'.png'),...(cacheWorker?['scene-cache-worker.js']:[])].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root,maxBuffer:8*1024*1024})]));
   const appAttempts=new Map(),sceneAttempts=new Map(),requests=[];
   const server=http.createServer((req,res)=>{
     const match=/^\/(run\d+|before\d+|after\d+)\/(.*)$/.exec(new URL(req.url,'http://localhost').pathname);
@@ -32,6 +32,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
     if(failEarthSurface&&file==='assets/geo/earth-surface-v1.webp'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failBrand&&file==='assets/polar/hanyu-zhice-brand-v1.webp'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failSnowWebp&&/^assets\/polar\/(?:wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
+    if(failPolarWebp&&/^assets\/polar\/(?:antarctic-glacier-storm-v4|wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     const publicPath=cacheWorker&&file==='scene-cache-worker.js'||(!file.includes('/')?/^(?:[\w-]+\.html|data(?:02|03)?\.json|manifest\.webmanifest)$/.test(file):/^(?:assets|css|js)\//.test(file));
     if(!target.startsWith(root+path.sep)||!publicPath||!type){res.writeHead(403).end();return;}
     // Compare native HTTP-cache visits without a previously installed worker.
