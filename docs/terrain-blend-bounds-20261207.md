@@ -6,7 +6,7 @@ Baseline `a49afe82`. Candidate app `3fb8ae2317e6`, Field `2679dac989c1`, unchang
 
 The original height function clamps `(hypot(x,z)-0.5)/3` to [0,1]. If either absolute coordinate is at least 3.5, the original blend is already exactly one. That case now uses one directly. The original hypot and clamp remain throughout the interior square, including diagonal points outside the radial boundary. All noise, ridge, dune and final-height arithmetic retains its original order. No image, geometry budget, shading, model, particle count, timestep, camera, reflection or visible UI changes. There is no new request, timer, cache allocation or worker.
 
-Three added tests compare original double heights at 30,000 general points, all combinations of transition-edge/adjacent floating values, signed zero and nonfinite inputs; verify the exact interior/exterior operation boundary; and compare complete ground/apron position, normal, UV and split-index bytes for 64/96/128/192/224 segments. The full suite passes 384 tests, with the new file included in CI.
+Three added tests compare original double heights at 30,000 general points, all combinations of transition-edge/adjacent floating values, signed zero and nonfinite inputs; verify the exact interior/exterior operation boundary; and compare complete ground/apron position, normal, UV and split-index bytes for 64/96/128/192/224 segments. The existing partition operation-count check now independently counts the post-normal classification phase, retaining exactly one radius evaluation per shared vertex instead of assuming every height still calls hypot. The full suite passes 384 tests, with the new file included in CI.
 
 Run `node scripts/benchmark-height-blend.cjs` to reproduce the isolated CPU comparison. It executes the real source and restores only the previous blend statement for the reference. Node v24.18.0, seven alternating samples:
 
@@ -57,4 +57,6 @@ No server, domain, routing or proxy setting changed. Original full-resolution te
 
 ## Published acceptance
 
-Pending release verification.
+Feature `a4fb0fde` merged current observations and was published as `44834fff2ae03b99aed91c8b6bf14de70acdbaa3`. Pages run `47734686449`, job `146351854234`, completed every verification, feed, artifact and deployment step successfully. A transient status-read failure was followed by polling the same run; no deployment was restarted. Public app/Field responses matched their full manifest SHA-256, and canonical entry, Field document and worker matched local release content.
+
+Live Chromium loaded the exact current app and Field hashes, reached ready/full-quality Mission with ready branding, selected detail, reached ready Network and returned to Mission with detail retained. Captured public errors were empty. Earth runtime remained unchanged. No measurements or test controls were added to production. All loopback processes stopped, temporary QA tabs closed and emulation overrides reset.
