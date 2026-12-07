@@ -58,4 +58,8 @@ All test tabs were closed, emulation restored and four probe servers stopped. No
 
 ## Published acceptance
 
-Pending final release verification.
+Feature `ec796509` merged the current observation update and was published as `a965c26dad026f7466d6ba80af627b4aa3a858a3`. Pages run `47772568106`, job `146472191159`, completed every verification, artifact and deployment step successfully. The first status-read request failed transiently; the same head was read again successfully, without restarting deployment.
+
+Public root/network/canonical/Field entry files, static worker and all four runtime bundles matched their complete normalized local hashes. Live browser loaded app `405ad2acd68d`, Field `bb7184872b1b`, and unchanged Earth `f6d45b907dcb`. Network-to-Mission used terrainSource=prepared and reached full quality with ready branding, 39 model draws and the original balanced budget. Returning to Network retained its exact initial `708.9` ms first-draw timestamp, confirming frame reuse. Current observations (16,625 A01 records during the check) and all three project locations remained visible. Captured public errors were empty. These live timestamps are acceptance metadata, not a comparative public timing/FPS claim.
+
+Temporary public tabs were closed. All local probe processes and emulation overrides had already been stopped/reset; no diagnostic fixture is imported by production.
