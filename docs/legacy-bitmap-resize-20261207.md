@@ -37,4 +37,6 @@ All local emulation overrides were reset and temporary tabs closed. Diagnostic t
 
 ## Published acceptance
 
-Pending release verification.
+Feature `7af77196` merged current observations and was published as `366c7b7a8344d0b899f8a8d9c6796a5a92298a88`. Pages run `47751045003`, job `146403696586`, completed every verification, feed, artifact and deployment step successfully. Public app, Field and Earth responses matched their complete manifest SHA-256; entry, both frame documents and worker matched local normalized release content.
+
+Live browser smoke loaded all three current runtime hashes, reached ready Network and ready/full-quality Mission with ready branding, and returned to ready Network. Current observation totals displayed 16,616, so live data remained outside static scene caching. Captured public-page errors were empty. The API-specific GL1 evidence is from the controlled real-context checks above, using the same published bytes. All loopback processes stopped, temporary tabs closed and browser emulation overrides reset. No diagnostic failure injection is imported by production.
