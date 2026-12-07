@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{parse}=require('acorn');
 const source=fs.readFileSync(path.join(__dirname,'../js/scene-recovery.js'),'utf8');
+const {syntaxFingerprint}=require('../scripts/build-runtime-bundles.cjs');
 function node(id,extra={}){return {id,tagName:'SCRIPT',src:'https://example.test/assets/'+id+'.js',attributes:{},hidden:true,getAttribute(name){return this.attributes[name]??null;},setAttribute(name,value){this.attributes[name]=value;},...extra};}
 function harness(options={}){
   const kind=options.kind||'field',inserted=[],documentEvents=new Map(),windowEvents=new Map(),notices=[],messages=[];
@@ -41,5 +42,5 @@ test('fresh retry URLs preserve query, fragment and resource security attributes
 });
 test('unsupported browsers retain a fallback without downloading modern code again',()=>{const h=harness({unsupported:true});h.ready();assert.equal(h.inserted.length,0);assert.equal(h.host.getAttribute('data-ready-state'),'unavailable');});
 test('both generated frame documents embed this controller and preserve deferred dependency order',()=>{
-  for(const file of ['field-frame.html','globe-frame.html']){const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8'),inline=html.match(/<script id="sceneRecovery">\n([\s\S]*?)\n<\/script>/)[1];assert.equal(inline.replace(/\r\n?/g,'\n'),source.replace(/\r\n?/g,'\n').trimEnd());assert.ok(html.indexOf('id="sceneRecovery"')<html.indexOf('id="dmsThreeRuntime"'));assert.ok(html.indexOf('id="dmsThreeRuntime"')<html.indexOf('id="dmsSceneRuntime"'));}
+  for(const file of ['field-frame.html','globe-frame.html']){const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8'),inline=html.match(/<script id="sceneRecovery">\n([\s\S]*?)\n<\/script>/)[1];assert.equal(syntaxFingerprint(inline,parse),syntaxFingerprint(source,parse));parse(inline,{ecmaVersion:5});assert.ok(html.indexOf('id="sceneRecovery"')<html.indexOf('id="dmsThreeRuntime"'));assert.ok(html.indexOf('id="dmsThreeRuntime"')<html.indexOf('id="dmsSceneRuntime"'));}
 });
