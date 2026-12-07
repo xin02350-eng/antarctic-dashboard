@@ -18,6 +18,10 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  if(query.has('rejectLegacyBitmap')&&typeof OffscreenCanvasRenderingContext2D!=='undefined'){
+    const draw=OffscreenCanvasRenderingContext2D.prototype.drawImage;
+    OffscreenCanvasRenderingContext2D.prototype.drawImage=function(image,...args){if(image instanceof ImageBitmap){bitmaps.push({kind:'legacy-resize-rejected',start:performance.now()});throw Error('Intentional local bitmap resize rejection');}return draw.call(this,image,...args);};
+  }
   let textureCpuAudit=query.has('textureCpuAudit');
   if(parent!==window)try{textureCpuAudit=textureCpuAudit||parent.document.documentElement.dataset.auditTextureCpu==='true';}catch(error){}
   if(textureCpuAudit){

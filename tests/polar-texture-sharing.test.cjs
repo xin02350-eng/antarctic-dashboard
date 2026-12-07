@@ -8,10 +8,11 @@ const environment = require('../js/polar-environment.js');
 
 test('optional bitmap source handles all primary maps while PNG recovery retains original loading',()=>{
   const selected=[];
-  const h=harness({textures:{load(three,renderer,loader,url,ready,error){selected.push(url);return loader.load(url,ready,undefined,error);}}});
+  const opted=[];const h=harness({textures:{load(three,renderer,loader,url,ready,error,options){selected.push(url);opted.push(options);return loader.load(url,ready,undefined,error);}}});
   assert.deepEqual(selected.map(url=>url.split('/').pop()).sort(),['antarctic-glacier-storm-v4.webp','compacted-snow-crust-v2.webp','wind-carved-snow-v1.webp']);
   const snow=h.requests.find(request=>request.url.includes('wind-carved-snow-v1.webp'));snow.error();
   assert.equal(selected.length,3);assert.ok(h.requests.some(request=>request.url.endsWith('wind-carved-snow-v1.png')));
+  assert.ok(opted.every(options=>options.allowWebGL1Resize===true));
 });
 
 function harness(options = {}) {

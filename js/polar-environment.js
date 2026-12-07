@@ -67,7 +67,9 @@
         loader.load('./assets/polar/' + name + '.png', accept, undefined, function () { clearDeadline(); report(); });
       };
       var url = './assets/polar/' + name + '.webp';
-      if (textureSource) textureSource.load(T, renderer, loader, url, accept, failure);
+      // These maps retain repeat/mipmap sampling, so GL1 still uses r128's
+      // original power-of-two canvas normalization before its ordinary upload.
+      if (textureSource) textureSource.load(T, renderer, loader, url, accept, failure, { allowWebGL1Resize: true });
       else loader.load(url, accept, undefined, failure);
     }
     var skyMaterial = new T.MeshBasicMaterial({ color: 0xe4edf6, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false });
