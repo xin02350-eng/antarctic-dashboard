@@ -89,7 +89,8 @@ test('compact runtimes preserve execution order, public bindings, licenses and f
     assert.deepEqual(window.order, SOURCE_GROUPS[name]);
     assert.equal((output.match(/Copyright DMS; fixture retained/g) || []).length, SOURCE_GROUPS[name].length);
     assert.doesNotMatch(output, /ordinary build comment/);
-    const source = SOURCE_GROUPS[name].map(file => '\n;\n' + fs.readFileSync(path.join(directory, file), 'utf8')).join('') + '\n;\n';
+    const marker = name === 'app' ? 'if(typeof window!=="undefined")window.DMSAppExecutionStarted=true;\n' : '';
+    const source = marker + SOURCE_GROUPS[name].map(file => '\n;\n' + fs.readFileSync(path.join(directory, file), 'utf8')).join('') + '\n;\n';
     assert.equal(syntaxFingerprint(output, withoutSeparators), syntaxFingerprint(source, withoutSeparators));
   }
   await assert.doesNotReject(buildRuntimeBundles({ rootDir: directory, check: true }));
