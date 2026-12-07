@@ -15,3 +15,9 @@ The loopback startup probe adds an optional delayed latest-observation response 
 The same candidate browser changed to A02, switched English and Chinese, returned to A01 and opened Mission. Titles, station selection and language were correct; Mission reached ready/full quality, prepared terrain and loaded branding. The QA tab was closed and the loopback server stopped. Diagnostic instrumentation is not imported by production.
 
 The existing domestic first-origin limitation remains: browser caching and reduced processing cannot guarantee an uncached first connection when the current overseas host itself is unreachable. No domestic host, domain, proxy setting or public mirror was added by this change.
+
+## Published acceptance
+
+Feature `4dc65e2c` merged the current observation data and was published as `90c8ed2fb4f568446e06c7f8092717a0d217e2da`. Pages run `47799581109`, job `146561889233`, passed all verification, build, artifact and deployment steps. Two status reads failed transiently; the same run was checked again without restarting deployment. The public entry, worker and all four runtime files match the complete normalized local SHA-256 hashes.
+
+The public browser loaded ready Network with its precompiled surface, ready/full-quality Mission with prepared terrain and ready branding, then returned to the original Earth instance (first-draw marker remained `1005.8` ms). A02 selection, English/Chinese switching and return to A01 worked. These are acceptance markers, not an improved public latency benchmark. The captured error/warning log for this visit was empty. The temporary tab was closed and no browser overrides or manual takeover remain pending.
