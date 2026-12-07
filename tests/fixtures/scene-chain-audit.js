@@ -20,6 +20,9 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  if(parent===window&&query.has('warmAudit')){
+    let queued=false;window.addEventListener('message',event=>{if(queued||event.origin!==location.origin||event.data?.type!=='dms:earth-ready'||event.data.state!=='ready')return;queued=true;setTimeout(()=>{report();output.dataset.warmDeadline='passed';},7500);});
+  }
   const constructionPhases=[];let constructionAudit=query.has('constructionAudit');
   if(parent!==window)try{constructionAudit=constructionAudit||new URLSearchParams(parent.location.search).has('constructionAudit')||parent.document.getElementById('sceneChainAudit')?.dataset.constructionAudit==='true';}catch(error){}
   if(constructionAudit){
@@ -278,7 +281,7 @@
       const frame=document.querySelector('.route-page:not([hidden]) iframe:not([hidden])'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');
       const photo=document.querySelector('.route-page:not([hidden]) .hardware-main-image'),table=document.querySelector('#telemetryData tbody tr');
       const complete=change.view==='hardware'&&document.querySelector('[data-device="photos"][aria-pressed="true"]')?photo?.complete&&photo.naturalWidth>0:change.view==='telemetry'?!!table:scene?.dataset.readyState==='ready';
-      if(complete){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);
+      if(complete){change.ready=performance.now();change.duration=change.ready-change.start;report();}else if(performance.now()-change.start<(query.has('warmAudit')?45000:20000))requestAnimationFrame(ready);
     }requestAnimationFrame(ready);},true);
     document.addEventListener('change',event=>{if(event.target.id!=='stationSelect')return;const change={kind:'station',station:event.target.value,start:performance.now()};changes.push(change);output?.removeAttribute('data-station-ready');function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe.field-frame'),scene=frame?.contentDocument?.getElementById('polarScene'),probe=frame?.contentDocument?.getElementById('sceneChainAudit');if(scene?.dataset.readyState==='ready'&&scene.dataset.brandStatus==='ready'&&probe?.dataset.drawStation==='DMS–'+change.station.toUpperCase()){change.ready=performance.now();change.duration=change.ready-change.start;if(output)output.dataset.stationReady=change.station;report();}else if(performance.now()-change.start<20000)requestAnimationFrame(ready);}requestAnimationFrame(ready);},true);
     report();setInterval(report,1000);
