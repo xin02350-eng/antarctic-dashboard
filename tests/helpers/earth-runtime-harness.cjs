@@ -68,6 +68,7 @@ function createEarthHarness(options={}){
     location:{origin:'https://example.test',search:'?lang=zh&client='+(options.client||'desktop'),href:'https://example.test/globe-frame.html?lang=zh&client='+(options.client||'desktop')},matchMedia:()=>media});
   const replacements=[],history={state:{retained:true},replaceState(state,title,href){if(options.historyError)throw Error('History unavailable');replacements.push({state,href});window.location.href=href;window.location.search=new URL(href).search;}};
   if(options.standalone)window.parent=window;
+  const recoveredLibrary=window.THREE;if(options.libraryMissing){window.DMSSceneRecovery=true;window.THREE=undefined;}
   if(options.observer)window.IntersectionObserver=class{constructor(callback){intersection=callback;}observe(){}disconnect(){observerDisconnects++;}};
   function fetch(url,init={}){
     const pending=deferred(),name=String(url).split('/').pop().replace(/\.json$/,'');
@@ -83,6 +84,7 @@ function createEarthHarness(options={}){
   const geo=name=>{const request=requests.find(request=>request.name===name);if(!request)throw Error('Geography not requested: '+name);return request;};
   return {elements,buttons,document,window,frameElement,media,frames,timers,messages,compiles,renders,paints,textures,requests,resets,constructions,history,replacements,budgetTier(value){tier=value;},
     intersect(){intersection?.();},observerDisconnects:()=>observerDisconnects,
+    libraryReady(){window.THREE=recoveredLibrary;window.dispatch('dms:scene-library-state');},libraryFailed(){window.DMSSceneLibraryFailed=true;window.dispatch('dms:scene-library-state');},
     primary:()=>primary,renderer:()=>renderer,releases:value=>releases.get(value)||0,flush,
     rectVisible(value){rectVisible=value;},
     visibility(value,overrides={}){rectVisible=value;window.dispatch('message',{origin:window.location.origin,source:window.parent,data:{type:'dms:earth-visibility',visible:value},...overrides});},

@@ -8,6 +8,7 @@
   var initialized = false, listening = false, pageActive = true, parentAllowed = true, disposed = false, bootObserver, pendingStation;
   function canInitialize() {
     if (disposed || !pageActive || document.hidden || !parentAllowed) return false;
+    if (window.DMSSceneRecovery && (!window.THREE || typeof window.THREE.WebGLRenderer !== 'function') && window.DMSSceneLibraryFailed !== true) return false;
     try {
       var frame = window.frameElement;
       if (!frame) return true;
@@ -22,6 +23,7 @@
     window.removeEventListener('message', bootVisibility);
     window.removeEventListener('polar:station', rememberStation);
     window.removeEventListener('resize', startScene);
+    window.removeEventListener('dms:scene-library-state', startScene);
     window.removeEventListener('pagehide', bootHide);
     window.removeEventListener('pageshow', bootShow);
     document.removeEventListener('visibilitychange', startScene);
@@ -47,6 +49,7 @@
     window.addEventListener('message', bootVisibility);
     window.addEventListener('polar:station', rememberStation);
     window.addEventListener('resize', startScene);
+    if (window.DMSSceneRecovery) window.addEventListener('dms:scene-library-state', startScene);
     window.addEventListener('pagehide', bootHide);
     window.addEventListener('pageshow', bootShow);
     document.addEventListener('visibilitychange', startScene);
