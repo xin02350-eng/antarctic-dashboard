@@ -47,7 +47,7 @@ const SOURCE_GROUPS = Object.freeze({
     'js/polar-scene.js',
     'js/field-frame.js'
   ]),
-  terrain: Object.freeze(['js/terrain-height.generated.js','js/terrain-worker-handler.js']),
+  terrain: Object.freeze(['js/terrain-height.generated.js','js/terrain-geometry.js','js/terrain-worker-handler.js']),
   earth: Object.freeze([
     'js/render-budget.js',
     'js/scene-surface.js',

@@ -166,45 +166,67 @@
     // Same exact terrain function; a bounded grid avoids Uint32 element indices
     // on WebGL1 and halves CPU construction / GPU vertex work on normal devices.
     var segments = Math.min(224, Math.max(64, quality.terrainSegments || 192));
-    var groundGeometry = new T.PlaneGeometry(300, 300, segments, segments); groundGeometry.rotateX(-Math.PI / 2);
-    var positions = groundGeometry.attributes.position, uv = groundGeometry.attributes.uv;
-    // Every row/column repeats the same input coordinate. Retain the full
-    // double result for height sampling before positions are rounded to Float32.
-    var side = Math.round(Math.sqrt(positions.count)), warpedX = new Float64Array(side), warpedZ = new Float64Array(side);
-    for (var axis = 0; axis < side; axis++) {
-      var axisX = positions.getX(axis), axisZ = positions.getZ(axis * side);
-      warpedX[axis] = Math.sign(axisX) * 150 * Math.pow(Math.abs(axisX) / 150, 1.6);
-      warpedZ[axis] = Math.sign(axisZ) * 150 * Math.pow(Math.abs(axisZ) / 150, 1.6);
-    }
-    var preparedHeights = null;
+    var preparation = null, preparedGeometry = null;
     try {
       if (T.REVISION === '128' && typeof window !== 'undefined' && window.parent !== window && window.parent.location.origin === window.location.origin && window.parent.TerrainPreparation?.version === 1 &&
           window.document.documentElement.dataset.client !== 'mobile' && !/(?:^|[?&])client=mobile(?:&|$)/.test(window.location.search) && typeof window.parent.ExpeditionView?.render === 'function') {
-        preparedHeights = window.parent.TerrainPreparation?.read(terrainSignature(), warpedX, warpedZ) || null;
+        preparation = window.parent.TerrainPreparation;
+        preparedGeometry = preparation.readGeometry?.(terrainSignature(), segments) || null;
       }
-    } catch (error) { /* Preparation is optional; use the existing calculation immediately. */ }
-    group.userData.terrainPrepared = !!preparedHeights;
-    for (var i = 0; i < positions.count; i++) {
-      var x = warpedX[i % side], z = warpedZ[Math.floor(i / side)];
-      positions.setXYZ(i, x, preparedHeights ? preparedHeights[i] : heightAt(x, z), z); uv.setXY(i, x / 220 + 0.5, z / 220 + 0.5);
+    } catch (error) { /* Already-ready buffers are optional; never wait for them. */ }
+    if (preparedGeometry?.version !== 1) preparedGeometry = null;
+    var groundGeometry, positions, uv, coreIndices, apronIndices;
+    if (preparedGeometry) {
+      groundGeometry = new T.BufferGeometry(); groundGeometry.type = 'PlaneGeometry';
+      groundGeometry.parameters = { width: 300, height: 300, widthSegments: segments, heightSegments: segments };
+      // r128 identifies GL index types with instanceof. Copy into this scene's
+      // realm and keep the parent's prepared cache immutable for other frames.
+      groundGeometry.setAttribute('position', new T.Float32BufferAttribute(preparedGeometry.position, 3));
+      groundGeometry.setAttribute('normal', new T.Float32BufferAttribute(preparedGeometry.normal, 3));
+      groundGeometry.setAttribute('uv', new T.Float32BufferAttribute(preparedGeometry.uv, 2));
+      positions = groundGeometry.attributes.position; uv = groundGeometry.attributes.uv;
+      positions.needsUpdate = true; groundGeometry.attributes.normal.needsUpdate = true; groundGeometry.attributes.normal.needsUpdate = true;
+      coreIndices = new T.Uint16BufferAttribute(preparedGeometry.core, 1); apronIndices = new T.Uint16BufferAttribute(preparedGeometry.apron, 1);
+      group.userData.terrainPrepared = true;
+    } else {
+      groundGeometry = new T.PlaneGeometry(300, 300, segments, segments); groundGeometry.rotateX(-Math.PI / 2);
+      positions = groundGeometry.attributes.position; uv = groundGeometry.attributes.uv;
+      // Every row/column repeats the same input coordinate. Retain the full
+      // double result for height sampling before positions are rounded to Float32.
+      var side = Math.round(Math.sqrt(positions.count)), warpedX = new Float64Array(side), warpedZ = new Float64Array(side);
+      for (var axis = 0; axis < side; axis++) {
+        var axisX = positions.getX(axis), axisZ = positions.getZ(axis * side);
+        warpedX[axis] = Math.sign(axisX) * 150 * Math.pow(Math.abs(axisX) / 150, 1.6);
+        warpedZ[axis] = Math.sign(axisZ) * 150 * Math.pow(Math.abs(axisZ) / 150, 1.6);
+      }
+      var preparedHeights = null;
+      try {
+        preparedHeights = preparation?.read(terrainSignature(), warpedX, warpedZ) || null;
+      } catch (error) { /* Preparation is optional; use the existing calculation immediately. */ }
+      group.userData.terrainPrepared = !!preparedHeights;
+      for (var i = 0; i < positions.count; i++) {
+        var x = warpedX[i % side], z = warpedZ[Math.floor(i / side)];
+        positions.setXYZ(i, x, preparedHeights ? preparedHeights[i] : heightAt(x, z), z); uv.setXY(i, x / 220 + 0.5, z / 220 + 0.5);
+      }
+      groundGeometry.computeVertexNormals();
+      // Only the remote apron blends into the painted distance. The 35m core never fades.
+      coreIndices = []; apronIndices = []; var indices = groundGeometry.index.array;
+      // Shared vertices keep the same rounded Float32 positions throughout this
+      // split. Classify each once instead of repeating hypot for every triangle.
+      var remoteVertices = new Uint8Array(positions.count);
+      for (i = 0; i < positions.count; i++) {
+        remoteVertices[i] = Math.hypot(positions.getX(i), positions.getZ(i)) > 35 ? 1 : 0;
+      }
+      for (i = 0; i < indices.length; i += 3) {
+        var outside = remoteVertices[indices[i]] || remoteVertices[indices[i + 1]] || remoteVertices[indices[i + 2]];
+        var bucket = outside ? apronIndices : coreIndices;
+        bucket.push(indices[i], indices[i + 1], indices[i + 2]);
+      }
     }
-    groundGeometry.computeVertexNormals();
+    group.userData.terrainGeometryPrepared = !!preparedGeometry;
     // The foreground is always opaque and depth-writing, at every camera angle.
     // A backdrop is never a substitute for the surface supporting the instrument.
     var snowMaterial = new T.MeshStandardMaterial({ color: new T.Color(0xa8b5c2).convertSRGBToLinear(), roughness: 0.98, metalness: 0.0, envMapIntensity: 0.16 });
-    // Only the remote apron blends into the painted distance. The 35m core never fades.
-    var coreIndices = [], apronIndices = [], indices = groundGeometry.index.array;
-    // Shared vertices keep the same rounded Float32 positions throughout this
-    // split. Classify each once instead of repeating hypot for every triangle.
-    var remoteVertices = new Uint8Array(positions.count);
-    for (i = 0; i < positions.count; i++) {
-      remoteVertices[i] = Math.hypot(positions.getX(i), positions.getZ(i)) > 35 ? 1 : 0;
-    }
-    for (i = 0; i < indices.length; i += 3) {
-      var outside = remoteVertices[indices[i]] || remoteVertices[indices[i + 1]] || remoteVertices[indices[i + 2]];
-      var bucket = outside ? apronIndices : coreIndices;
-      bucket.push(indices[i], indices[i + 1], indices[i + 2]);
-    }
     var apronGeometry = new T.BufferGeometry();
     Object.keys(groundGeometry.attributes).forEach(function (key) { apronGeometry.setAttribute(key, groundGeometry.attributes[key]); });
     apronGeometry.setIndex(apronIndices); groundGeometry.setIndex(coreIndices);

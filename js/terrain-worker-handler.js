@@ -17,7 +17,11 @@
           z[axis]=Math.sign(b)*150*Math.pow(Math.abs(b)/150,1.6);
         }
         for(var i=0;i<heights.length;i++)heights[i]=heightAt(x[i%side],z[Math.floor(i/side)]);
-        scope.postMessage({segments:segments,signature:terrainSignature(),x:x,z:z,heights:heights},[x.buffer,z.buffer,heights.buffer]);
+        var data={segments:segments,signature:terrainSignature(),x:x,z:z,heights:heights},transfer=[x.buffer,z.buffer,heights.buffer];
+        // Match the initial render budget; retain the smaller height-only
+        // preparation for alternative budgets instead of allocating unused meshes.
+        if(item===0){var geometry=DMSTerrainGeometry.create(segments,x,z,heights);data.geometry=geometry;transfer.push(geometry.position.buffer,geometry.normal.buffer,geometry.uv.buffer,geometry.core.buffer,geometry.apron.buffer);}
+        scope.postMessage(data,transfer);
       }
     }finally{scope.close();}
   };
