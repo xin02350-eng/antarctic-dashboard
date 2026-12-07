@@ -15,10 +15,10 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.9b71eddcfad1.js",
-      "src": "./assets/runtime/app.9b71eddcfad1.js",
-      "url": "./assets/runtime/app.9b71eddcfad1.js",
-      "sha256": "9b71eddcfad1df6e8e1866980e81905f5a11c29bf0cdd228a1ed24eced8cf47d",
+      "file": "assets/runtime/app.41cc4f6cf6b0.js",
+      "src": "./assets/runtime/app.41cc4f6cf6b0.js",
+      "url": "./assets/runtime/app.41cc4f6cf6b0.js",
+      "sha256": "41cc4f6cf6b08eff21f19b94c288afc22f15ed393681c72d9b50ac57ec1ac74f",
       "bytes": 140249,
       "gzipBytes": 43867,
       "sources": [
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "f8f91006f67ad85b46cab10a2961ff154cec51d1e7b69c3275f47e569c3aa397",
+          "sha256": "cbfd51eabecf8aaa15ecfaa05fbf944b776a50e57b4b6ab0b65488b478b57aef",
           "bytes": 61203
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.6bd0413a4808.js",
-      "src": "./assets/runtime/field.6bd0413a4808.js",
-      "url": "./assets/runtime/field.6bd0413a4808.js",
-      "sha256": "6bd0413a48089e997d186d65d4d4c0ba073bdebebbd4ccf934290e312a72b874",
-      "bytes": 93984,
-      "gzipBytes": 27234,
+      "file": "assets/runtime/field.cf32dddf0ce1.js",
+      "src": "./assets/runtime/field.cf32dddf0ce1.js",
+      "url": "./assets/runtime/field.cf32dddf0ce1.js",
+      "sha256": "cf32dddf0ce10eb715fd892ead69f5d01f573e44338f90560789b7043557ee6e",
+      "bytes": 95257,
+      "gzipBytes": 27521,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -139,8 +139,8 @@
         },
         {
           "file": "js/polar-snow.js",
-          "sha256": "5272802f8f76a19f031ba1b4b686177b9de7ca55c0bb2e128f948aed9a83f55f",
-          "bytes": 6548
+          "sha256": "a6de263254548ef5d459fb58921048f6b7ea05e3e24ddd5cf4e0f0e90ba1a0d9",
+          "bytes": 8284
         },
         {
           "file": "js/polar-batch.js",
@@ -264,8 +264,8 @@
       "file": "js/scene-preload.js",
       "sourceSha256": "e1eae1bb5a4ef68bf6f819aba3b6d786ccc8c3e97422908af25fed92146d87a4",
       "sourceBytes": 3652,
-      "resolvedSha256": "0ecb530bd62b84b2b171bd6e0116439fc40862f63961417038638c8c047c0a55",
-      "outputSha256": "a5b93b94cbf37033a20391b5935d2ee948bcf2f02d478bb0d1f70f8e30a267a7",
+      "resolvedSha256": "50107ff9a8debfe9834c2db46935363c685f8bed0d87da064c941a06b4d8b99d",
+      "outputSha256": "7230cee527c0f69dc5235e9b4bc61bdf448f5d6d2c1f4c15c5a1f9dd369f78a6",
       "outputBytes": 2530,
       "classic": false
     },

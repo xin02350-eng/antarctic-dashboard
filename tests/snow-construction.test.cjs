@@ -14,16 +14,19 @@ function model(kind='rectangular'){
   return {m,material};
 }
 const bytes=array=>Buffer.from(array.buffer,array.byteOffset,array.byteLength);
-function compare(kind){
-  const old=model(kind),next=model(kind),a=before(T,old.m,old.material),b=after(T,next.m,next.material);
+function compare(kind,three=T){
+  const old=model(kind),next=model(kind),a=before(three,old.m,old.material),b=after(three,next.m,next.material);
   assert.deepEqual(b.group.userData,a.group.userData);assert.equal(b.patches.length,a.patches.length);
   a.patches.forEach((p,i)=>{const q=b.patches[i];assert.equal(q.name,p.name);assert.equal(q.parent.name,p.parent.name);assert.equal(q.castShadow,p.castShadow);assert.equal(q.receiveShadow,p.receiveShadow);assert.equal(q.material,next.material);
     assert.deepEqual(Object.keys(q.geometry.attributes),Object.keys(p.geometry.attributes));
-    for(const [key,attribute]of Object.entries(p.geometry.attributes)){const actual=q.geometry.attributes[key];assert.equal(actual.itemSize,attribute.itemSize);assert.equal(actual.normalized,attribute.normalized);assert.deepEqual(bytes(actual.array),bytes(attribute.array),kind+':'+p.name+':'+key);}
-    assert.deepEqual(bytes(q.geometry.index.array),bytes(p.geometry.index.array));
+    for(const [key,attribute]of Object.entries(p.geometry.attributes)){const actual=q.geometry.attributes[key];assert.equal(actual.constructor,attribute.constructor);assert.equal(actual.itemSize,attribute.itemSize);assert.equal(actual.normalized,attribute.normalized);assert.equal(actual.version,attribute.version);assert.equal(actual.usage,attribute.usage);assert.deepEqual(bytes(actual.array),bytes(attribute.array),kind+':'+p.name+':'+key);}
+    assert.equal(q.geometry.index.constructor,p.geometry.index.constructor);assert.equal(q.geometry.index.version,p.geometry.index.version);assert.deepEqual(bytes(q.geometry.index.array),bytes(p.geometry.index.array));
   });
 }
 test('snow construction preserves every original position, normal, UV, color and index byte',()=>{for(const kind of ['rectangular','triangular','outside-cache'])compare(kind);});
+test('unknown revisions and unavailable numeric index constructors retain the original geometry path',()=>{
+  for(const three of [{...T,REVISION:'future'},{...T,Uint32BufferAttribute:undefined}])compare('rectangular',three);
+});
 function counted(file){
   let calls=0;const math=Object.create(Math);math.sin=value=>{calls++;return Math.sin(value);};
   const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,file),'utf8'),{module,Math:math,Float64Array,Uint8Array});

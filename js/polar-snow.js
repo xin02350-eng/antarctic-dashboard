@@ -23,9 +23,20 @@
   }
   // Closed, softly irregular slabs, rather than white floating particles or intersecting spheres.
   function deposit(name, parent, nx, nz, surface, thickness) {
-    var positions = [], colors = [], uv = [], indices = [], count = (nx + 1) * (nz + 1);
+    var count = (nx + 1) * (nz + 1), baseHeights = new Float64Array(count);
+    var direct = T.REVISION === '128' && typeof T.Float32BufferAttribute === 'function' && typeof T.Uint16BufferAttribute === 'function' && typeof T.Uint32BufferAttribute === 'function';
+    var positionAttribute = direct ? new T.Float32BufferAttribute(count * 6, 3) : null;
+    var colorAttribute = direct ? new T.Float32BufferAttribute(count * 6, 3) : null;
+    var uvAttribute = direct ? new T.Float32BufferAttribute(count * 4, 2) : null;
+    var indexAttribute = direct ? new (count * 2 > 65536 ? T.Uint32BufferAttribute : T.Uint16BufferAttribute)((nx * nz + nx + nz) * 12, 1) : null;
+    var positions = direct ? positionAttribute.array : [], colors = direct ? colorAttribute.array : [], uv = direct ? uvAttribute.array : [], indices = direct ? indexAttribute.array : [];
+    var positionAt = 0, colorAt = 0, uvAt = 0, indexAt = 0;
     for (var layer = 0; layer < 2; layer++) for (var z = 0; z <= nz; z++) for (var x = 0; x <= nx; x++) {
-      var u = x / nx, v = z / nz, p = surface(u, v);
+      var u = x / nx, v = z / nz, sample = z * (nx + 1) + x;
+      // Both layers follow the same deterministic surface. Reusing final x/z
+      // retains their exact Float32 values; base y stays double until its offset.
+      var p = layer === 0 ? surface(u, v) : new T.Vector3(positions[sample * 3], baseHeights[sample], positions[sample * 3 + 2]);
+      if (layer === 0) baseHeights[sample] = p.y;
       var shade = 0.69;
       if (layer === 0) {
         var edge = Math.pow(Math.max(0, Math.sin(u * Math.PI) * Math.sin(v * Math.PI)), 0.65);
@@ -34,11 +45,19 @@
         p.y += 0.003 + thickness * (0.04 + edge * ridge) * (0.35 + grain);
         shade = 0.79 + edge * 0.14 + grain * 0.06;
       } else p.y += -0.003;
-      positions.push(p.x, p.y, p.z);
-      uv.push(p.x, p.z);
-      colors.push(shade * 0.96, shade * 0.99, Math.min(1, shade + 0.035));
+      if (direct) {
+        positions[positionAt++] = p.x; positions[positionAt++] = p.y; positions[positionAt++] = p.z;
+        uv[uvAt++] = p.x; uv[uvAt++] = p.z;
+        colors[colorAt++] = shade * 0.96; colors[colorAt++] = shade * 0.99; colors[colorAt++] = Math.min(1, shade + 0.035);
+      } else {
+        positions.push(p.x, p.y, p.z); uv.push(p.x, p.z);
+        colors.push(shade * 0.96, shade * 0.99, Math.min(1, shade + 0.035));
+      }
     }
-    function quad(a, b, c, d) { indices.push(a, b, c, a, c, d); }
+    function quad(a, b, c, d) {
+      if (direct) { indices[indexAt++] = a; indices[indexAt++] = b; indices[indexAt++] = c; indices[indexAt++] = a; indices[indexAt++] = c; indices[indexAt++] = d; }
+      else indices.push(a, b, c, a, c, d);
+    }
     for (z = 0; z < nz; z++) for (x = 0; x < nx; x++) {
       var a = z * (nx + 1) + x, b = a + 1, c = a + nx + 2, d = a + nx + 1;
       quad(a, d, c, b); quad(a + count, b + count, c + count, d + count);
@@ -51,7 +70,7 @@
       a = z * (nx + 1); b = a + nx + 1; quad(b, a, a + count, b + count);
       a += nx; b += nx; quad(a, b, b + count, a + count);
     }
-    var geometry = new T.BufferGeometry(); geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3)); geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3)); geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geometry.setIndex(indices); geometry.computeVertexNormals();
+    var geometry = new T.BufferGeometry(); geometry.setAttribute('position', positionAttribute || new T.Float32BufferAttribute(positions, 3)); geometry.setAttribute('color', colorAttribute || new T.Float32BufferAttribute(colors, 3)); geometry.setAttribute('uv', uvAttribute || new T.Float32BufferAttribute(uv, 2)); geometry.setIndex(indexAttribute || indices); geometry.computeVertexNormals();
     var mesh = new T.Mesh(geometry, material); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh); patches.push(mesh); return mesh;
   }
