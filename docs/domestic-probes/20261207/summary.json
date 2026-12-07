@@ -1,0 +1,92 @@
+{
+  "scope": "Independent provider HTTP-entry observations; not a browser/3D or nationwide availability guarantee",
+  "analysisUtc": "2026-12-07T12:57:37.402648+00:00",
+  "localHead": "88756d544c2fc1c85cec80380a66da3b8023c907",
+  "configuration": {
+    "method": "GET",
+    "domestic": [
+      "telecom",
+      "unicom",
+      "mobile"
+    ],
+    "overseas": false,
+    "hongKongMacauTaiwan": false,
+    "nodeTypes": [
+      "IDC",
+      "household"
+    ],
+    "ipFamily": "provider automatic IPv4/IPv6",
+    "customCookieHostOrResolver": false
+  },
+  "bareHostRootControl": {
+    "httpStatus": 404,
+    "gzipBytes": 5142
+  },
+  "limitations": {
+    "onlyFirstHtml": true,
+    "noPerNodeBodyHash": true,
+    "providerErrorNotAutomaticallyTargetFailure": true,
+    "noNationalSuccessRate": true,
+    "directRequestNotMainlandOrNoVpnEvidence": true
+  },
+  "observations": [
+    {
+      "input": "https://xin02350-eng.github.io/antarctic-dashboard/",
+      "providerTime": "2026-12-07 20:43:24 +08:00",
+      "report": "https://www.17ce.com/?task_id=bcc52052-a778-420a-a45d-85c94a8770a7#home-detection",
+      "csv": "home-204324.csv",
+      "csvSha256": "de71dba91b3310b43b516dcd90e5abfc01a8630ebbbec36df44efeac15e404af",
+      "scheduled": 88,
+      "returned": 85,
+      "errorFreeHttp200": 68,
+      "providerErrors": {
+        "\u68c0\u6d4b\u5931\u8d25": 12,
+        "\u68c0\u6d4b\u8d85\u65f6": 5
+      },
+      "http200WithProviderError": 3,
+      "notReturned": 3,
+      "errorFreeResponseMs": {
+        "minimum": 594.001,
+        "maximum": 7498.801,
+        "mean": 1483.0851705588236,
+        "median": 1111.8469999999998
+      },
+      "errorFreeProtocols": {
+        "IPv4": 67,
+        "IPv6": 1
+      },
+      "probeAndDirectContentLength": 4862,
+      "directNormalizedHtmlSha256": "c6bfa7dea207d48b018281c8973bf0a78fd0db46e1360a601f7f81d7514caa51",
+      "matchesLocalHtml": true
+    },
+    {
+      "input": "https://xin02350-eng.github.io/antarctic-dashboard/network.html",
+      "providerTime": "2026-12-07 20:46:50 +08:00",
+      "report": "https://www.17ce.com/?task_id=df745feb-e15a-4fef-a4cf-d3509360c19d#home-detection",
+      "csv": "network-204650.csv",
+      "csvSha256": "2abee51c5556c90e6ee2db098212a52d5a5b700263000a150113e53aa2b79808",
+      "scheduled": 88,
+      "returned": 84,
+      "errorFreeHttp200": 72,
+      "providerErrors": {
+        "\u68c0\u6d4b\u5931\u8d25": 11,
+        "\u68c0\u6d4b\u8d85\u65f6": 1
+      },
+      "http200WithProviderError": 4,
+      "notReturned": 4,
+      "errorFreeResponseMs": {
+        "minimum": 502.41499999999996,
+        "maximum": 9913.981,
+        "mean": 1993.6115281805555,
+        "median": 1139.2185
+      },
+      "errorFreeProtocols": {
+        "IPv4": 71,
+        "IPv6": 1
+      },
+      "probeAndDirectContentLength": 4889,
+      "directNormalizedHtmlSha256": "da2184917c9bf81aceca448c261477cdce38b7d0d845e573ede0e925104b9144",
+      "matchesLocalHtml": true
+    }
+  ]
+}
