@@ -422,10 +422,43 @@
     }
     catch (error) { /* Ordinary first-render compilation remains the fallback. */ }
   }
+  var readyProgramJob = 0, preparedReadyObjects = new WeakSet();
+  function cancelReadyPrograms() {
+    var job = readyProgramJob; readyProgramJob = 0;
+    try { if (job && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(job); }
+    catch (error) { /* A late callback still checks visibility and readiness. */ }
+  }
+  function prepareReadyPrograms() {
+    if (readyProgramJob || !modelProgramsPrepared || rendererFallback || T.REVISION !== '128' || !renderer.capabilities || typeof renderer.compile !== 'function' || !scene.environment || !canPreupload()) return;
+    if (typeof window.requestIdleCallback !== 'function' || typeof window.cancelIdleCallback !== 'function' || document.documentElement.dataset.client === 'mobile' || /(?:^|[?&])client=mobile(?:&|$)/.test(window.location.search)) return;
+    try { readyProgramJob = window.requestIdleCallback(function () {
+      readyProgramJob = 0;
+      if (!canPreupload() || environment.presentationReady()) return;
+      var objects = [];
+      function include(object) {
+        if (!object.material || preparedReadyObjects.has(object)) return;
+        var materials = Array.isArray(object.material) ? object.material : [object.material];
+        if (materials.some(function (material) { return material.map && !material.map.image; })) return;
+        if ((object.name === 'original-polar-panorama' || object.name === 'displaced-sastrugi-foreground' || object.name === 'distant-snow-transition') && materials.some(function (material) { return !material.map; })) return;
+        objects.push(object);
+      }
+      environment.group.traverseVisible(include);
+      scene.children.forEach(function (object) { if (object.isPoints || object.isLineSegments) include(object); });
+      if (snowDepositMaterial.map) station.traverse(function (object) { if ((Array.isArray(object.material) ? object.material : [object.material]).indexOf(snowDepositMaterial) !== -1) include(object); });
+      if (!objects.length) return;
+      try {
+        var preparation = new T.Scene(); preparation.name = 'polar-ready-preparation'; preparation.environment = scene.environment; preparation.fog = scene.fog;
+        scene.traverseVisible(function (object) { if (object.isLight) preparation.add(object.clone(false)); });
+        objects.forEach(function (object) { preparedReadyObjects.add(object); preparation.add(object.clone(false)); });
+        renderer.compile(preparation, camera);
+      } catch (error) { /* Required first-render compilation is unchanged. */ }
+    }, { timeout: 250 }); }
+    catch (error) { readyProgramJob = 0; }
+  }
   function requestFrame() { needsFrame = true; if (sceneInitialized && canRender() && !raf) raf = requestAnimationFrame(frame); }
   function updateActivity() {
     host.dataset.runtimeActive = String(canRender());
-    if (!canRender()) { if (touchControls) touchControls.clear(); cancelAnimationFrame(raf); raf = 0; lastFrame = lastTick = 0; statsStart = statsFrames = 0; dragging = false; quality.reset(); }
+    if (!canRender()) { cancelReadyPrograms(); if (touchControls) touchControls.clear(); cancelAnimationFrame(raf); raf = 0; lastFrame = lastTick = 0; statsStart = statsFrames = 0; dragging = false; quality.reset(); }
     else if (!raf) { lastFrame = 0; raf = requestAnimationFrame(frame); }
   }
   window.addEventListener('message', function (event) {
@@ -440,7 +473,8 @@
     // through their callbacks instead of keeping an invisible animation loop alive.
     if (environment.pendingWork && environment.pendingWork() && !canPreupload()) return;
     if (environment.afterFrame) environment.afterFrame();
-    if (environment.presentationReady ? !environment.presentationReady() : !environmentSettled && !environmentFailed) { prepareModelPrograms(); return; }
+    if (environment.presentationReady ? !environment.presentationReady() : !environmentSettled && !environmentFailed) { prepareModelPrograms(); prepareReadyPrograms(); return; }
+    if (readyProgramJob) cancelReadyPrograms();
     var elapsed = lastTick ? now - lastTick : 1000 / 60;
     var frameInterval = 1000 / (quality.profile().maxFps || 60);
     if (lastTick && elapsed < frameInterval - .75) { raf = requestAnimationFrame(frame); return; }
