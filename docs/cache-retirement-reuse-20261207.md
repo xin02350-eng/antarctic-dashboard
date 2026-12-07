@@ -40,4 +40,6 @@ The benefit applies to a later frontend release after this policy is active and 
 
 ## Published acceptance
 
-Pending final deployment verification.
+Feature `f956af03` merged current observations and was published as `a533769b388c37686d67f83fc619e8289e497ec8`. Pages run `47783785700`, job `146508862176`, completed every verification, artifact and deployment step successfully. The first head-status lookup was empty before the run became visible and a later read failed transiently; the same head was subsequently verified without restarting deployment.
+
+Public generated worker and policy source matched complete normalized local hashes. The canonical entry and all four unchanged application/model runtime files also matched. Repository comparison against the baseline confirmed entries, runtime manifest and scene sources were unchanged. Live browser reported the existing cache-ready state, ready precompiled Earth, ready/full-quality Mission with prepared terrain, current observations and normal return navigation. A previously observed source-less MutationObserver diagnostic appeared; no clean-console claim or site attribution is inferred. Raw-CDP cache-name enumeration was unsupported and was not retried, so no public cache-version enumeration or live production migration is claimed. The real controlled worker migration above provides the feature evidence; this smoke check verifies unchanged presentation. The temporary public tab was closed.
