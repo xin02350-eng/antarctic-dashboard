@@ -12,6 +12,21 @@
       return item||null;
     }
     const cacheKey=item=>new URL(item.url,scope).href+'?dms-revision='+item.sha256;
+    let retirement;
+    function preserveRetired(cache){
+      if(retirement)return retirement;
+      retirement=(async()=>{
+        const retired=await env.caches.open(name+':retired');let cursor=0;
+        async function next(){
+          while(cursor<config.resources.length){
+            const key=cacheKey(config.resources[cursor++]);if(await retired.match(key))continue;
+            const response=await cache.match(key);if(response)await retired.put(key,response);
+          }
+        }
+        await Promise.all([next(),next()]);
+      })().catch(()=>{});
+      return retirement;
+    }
     async function valid(response,item){
       if(!response?.ok||response.redirected||response.type==='opaque')return false;
       const bytes=item.text?new TextEncoder().encode((await response.clone().text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')):await response.clone().arrayBuffer();
@@ -42,8 +57,11 @@
     }
     async function activate(){
       const names=(await env.caches.keys()).filter(key=>key.startsWith(prefix)&&key!==name);
-      // Keep the preceding release for already-open presentation tabs.
-      await Promise.all(names.slice(0,-1).map(key=>env.caches.delete(key)));await env.clients.claim();
+      // A retired snapshot belongs to its release, not an additional generation.
+      // Keep at most the preceding generation's ordinary/retired pair.
+      const generation=key=>key.endsWith(':retired')?key.slice(0,-8):key;
+      const preceding=names.filter(key=>generation(key)!==name),previous=preceding.length?generation(preceding[preceding.length-1]):null;
+      await Promise.all(names.filter(key=>generation(key)!==previous).map(key=>env.caches.delete(key)));await env.clients.claim();
     }
     async function respond(request,event){
       const item=resource(request);if(!item)return env.fetch(request);
@@ -70,7 +88,13 @@
       finally{env.clearTimeout(timer);}
       // Only the HTML actually selected for display may retire this release.
       // A slow, unused response must not erase the shell's still-visible assets.
-      if(result.replace)await env.caches.delete(name);
+      if(result.replace){
+        // The old Cache handle remains the copy source after its public name is
+        // removed. Only a later install reads this revision-keyed snapshot.
+        // New HTML/style delivery never waits for copying or reads retired data.
+        await env.caches.delete(name);
+        const copying=preserveRetired(cache);try{event?.waitUntil(copying);}catch(error){}
+      }
       return result.response;
     }
     return {resource,install,activate,respond,name};

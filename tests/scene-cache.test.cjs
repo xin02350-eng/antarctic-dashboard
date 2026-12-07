@@ -100,6 +100,39 @@ test('activation keeps the preceding release and never removes another applicati
   const h=harness([]);await h.env.caches.open('unrelated');for(const version of ['old','previous','current'])await h.env.caches.open(h.policy(version).name);
   await h.policy('current').activate();const names=await h.env.caches.keys();assert.ok(names.includes('unrelated'));assert.ok(names.includes(h.policy('previous').name));assert.ok(!names.includes(h.policy('old').name));assert.equal(h.state().claimed,1);
 });
+test('new entry retires active routing while preserving only matching revisions for the next install',async()=>{
+  const entry=item('./expedition.html','old HTML','document'),style=item('./style.css','old CSS','asset',true),scene=item('./scene.webp','unchanged image'),h=harness([entry,style,scene]),old=h.policy('one');
+  h.backend(req=>new Response(String(req).includes('scene.webp')?'unchanged image':String(req).includes('style.css')?'old CSS':'old HTML'));await old.install();
+  h.backend(req=>new Response(String(req.url||req).includes('style.css')?'new CSS':'new HTML'));
+  assert.equal(await(await old.respond(new Request(scope+'expedition.html'),h.event)).text(),'new HTML');assert.ok(!h.stores.has(old.name));await Promise.all(h.waits);
+  assert.ok(h.stores.has(old.name+':retired'));
+  // Normal routing cannot read old styles from the retained snapshot.
+  assert.equal(await(await old.respond(new Request(scope+'style.css'),h.event)).text(),'new CSS');await Promise.all(h.waits);
+  const before=h.calls.length,next=h.policy('two',[item('./expedition.html','new HTML','document'),item('./style.css','new CSS','asset',true),scene]);
+  await next.install();const calls=h.calls.slice(before);assert.ok(!calls.some(call=>String(call.url).includes('scene.webp')));assert.ok(calls.some(call=>String(call.url).includes('style.css')));
+  h.backend(()=>{throw Error('offline');});assert.equal(await(await next.respond(new Request(scope+'scene.webp'),h.event)).text(),'unchanged image');assert.equal(await(await next.respond(new Request(scope+'style.css'),h.event)).text(),'new CSS');
+});
+test('retirement copying cannot delay the selected new HTML and quota failure remains optional',async()=>{
+  const resource=item('./expedition.html','old HTML','document'),h=harness([resource]),p=h.policy();h.backend(()=>new Response('old HTML'));await p.install();
+  let release,entered;const gate=new Promise(resolve=>release=resolve),started=new Promise(resolve=>entered=resolve),open=h.env.caches.open;
+  h.env.caches.open=async key=>{const cache=await open(key);return key.endsWith(':retired')?{...cache,async put(...args){entered();await gate;return cache.put(...args);}}:cache;};h.backend(()=>new Response('new HTML'));
+  const response=p.respond(new Request(scope+'expedition.html'),h.event);await started;
+  assert.equal(await(await Promise.race([response,new Promise((_,reject)=>setTimeout(()=>reject(Error('HTML waited for retirement')),250))])).text(),'new HTML');assert.ok(!h.stores.has(p.name));release();await Promise.all(h.waits);
+  const failed=harness([resource]),old=failed.policy();failed.backend(()=>new Response('old HTML'));await old.install();const originalOpen=failed.env.caches.open;failed.env.caches.open=key=>key.endsWith(':retired')?Promise.reject(Error('quota')):originalOpen(key);failed.backend(()=>new Response('new HTML'));assert.equal(await(await old.respond(new Request(scope+'expedition.html'),failed.event)).text(),'new HTML');await Promise.all(failed.waits);assert.ok(!failed.stores.has(old.name));
+});
+test('a changed image is fetched instead of reusing its previous snapshot bytes',async()=>{
+  const entry=item('./expedition.html','old','document'),h=harness([entry,item('./scene.webp','old image')]),p=h.policy();h.backend(req=>new Response(String(req).includes('scene.webp')?'old image':'old'));await p.install();h.backend(()=>new Response('new'));await p.respond(new Request(scope+'expedition.html'),h.event);await Promise.all(h.waits);
+  const next=h.policy('two',[item('./scene.webp','new image')]);h.backend(()=>new Response('new image'));const count=h.calls.length;await next.install();assert.equal(h.calls.length,count+1);assert.equal(await(await next.respond(new Request(scope+'scene.webp'),h.event)).text(),'new image');
+});
+test('activation bounds retired aliases to the preceding generation and retains unrelated caches',async()=>{
+  const h=harness([]);await h.env.caches.open('unrelated');for(const key of ['old','old:retired','previous','previous:retired','current'])await h.env.caches.open(h.policy(key).name);await h.policy('current').activate();const names=await h.env.caches.keys();assert.deepEqual(names,['unrelated',h.policy('previous').name,h.policy('previous:retired').name,h.policy('current').name]);
+});
+test('activation discards its own retired alias when returning to an earlier release',async()=>{
+  const h=harness([]);for(const key of ['previous','current:retired','current'])await h.env.caches.open(h.policy(key).name);await h.policy('current').activate();assert.deepEqual(await h.env.caches.keys(),[h.policy('previous').name,h.policy('current').name]);
+});
+test('retirement copies only configured static revision keys, never foreign observation entries',async()=>{
+  const entry=item('./expedition.html','old HTML','document'),h=harness([entry]),p=h.policy();h.backend(()=>new Response('old HTML'));await p.install();h.stores.get(p.name).set(scope+'data.json',new Response('unrelated readings'));h.backend(()=>new Response('new HTML'));await p.respond(new Request(scope+'expedition.html'),h.event);await Promise.all(h.waits);const retired=h.stores.get(p.name+':retired');assert.equal(retired.size,1);assert.ok(!retired.has(scope+'data.json'));
+});
 
 test('registration waits for a settled scene, remains optional and skips mobile/constrained connections',async()=>{
   const work=[],delays=[],calls=[],env={document:{hidden:false},navigator:{connection:{},serviceWorker:{register(...args){calls.push(args);return Promise.resolve();}}},isSecureContext:true,setTimeout(fn,ms){delays.push({fn,ms});},requestIdleCallback(fn){work.push(fn);}};
