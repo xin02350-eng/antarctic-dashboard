@@ -35,4 +35,6 @@ Domestic initial-origin reachability remains bounded by the [access audit](domes
 
 ## Published acceptance
 
-Pending release verification.
+Feature `5fc999aa` was published with the current observation branch as `256436d271d05cbb4add8df5cd7890f0d9918e74`. Pages run `47732083104` passed all verification, feed-building and artifact checks on its first attempt, but the hosting deployment returned “Deployment failed, try again later.” Logs confirmed that the artifact existed and the deployment had been created. One explicit retry of the confirmed failed job succeeded; attempt 2 job `146344364494` completed every step successfully. No source workaround or second release commit was used to hide the hosting failure.
+
+Public canonical/home/network entries and the worker matched local normalized release content. Live Chromium reached ready Network, created exactly one low-priority branding preload, and had zero Field iframes before navigation. Mission then reached `ready` with `qualityState: ready`, `brandStatus: ready` and the unchanged balanced render tier; returning to Network remained ready. Captured public errors were empty. All local probe processes stopped and temporary QA tabs closed.
