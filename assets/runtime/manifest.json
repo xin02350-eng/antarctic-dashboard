@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.3fb8ae2317e6.js",
-      "src": "./assets/runtime/app.3fb8ae2317e6.js",
-      "url": "./assets/runtime/app.3fb8ae2317e6.js",
-      "sha256": "3fb8ae2317e6ae183d66fa2e9df65c29db939e189841ad3ff17bda1d860bdd0d",
-      "bytes": 137509,
-      "gzipBytes": 43209,
+      "file": "assets/runtime/app.e418c62be6da.js",
+      "src": "./assets/runtime/app.e418c62be6da.js",
+      "url": "./assets/runtime/app.e418c62be6da.js",
+      "sha256": "e418c62be6da3fd45b9376f5c0249bdf1ed454cf2207c7d5ca48e6417a58ddbf",
+      "bytes": 138149,
+      "gzipBytes": 43295,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -44,8 +44,8 @@
         },
         {
           "file": "js/scene-cache-registration.js",
-          "sha256": "955bbfa80898926ecfdb8e5a9c32e8e9759b1f3e8d5a40e84f319ea40d964021",
-          "bytes": 1697
+          "sha256": "2d072964c764110350c8ae5eebafd828b09cfc178bfb75f7ae6c1476c9e96a95",
+          "bytes": 2401
         },
         {
           "file": "js/presentation-preload.js",
