@@ -20,6 +20,14 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  const constructionPhases=[];let constructionAudit=query.has('constructionAudit');
+  if(parent!==window)try{constructionAudit=constructionAudit||new URLSearchParams(parent.location.search).has('constructionAudit')||parent.document.getElementById('sceneChainAudit')?.dataset.constructionAudit==='true';}catch(error){}
+  if(constructionAudit){
+    for(const [name,method] of [['PolarBatch','compact'],['PolarEnvironment','create'],['SceneTransforms','freeze']])Object.defineProperty(window,name,{configurable:true,set(api){
+      const wrapped={...api};wrapped[method]=function(...args){const entry={phase:name+'.'+method,start:performance.now()};constructionPhases.push(entry);try{return api[method].apply(this,args);}finally{entry.ms=performance.now()-entry.start;}};
+      Object.defineProperty(window,name,{value:wrapped,writable:true,configurable:true});
+    }});
+  }
   if(parent===window&&query.has('draftAudit')){
     const records=[],comparisons=[],benchmarks=[];let draftApi,output;
     Object.defineProperty(window,'ExpeditionView',{configurable:true,set(api){
@@ -135,6 +143,12 @@
   if(pixelAudit||uploadAudit||earthAudit||contextAudit||fieldAudit)document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const Original=window.THREE.WebGLRenderer;
+    if(constructionAudit){
+      for(const name of ['BoxGeometry','CylinderGeometry','ExtrudeGeometry','ShapeGeometry','SphereGeometry','PlaneGeometry']){
+        const Native=window.THREE[name];function TimedGeometry(...args){const entry={phase:name,start:performance.now()};constructionPhases.push(entry);try{return new Native(...args);}finally{entry.ms=performance.now()-entry.start;}}
+        TimedGeometry.prototype=Native.prototype;Object.setPrototypeOf(TimedGeometry,Native);window.THREE[name]=TimedGeometry;
+      }
+    }
     const Plane=window.THREE.PlaneGeometry;
     if(earthAudit){const Tube=window.THREE.TubeGeometry;function TimedTube(...args){const start=performance.now(),geometry=new Tube(...args);tubeWork.push({start,duration:performance.now()-start,radius:args[2]});return geometry;}TimedTube.prototype=Tube.prototype;window.THREE.TubeGeometry=TimedTube;}
     function TimedPlane(...args){const geometry=new Plane(...args);if(args[0]===300&&args[1]===300){const start=performance.now(),compute=geometry.computeVertexNormals;geometry.computeVertexNormals=function(...values){terrainWork.push({duration:performance.now()-start,vertices:geometry.attributes.position.count});return compute.apply(this,values);};}return geometry;}
@@ -202,6 +216,13 @@
         }
         if(pixelAudit&&!captured&&(polarReady||earthReady)){
           captured=true;capturedLanguage=document.documentElement.lang;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
+          if(fieldAudit){
+            const ground=scene.getObjectByName('displaced-sastrugi-foreground')?.geometry,apron=scene.getObjectByName('distant-snow-transition')?.geometry;
+            if(ground&&apron){const entries=[...Object.entries(ground.attributes).map(([name,attribute])=>[name,attribute.array]),['core',ground.index.array],['apron',apron.index.array]];
+              Promise.all(entries.map(async([name,array])=>[name,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',array))).map(b=>b.toString(16).padStart(2,'0')).join('')])).then(values=>canvas.dataset.terrainBufferHashes=JSON.stringify(Object.fromEntries(values)));
+              canvas.dataset.terrainBufferMeta=JSON.stringify({parameters:ground.parameters,attributes:Object.entries(ground.attributes).map(([name,a])=>({name,kind:a.constructor.name,itemSize:a.itemSize,normalized:a.normalized,version:a.version,count:a.count})),index:ground.index.constructor.name});
+            }
+          }
           const kinds=new Set();scene.traverse(object=>{for(const material of Array.isArray(object.material)?object.material:[object.material])if(material?.map?.image)kinds.add(material.map.image.constructor?.name);});canvas.dataset.pixelAuditImageKinds=[...kinds].sort().join(',');
           try{gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let varied=0;for(let i=4;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])varied++;
             crypto.subtle.digest('SHA-256',pixels).then(hash=>{canvas.dataset.pixelAuditHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');canvas.dataset.pixelAuditSize=width+'x'+height;canvas.dataset.pixelAuditVaried=String(varied);});
@@ -220,6 +241,7 @@
     output.dataset.pixelAudit=String(pixelAudit);output.dataset.renderAudit=String(renderAudit);
     output.dataset.languageAudit=String(languageAudit);
     output.dataset.contextAudit=String(contextAudit);
+    output.dataset.constructionAudit=String(constructionAudit);
     output.dataset.webgl1=String(forceWebgl1);if(budgetAudit)output.dataset.budgetAudit=budgetAudit;
     const scene=document.querySelector('#polarScene,#earthViewport');
     if((fieldAudit||earthAudit)&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
@@ -234,7 +256,7 @@
     if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
     let sharedBitmapProof=false;try{const proof=(parent===window?window:parent).DMSBitmapProof;sharedBitmapProof=typeof proof==='string'&&proof.startsWith('red-blue-png-orientation-v1\n');}catch(error){}
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,firstObservationReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,sharedBitmapProof,layoutReads,brandWork,frameWork,terrainWork,modelWork,snowConstruction,modelPrograms,routeWork,tubeWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,firstObservationReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,constructionPhases,initialization,surfaceWork,bitmaps,sharedBitmapProof,layoutReads,brandWork,frameWork,terrainWork,modelWork,snowConstruction,modelPrograms,routeWork,tubeWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,status:e.responseStatus,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }
