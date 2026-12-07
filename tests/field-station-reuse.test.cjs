@@ -57,11 +57,11 @@ class Element{
   cloneNode(deep){const copy=new Element(this.tagName,this.ownerDocument,Object.fromEntries(this.attrs));if(deep)this.childNodes.forEach(child=>copy.appendChild(child.cloneNode(true)));return copy;}
   closest(selector){for(let n=this;n;n=n.parentNode)if(selector==='.mission-stage'&&n.classList.contains('mission-stage'))return n;return null;}
 }
-function patcher(kind='field'){
+function patcher(kind='field',useDraft=false){
   const templates=new Map(),doc={baseURI:'https://example.test/site/expedition.html',createElement(tag){if(tag==='template')return {set innerHTML(key){this.content=templates.get(key)();}};return new Element(tag,doc);}};
   const container=new Element('main',doc),calls=[],state={station:'a01',allowed:true,deny:false};
   function template(station,extra={}){const key=String(templates.size);templates.set(key,()=>{const fragment=new Element('fragment',doc),stage=new Element('section',doc,{class:'mission-stage field-hero'});const params=new URLSearchParams({...kind==='field'?{station,profile:'hero'}:{},lang:'zh',client:'desktop',v:'test',...extra});stage.appendChild(new Element('iframe',doc,{class:kind+'-frame',src:'./'+(kind==='field'?'field':'globe')+'-frame.html?'+params}));fragment.appendChild(stage);return fragment;});return key;}
-  const frame=()=>container.firstChild?.firstChild,render=(station,extra)=>View.render(container,template(station,extra));
+  const frame=()=>container.firstChild?.firstChild,render=(station,extra)=>{const key=template(station,extra);return useDraft?View.renderDraft(container,templates.get(key)()):View.render(container,key);};
   render('a01');const first=frame();first.contentWindow=kind==='field'?{PolarFieldFrame:{version:1,canReuse:()=>state.allowed,setStation(value){calls.push(value);if(state.deny)return false;state.station=value;return true;}}}:{PolarEarthFrame:{version:1,canReuse:()=>state.allowed,setLanguage(value){calls.push(value);return !state.deny;}}};container.firstChild.classList.add('is-ready');
   return {container,frame,first,render,calls,state};
 }
@@ -93,4 +93,27 @@ test('ordinary refresh of an already reused station does not recreate a context 
 test('other origins and unsupported bridge versions never enter the station reuse path',()=>{
   const legacy=patcher();legacy.first.contentWindow.PolarFieldFrame.version=2;legacy.render('a02');assert.notEqual(legacy.frame(),legacy.first);assert.equal(legacy.calls.length,0);
   const foreign=patcher();foreign.first.setAttribute('src','https://other.test/field-frame.html?station=a01&lang=zh&profile=hero&client=desktop&v=test');foreign.render('a02');assert.notEqual(foreign.frame(),foreign.first);assert.equal(foreign.calls.length,0);
+});
+
+test('direct drafts retain field and Earth contexts, bridge updates and the existing replacement fallback',()=>{
+  for(const kind of ['field','earth']){
+    const h=patcher(kind,true),original=h.first,src=original.getAttribute('src');
+    h.render('a01');h.render('a02',kind==='earth'?{lang:'en'}:{});assert.equal(h.frame(),original);assert.equal(original.getAttribute('src'),src);assert.deepEqual(h.calls,[kind==='earth'?'en':'a02']);
+    h.state.allowed=false;h.render('a02',kind==='earth'?{lang:'en'}:{});assert.equal(h.frame(),original);
+    h.render('a03',kind==='earth'?{lang:'zh'}:{});assert.notEqual(h.frame(),original);assert.equal(h.container.firstChild.classList.contains('is-ready'),false);
+  }
+});
+
+test('direct drafts patch cloned nodes without serializing, consuming the draft or replacing live surfaces',()=>{
+  const doc={createElement(){throw Error('No second parser should run');}},target=new Element('main',doc),draft=new Element('div',doc),section=new Element('section',doc,{class:'signal-stage'}),canvas=new Element('canvas',doc,{id:'signalChart',width:'900',height:'300'});
+  section.appendChild(canvas);draft.appendChild(section);assert.equal(View.renderDraft(target,draft),target);const live=target.firstChild.firstChild;assert.notEqual(live,canvas);live.pixels='existing';
+  canvas.setAttribute('aria-label','温度 / °C & 时间');View.renderDraft(target,draft);assert.equal(target.firstChild.firstChild,live);assert.equal(live.pixels,'existing');assert.equal(live.getAttribute('aria-label'),'温度 / °C & 时间');assert.equal(draft.firstChild,section);assert.equal(section.firstChild,canvas);
+  canvas.setAttribute('id','newChart');View.renderDraft(target,draft);assert.notEqual(target.firstChild.firstChild,live);
+});
+
+test('direct drafts reject absent, foreign, self and text inputs before changing the view',()=>{
+  const doc={},target=new Element('main',doc),child=new Element('section',doc);target.appendChild(child);
+  for(const invalid of [null,'<section></section>',target,new Element('div',{}),{nodeType:3,ownerDocument:doc}]){assert.throws(()=>View.renderDraft(target,invalid),TypeError);assert.equal(target.firstChild,child);}
+  assert.throws(()=>View.renderDraft(null,new Element('div',doc)),TypeError);
+  const fragment=new Element('fragment',doc);fragment.nodeType=11;fragment.appendChild(new Element('article',doc));View.renderDraft(target,fragment);assert.equal(target.firstChild.tagName,'ARTICLE');
 });
