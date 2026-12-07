@@ -25,7 +25,9 @@
     return noise(x, z) * 0.52 + noise(x * 2.07 + 7, z * 2.07) * 0.26 + noise(x * 4.17, z * 4.17 + 11) * 0.14 + noise(x * 8.31, z * 8.31) * 0.08;
   }
   function heightAt(x, z) {
-    var r = Math.hypot(x, z), blend = Math.min(1, Math.max(0, (r - 0.5) / 3));
+    // Outside either axis bound the original radial blend is already exactly one.
+    // Retain the original hypot and clamp throughout the transition square.
+    var blend = Math.abs(x) >= 3.5 || Math.abs(z) >= 3.5 ? 1 : Math.min(1, Math.max(0, (Math.hypot(x, z) - 0.5) / 3));
     var warp = fbm(x * 0.28, z * 0.28) * 2;
     var ridges = Math.pow(1 - Math.abs(noise(x * 0.6 + warp, z * 2.2) * 2 - 1), 4) * 0.17;
     var dunes = (fbm(x * 0.085, z * 0.13) - 0.48) * 1.9;

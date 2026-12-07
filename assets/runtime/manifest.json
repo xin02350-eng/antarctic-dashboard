@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.d83f4e42258e.js",
-      "src": "./assets/runtime/app.d83f4e42258e.js",
-      "url": "./assets/runtime/app.d83f4e42258e.js",
-      "sha256": "d83f4e42258e146368338f7a30c8f7aa7b59e95ce4e0e2f61507ea03089c23f7",
+      "file": "assets/runtime/app.3fb8ae2317e6.js",
+      "src": "./assets/runtime/app.3fb8ae2317e6.js",
+      "url": "./assets/runtime/app.3fb8ae2317e6.js",
+      "sha256": "3fb8ae2317e6ae183d66fa2e9df65c29db939e189841ad3ff17bda1d860bdd0d",
       "bytes": 137509,
-      "gzipBytes": 43206,
+      "gzipBytes": 43209,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "9018aa74eab04b3b5168f4ea20ca1144ac52974cf3b8fa229f5e4c5529570594",
+          "sha256": "bee21cbf95dbc7c33a504025d737381d7b9fa83afc809218f666e6a947759c7b",
           "bytes": 60558
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.20d5a4e66f47.js",
-      "src": "./assets/runtime/field.20d5a4e66f47.js",
-      "url": "./assets/runtime/field.20d5a4e66f47.js",
-      "sha256": "20d5a4e66f47e328cc43defa2b21e98ef74ca36211f1fe85853c5df12dc88d3b",
-      "bytes": 86856,
-      "gzipBytes": 25596,
+      "file": "assets/runtime/field.2679dac989c1.js",
+      "src": "./assets/runtime/field.2679dac989c1.js",
+      "url": "./assets/runtime/field.2679dac989c1.js",
+      "sha256": "2679dac989c1097a183a11416a3bb464e08b9e5e3a847cd4a7b14dd474200e8d",
+      "bytes": 86889,
+      "gzipBytes": 25610,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -149,8 +149,8 @@
         },
         {
           "file": "js/polar-environment.js",
-          "sha256": "b817b608f0239064cbb4032aa8f1a870a98e3dfa98721673d04c86803c3b8c26",
-          "bytes": 20489
+          "sha256": "8f8cf580eb1b4d0d3fe3d168fb0becac35f671924b9aa95be3b811ca74a0503c",
+          "bytes": 20689
         },
         {
           "file": "js/polar-camera.js",
