@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.cf4477289365.js",
-      "src": "./assets/runtime/app.cf4477289365.js",
-      "url": "./assets/runtime/app.cf4477289365.js",
-      "sha256": "cf4477289365e0ccc40b97dd15b1aa289cb37c127d3f7f161507b5eaa7ae13f9",
+      "file": "assets/runtime/app.7c81e0982f14.js",
+      "src": "./assets/runtime/app.7c81e0982f14.js",
+      "url": "./assets/runtime/app.7c81e0982f14.js",
+      "sha256": "7c81e0982f140890bae6d4ef54b5b34edd991c211e193b4a48a2402836b0160a",
       "bytes": 138149,
-      "gzipBytes": 43294,
+      "gzipBytes": 43296,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "049870f9317aed5a7d6f38b04a8f3993da7f54b8218223fc33a1072887aaa745",
+          "sha256": "c1a0d51345ffed44d7a9eec07ccff95071838fedd6ef1ff99d40c81ef238471e",
           "bytes": 60558
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.3e6b4b6d3e5f.js",
-      "src": "./assets/runtime/field.3e6b4b6d3e5f.js",
-      "url": "./assets/runtime/field.3e6b4b6d3e5f.js",
-      "sha256": "3e6b4b6d3e5f69852be00afeb26a9c71108766c5b5a805d125c732382fe20f9a",
-      "bytes": 89385,
-      "gzipBytes": 26328,
+      "file": "assets/runtime/field.f588d95f35f3.js",
+      "src": "./assets/runtime/field.f588d95f35f3.js",
+      "url": "./assets/runtime/field.f588d95f35f3.js",
+      "sha256": "f588d95f35f3ebbb819f7152316410da773e11bc1cfa657d3dcd28d19f0efd0e",
+      "bytes": 89613,
+      "gzipBytes": 26393,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -139,8 +139,8 @@
         },
         {
           "file": "js/polar-snow.js",
-          "sha256": "500084b26e902f39b76f6bfe4947aa756322ca902894cb2d5b11b964f52964de",
-          "bytes": 6061
+          "sha256": "5272802f8f76a19f031ba1b4b686177b9de7ca55c0bb2e128f948aed9a83f55f",
+          "bytes": 6548
         },
         {
           "file": "js/polar-batch.js",

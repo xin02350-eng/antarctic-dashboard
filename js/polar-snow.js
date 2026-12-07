@@ -6,10 +6,19 @@
   'use strict';
   var group = new T.Group(); group.name = 'surface-snow-accumulation'; model.group.add(group);
   var patches = [];
+  // Every deposit samples the same small integer lattice. Keep full double
+  // precision; samples beyond the bounded cache retain the original hash.
+  var hashes = new Float64Array(96 * 64), known = new Uint8Array(96 * 64);
+  function hash(a, b) {
+    var local = a >= 0 && a < 96 && b >= 0 && b < 64, index = local ? a * 64 + b : 0;
+    if (local && known[index]) return hashes[index];
+    var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453, value = n - Math.floor(n);
+    if (local) { hashes[index] = value; known[index] = 1; }
+    return value;
+  }
   function noise(x, y) {
     var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
     fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-    function hash(a, b) { var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
     return (hash(ix, iy) * (1 - fx) + hash(ix + 1, iy) * fx) * (1 - fy) + (hash(ix, iy + 1) * (1 - fx) + hash(ix + 1, iy + 1) * fx) * fy;
   }
   // Closed, softly irregular slabs, rather than white floating particles or intersecting spheres.
@@ -17,13 +26,16 @@
     var positions = [], colors = [], uv = [], indices = [], count = (nx + 1) * (nz + 1);
     for (var layer = 0; layer < 2; layer++) for (var z = 0; z <= nz; z++) for (var x = 0; x <= nx; x++) {
       var u = x / nx, v = z / nz, p = surface(u, v);
-      var edge = Math.pow(Math.max(0, Math.sin(u * Math.PI) * Math.sin(v * Math.PI)), 0.65);
-      var grain = noise(u * 7.3 + 13, v * 4.1) * 0.6 + noise(u * 28.1, v * 17.7) * 0.27 + noise(u * 81.2, v * 51.3) * 0.13;
-      var ridge = Math.pow(Math.max(0, 1 - Math.abs(v - (0.35 + noise(u * 4, 9) * 0.3)) * 2), 1.4);
-      p.y += layer === 0 ? 0.003 + thickness * (0.04 + edge * ridge) * (0.35 + grain) : -0.003;
+      var shade = 0.69;
+      if (layer === 0) {
+        var edge = Math.pow(Math.max(0, Math.sin(u * Math.PI) * Math.sin(v * Math.PI)), 0.65);
+        var grain = noise(u * 7.3 + 13, v * 4.1) * 0.6 + noise(u * 28.1, v * 17.7) * 0.27 + noise(u * 81.2, v * 51.3) * 0.13;
+        var ridge = Math.pow(Math.max(0, 1 - Math.abs(v - (0.35 + noise(u * 4, 9) * 0.3)) * 2), 1.4);
+        p.y += 0.003 + thickness * (0.04 + edge * ridge) * (0.35 + grain);
+        shade = 0.79 + edge * 0.14 + grain * 0.06;
+      } else p.y += -0.003;
       positions.push(p.x, p.y, p.z);
       uv.push(p.x, p.z);
-      var shade = layer === 0 ? 0.79 + edge * 0.14 + grain * 0.06 : 0.69;
       colors.push(shade * 0.96, shade * 0.99, Math.min(1, shade + 0.035));
     }
     function quad(a, b, c, d) { indices.push(a, b, c, a, c, d); }
