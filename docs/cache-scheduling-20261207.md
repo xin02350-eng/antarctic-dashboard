@@ -35,4 +35,6 @@ Public repository metadata has no homepage URL; the inspected recent GitHub depl
 
 ## Published acceptance
 
-Pending release verification.
+Feature `19d9a81b` merged current observations and was published as `0969375e10f752ff4352cf2485dc4b09f51177f4`. Pages run `47736373262`, job `146357263017`, completed every verification, feed, artifact and deployment step successfully. Public app bytes matched the complete manifest SHA-256; entry and worker matched local normalized release content. Manifest comparison showed only `js/scene-cache-registration.js` changed among app source modules; the complete Field and Earth runtime hashes remained equal to the baseline.
+
+Live Chromium loaded app `e418c62be6da`, reached ready Network, reached ready/full-quality Mission with ready branding, reported the existing cache-ready state, and returned to ready Network. Captured public-page errors were empty. No diagnostic markup or request endpoint was added to production. All loopback processes were stopped and temporary QA tabs closed.
