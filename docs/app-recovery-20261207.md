@@ -44,3 +44,9 @@ No normal-load speedup is claimed; Network samples were modestly slower within t
 Fixed-pose raw RGBA was identical for baseline, healthy candidate and actual empty-response recovery: root Mission `9397871db9e87d1a93c2d6c4c4b95a29fdd6ed4e54214d10c97e43fd6cfa3283`; root Earth `070bca6e5ff52246a84b222f6270e7801cb5a2c69d5e55e70a69de4d7b04bd8d`. The unfiltered first h1 is a hidden compatibility notice, so it is not used as a visible-heading check. Browser emulation overrides were reset and temporary tabs closed.
 
 No server/domain/routing, data access, observation cache, purchase or proxy/VPN setting changed. Domestic initial-origin limits remain documented in the [access audit](domestic-access-audit-20261206.md).
+
+## Published acceptance
+
+Feature `8aab2ac4` merged current observations and was published as `60d1ee4c401bedf3f5658a5311be0eaebc4aa68d`. Pages run `47727580268`, job `146329296171`, completed every verification/artifact/deployment step successfully. Public entry/worker/app returned HTTP 200; the app response matched its complete manifest SHA-256.
+
+Live browser loaded app `2efd51b82e2a`, reached ready Network, had zero retry scripts, one access form, the compatibility notice hidden and the actual active heading 观测网络. Mission reached full quality and its English/Chinese controls worked, still with zero retry scripts. Captured public errors were empty. No diagnostics are imported by production; all local servers stopped, browser overrides reset and temporary tabs closed.
