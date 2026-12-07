@@ -1,0 +1,727 @@
+{
+  "baseline": "ac43aa3c",
+  "encoder": "Official cwebp 1.6.0",
+  "scope": "Lossless, exact RGBA, methods 4/5/6 and effort values 40/60/75/85/90/95/98/100; no production replacement",
+  "results": [
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q100",
+      "seconds": 0.982,
+      "bytes": 1659474,
+      "originalBytes": 1657010,
+      "savedBytes": -2464,
+      "identicalRgba": true,
+      "sha256": "50931508b5e863260902ee73279ee9d793e686af31af057039e583a571ca5bd9"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q40",
+      "seconds": 0.486,
+      "bytes": 1667068,
+      "originalBytes": 1657010,
+      "savedBytes": -10058,
+      "identicalRgba": true,
+      "sha256": "25c48ccfb50891f8e3d9285d7b63a67ff21da93ea6e0c518dca5bfe3b9e81592"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q60",
+      "seconds": 0.585,
+      "bytes": 1665660,
+      "originalBytes": 1657010,
+      "savedBytes": -8650,
+      "identicalRgba": true,
+      "sha256": "ad9bb90480247877a76198dbe5210537445bf2806cc0b62bfb842f51d39aefd3"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q75",
+      "seconds": 0.636,
+      "bytes": 1664532,
+      "originalBytes": 1657010,
+      "savedBytes": -7522,
+      "identicalRgba": true,
+      "sha256": "7e6839d5dfd87d69ee8a535b9e9c80eedbb7cf3a95492d07a377db836318bcb5"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q85",
+      "seconds": 0.777,
+      "bytes": 1664904,
+      "originalBytes": 1657010,
+      "savedBytes": -7894,
+      "identicalRgba": true,
+      "sha256": "a018cc51063050d219a5193a66df0b42d3768887a585177a1528c13f73e0d8e1"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q90",
+      "seconds": 0.921,
+      "bytes": 1659974,
+      "originalBytes": 1657010,
+      "savedBytes": -2964,
+      "identicalRgba": true,
+      "sha256": "2f18d34ceb3b5f51ce9ca33bd194bc9e52a45e92938bb3918e4385430b1f29f4"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q95",
+      "seconds": 0.939,
+      "bytes": 1660188,
+      "originalBytes": 1657010,
+      "savedBytes": -3178,
+      "identicalRgba": true,
+      "sha256": "18fb68a21d2f74b1289175ae5227f373b9791125af85d21869c588cf29e5d77c"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m4-q98",
+      "seconds": 0.977,
+      "bytes": 1660162,
+      "originalBytes": 1657010,
+      "savedBytes": -3152,
+      "identicalRgba": true,
+      "sha256": "f897ef7be08808ece5de1f5feb29145344bfd540f173347bc35bca0142dc3f5c"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q100",
+      "seconds": 1.048,
+      "bytes": 1657010,
+      "originalBytes": 1657010,
+      "savedBytes": 0,
+      "identicalRgba": true,
+      "sha256": "cf60d31643b51b120855dcc65d767166395e10f5e1974feef2804178356ec40e"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q40",
+      "seconds": 0.548,
+      "bytes": 1662634,
+      "originalBytes": 1657010,
+      "savedBytes": -5624,
+      "identicalRgba": true,
+      "sha256": "fe1d7712953ac0db27155ad5ee997c60bc82b75393c45b306733dddd0c90dfe3"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q60",
+      "seconds": 0.678,
+      "bytes": 1660534,
+      "originalBytes": 1657010,
+      "savedBytes": -3524,
+      "identicalRgba": true,
+      "sha256": "6c37872bc215a3552c91aefaa9d6f4120de4dbf212c019a557c902e7a5e0e89f"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q75",
+      "seconds": 0.759,
+      "bytes": 1660156,
+      "originalBytes": 1657010,
+      "savedBytes": -3146,
+      "identicalRgba": true,
+      "sha256": "9a3f4986bfdf9e70bcd8b4ebd201c1ba92033d6d9c684f2a7ce912d6090d8ccd"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q85",
+      "seconds": 0.903,
+      "bytes": 1659894,
+      "originalBytes": 1657010,
+      "savedBytes": -2884,
+      "identicalRgba": true,
+      "sha256": "5841f64a60db5e94e583c801489769931fae9443b5e8f6c7e099d885b720aefc"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q90",
+      "seconds": 1.103,
+      "bytes": 1656618,
+      "originalBytes": 1657010,
+      "savedBytes": 392,
+      "identicalRgba": true,
+      "sha256": "d59f68acf7ebefa58a2d14607b3f86a51425da81d9bff4454261e6a0da9294d4"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q95",
+      "seconds": 1.115,
+      "bytes": 1656654,
+      "originalBytes": 1657010,
+      "savedBytes": 356,
+      "identicalRgba": true,
+      "sha256": "392a1f6674de3a2b45cc1414dedef3be9f17d0dc2d876fbc1bfe6f799ea1a604"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m5-q98",
+      "seconds": 1.138,
+      "bytes": 1656638,
+      "originalBytes": 1657010,
+      "savedBytes": 372,
+      "identicalRgba": true,
+      "sha256": "705296cd9637b7795c835ce2eb3fb48d42ec17f5d427e36edfafe3d72e9bdb58"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q100",
+      "seconds": 6.527,
+      "bytes": 1657010,
+      "originalBytes": 1657010,
+      "savedBytes": 0,
+      "identicalRgba": true,
+      "sha256": "cf60d31643b51b120855dcc65d767166395e10f5e1974feef2804178356ec40e"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q40",
+      "seconds": 0.538,
+      "bytes": 1662634,
+      "originalBytes": 1657010,
+      "savedBytes": -5624,
+      "identicalRgba": true,
+      "sha256": "fe1d7712953ac0db27155ad5ee997c60bc82b75393c45b306733dddd0c90dfe3"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q60",
+      "seconds": 0.704,
+      "bytes": 1660534,
+      "originalBytes": 1657010,
+      "savedBytes": -3524,
+      "identicalRgba": true,
+      "sha256": "6c37872bc215a3552c91aefaa9d6f4120de4dbf212c019a557c902e7a5e0e89f"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q75",
+      "seconds": 0.761,
+      "bytes": 1660156,
+      "originalBytes": 1657010,
+      "savedBytes": -3146,
+      "identicalRgba": true,
+      "sha256": "9a3f4986bfdf9e70bcd8b4ebd201c1ba92033d6d9c684f2a7ce912d6090d8ccd"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q85",
+      "seconds": 0.895,
+      "bytes": 1659894,
+      "originalBytes": 1657010,
+      "savedBytes": -2884,
+      "identicalRgba": true,
+      "sha256": "5841f64a60db5e94e583c801489769931fae9443b5e8f6c7e099d885b720aefc"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q90",
+      "seconds": 1.09,
+      "bytes": 1656618,
+      "originalBytes": 1657010,
+      "savedBytes": 392,
+      "identicalRgba": true,
+      "sha256": "d59f68acf7ebefa58a2d14607b3f86a51425da81d9bff4454261e6a0da9294d4"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q95",
+      "seconds": 1.093,
+      "bytes": 1656654,
+      "originalBytes": 1657010,
+      "savedBytes": 356,
+      "identicalRgba": true,
+      "sha256": "392a1f6674de3a2b45cc1414dedef3be9f17d0dc2d876fbc1bfe6f799ea1a604"
+    },
+    {
+      "file": "antarctic-glacier-storm-v4.webp",
+      "variant": "m6-q98",
+      "seconds": 1.148,
+      "bytes": 1656638,
+      "originalBytes": 1657010,
+      "savedBytes": 372,
+      "identicalRgba": true,
+      "sha256": "705296cd9637b7795c835ce2eb3fb48d42ec17f5d427e36edfafe3d72e9bdb58"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q100",
+      "seconds": 0.79,
+      "bytes": 2024336,
+      "originalBytes": 2023426,
+      "savedBytes": -910,
+      "identicalRgba": true,
+      "sha256": "3b83bf51a87d32ea6229e864b9a92481caaed86af38ad18153e0f1f2c01ffd53"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q40",
+      "seconds": 0.419,
+      "bytes": 2041504,
+      "originalBytes": 2023426,
+      "savedBytes": -18078,
+      "identicalRgba": true,
+      "sha256": "85d585e1ceb999ead4d3f3402d67a8ba9741eed85311cc553da58627605ba0e6"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q60",
+      "seconds": 0.493,
+      "bytes": 2033646,
+      "originalBytes": 2023426,
+      "savedBytes": -10220,
+      "identicalRgba": true,
+      "sha256": "459792c0174ee3f235ef2ec0f044e5ff97f2d0d61420ee46027017f0824af65f"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q75",
+      "seconds": 0.475,
+      "bytes": 2030350,
+      "originalBytes": 2023426,
+      "savedBytes": -6924,
+      "identicalRgba": true,
+      "sha256": "53ac5cfe1b0527a91fc874c05a973493985b01db1c2583b872c487d76c8d5fc4"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q85",
+      "seconds": 0.562,
+      "bytes": 2030350,
+      "originalBytes": 2023426,
+      "savedBytes": -6924,
+      "identicalRgba": true,
+      "sha256": "53ac5cfe1b0527a91fc874c05a973493985b01db1c2583b872c487d76c8d5fc4"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q90",
+      "seconds": 0.757,
+      "bytes": 2024258,
+      "originalBytes": 2023426,
+      "savedBytes": -832,
+      "identicalRgba": true,
+      "sha256": "0b21be30e92b7d312441c01791d8f0182bf56c43d01ed6f4995de8d65b191c79"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q95",
+      "seconds": 0.748,
+      "bytes": 2024350,
+      "originalBytes": 2023426,
+      "savedBytes": -924,
+      "identicalRgba": true,
+      "sha256": "58629d7929203829e398d9e65349801f5aeeca3b55f49e0aa41d87049230ab74"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m4-q98",
+      "seconds": 0.739,
+      "bytes": 2024372,
+      "originalBytes": 2023426,
+      "savedBytes": -946,
+      "identicalRgba": true,
+      "sha256": "f229ef4d04d135fe7d63ec77c24b8efedb4255cbf87f1f592d25ce0a3077b37e"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q100",
+      "seconds": 0.843,
+      "bytes": 2023426,
+      "originalBytes": 2023426,
+      "savedBytes": 0,
+      "identicalRgba": true,
+      "sha256": "730bc446417c6a9c05fc6d403192f0aa9924087d327bd96ca3f29490129b1907"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q40",
+      "seconds": 0.533,
+      "bytes": 2037670,
+      "originalBytes": 2023426,
+      "savedBytes": -14244,
+      "identicalRgba": true,
+      "sha256": "384e10aa53aaaffb11c9f31cfc0a199404a3abbd895b99ca858654dcd88fd28f"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q60",
+      "seconds": 0.627,
+      "bytes": 2029630,
+      "originalBytes": 2023426,
+      "savedBytes": -6204,
+      "identicalRgba": true,
+      "sha256": "e83fa01ecf30ffee688d544ca88018e1db16c3d3a0765acf8f3c19ac85bf0fd3"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q75",
+      "seconds": 0.625,
+      "bytes": 2026348,
+      "originalBytes": 2023426,
+      "savedBytes": -2922,
+      "identicalRgba": true,
+      "sha256": "7a3199bfe997e2c856368e51a617e32bc206b5aa16db25f07b92b1c9362963cc"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q85",
+      "seconds": 0.697,
+      "bytes": 2026348,
+      "originalBytes": 2023426,
+      "savedBytes": -2922,
+      "identicalRgba": true,
+      "sha256": "7a3199bfe997e2c856368e51a617e32bc206b5aa16db25f07b92b1c9362963cc"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q90",
+      "seconds": 0.831,
+      "bytes": 2023198,
+      "originalBytes": 2023426,
+      "savedBytes": 228,
+      "identicalRgba": true,
+      "sha256": "fcc751b91003f93e6b19a1ca2bdd7d3cfe2285f079738478327dbac68ccc9144"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q95",
+      "seconds": 0.823,
+      "bytes": 2023192,
+      "originalBytes": 2023426,
+      "savedBytes": 234,
+      "identicalRgba": true,
+      "sha256": "75043a3c34b644978f345c0902f30c8db1397237e5b144ce635a2113968a45a2"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m5-q98",
+      "seconds": 0.838,
+      "bytes": 2023238,
+      "originalBytes": 2023426,
+      "savedBytes": 188,
+      "identicalRgba": true,
+      "sha256": "41bf7765a54396a3bd7743375c3a0f47ec156301f5eee4683b2b51f3296da5be"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q100",
+      "seconds": 4.281,
+      "bytes": 2023426,
+      "originalBytes": 2023426,
+      "savedBytes": 0,
+      "identicalRgba": true,
+      "sha256": "730bc446417c6a9c05fc6d403192f0aa9924087d327bd96ca3f29490129b1907"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q40",
+      "seconds": 0.522,
+      "bytes": 2037670,
+      "originalBytes": 2023426,
+      "savedBytes": -14244,
+      "identicalRgba": true,
+      "sha256": "384e10aa53aaaffb11c9f31cfc0a199404a3abbd895b99ca858654dcd88fd28f"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q60",
+      "seconds": 0.595,
+      "bytes": 2029630,
+      "originalBytes": 2023426,
+      "savedBytes": -6204,
+      "identicalRgba": true,
+      "sha256": "e83fa01ecf30ffee688d544ca88018e1db16c3d3a0765acf8f3c19ac85bf0fd3"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q75",
+      "seconds": 0.587,
+      "bytes": 2026348,
+      "originalBytes": 2023426,
+      "savedBytes": -2922,
+      "identicalRgba": true,
+      "sha256": "7a3199bfe997e2c856368e51a617e32bc206b5aa16db25f07b92b1c9362963cc"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q85",
+      "seconds": 0.697,
+      "bytes": 2026348,
+      "originalBytes": 2023426,
+      "savedBytes": -2922,
+      "identicalRgba": true,
+      "sha256": "7a3199bfe997e2c856368e51a617e32bc206b5aa16db25f07b92b1c9362963cc"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q90",
+      "seconds": 0.826,
+      "bytes": 2023198,
+      "originalBytes": 2023426,
+      "savedBytes": 228,
+      "identicalRgba": true,
+      "sha256": "fcc751b91003f93e6b19a1ca2bdd7d3cfe2285f079738478327dbac68ccc9144"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q95",
+      "seconds": 0.85,
+      "bytes": 2023192,
+      "originalBytes": 2023426,
+      "savedBytes": 234,
+      "identicalRgba": true,
+      "sha256": "75043a3c34b644978f345c0902f30c8db1397237e5b144ce635a2113968a45a2"
+    },
+    {
+      "file": "compacted-snow-crust-v2.webp",
+      "variant": "m6-q98",
+      "seconds": 0.825,
+      "bytes": 2023238,
+      "originalBytes": 2023426,
+      "savedBytes": 188,
+      "identicalRgba": true,
+      "sha256": "41bf7765a54396a3bd7743375c3a0f47ec156301f5eee4683b2b51f3296da5be"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q100",
+      "seconds": 0.819,
+      "bytes": 2215324,
+      "originalBytes": 2149220,
+      "savedBytes": -66104,
+      "identicalRgba": true,
+      "sha256": "3dcb6c9dee2fd02bada056febf9f72046ecfda35baa8844d0489ae98f046132e"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q40",
+      "seconds": 0.441,
+      "bytes": 2228356,
+      "originalBytes": 2149220,
+      "savedBytes": -79136,
+      "identicalRgba": true,
+      "sha256": "bcf8fe56d663a6cb7480ce4c11ced090afe470b44575b8be50e8c6271fce4907"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q60",
+      "seconds": 0.462,
+      "bytes": 2223770,
+      "originalBytes": 2149220,
+      "savedBytes": -74550,
+      "identicalRgba": true,
+      "sha256": "6479d6bdbeed3fdc31beb06d14120aab334f0664973540182386616cbbfce30f"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q75",
+      "seconds": 0.47,
+      "bytes": 2221328,
+      "originalBytes": 2149220,
+      "savedBytes": -72108,
+      "identicalRgba": true,
+      "sha256": "3bf636a30f1b4d0e5c3a98ee7a87cc6f7e8d38b15cf931b9ba5d539910f663b7"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q85",
+      "seconds": 0.533,
+      "bytes": 2221328,
+      "originalBytes": 2149220,
+      "savedBytes": -72108,
+      "identicalRgba": true,
+      "sha256": "3bf636a30f1b4d0e5c3a98ee7a87cc6f7e8d38b15cf931b9ba5d539910f663b7"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q90",
+      "seconds": 0.755,
+      "bytes": 2215138,
+      "originalBytes": 2149220,
+      "savedBytes": -65918,
+      "identicalRgba": true,
+      "sha256": "9630b7e7f7e3fc3e597a33f414e58d678c9a120327d8122b8d2fd7383835d680"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q95",
+      "seconds": 0.737,
+      "bytes": 2215188,
+      "originalBytes": 2149220,
+      "savedBytes": -65968,
+      "identicalRgba": true,
+      "sha256": "b1aa99cd3fd26f7cad6dab6ea558816ce16b3971e0d6746956996830e324cffa"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m4-q98",
+      "seconds": 0.744,
+      "bytes": 2215104,
+      "originalBytes": 2149220,
+      "savedBytes": -65884,
+      "identicalRgba": true,
+      "sha256": "8df3df32cde2022fd7790c28124154dc4b2665cc6b61e6e0e74127318f2add99"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q100",
+      "seconds": 0.984,
+      "bytes": 2208766,
+      "originalBytes": 2149220,
+      "savedBytes": -59546,
+      "identicalRgba": true,
+      "sha256": "dae132d1cb5dc1e863e111fb58ee8c42f1446233755aac6a570a665d83f2fe7b"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q40",
+      "seconds": 0.555,
+      "bytes": 2219728,
+      "originalBytes": 2149220,
+      "savedBytes": -70508,
+      "identicalRgba": true,
+      "sha256": "0f8fcb75a7fd78a0dae2a31bb2e00c742be5c0ad22a698e2755a62232f65c4e5"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q60",
+      "seconds": 0.619,
+      "bytes": 2212876,
+      "originalBytes": 2149220,
+      "savedBytes": -63656,
+      "identicalRgba": true,
+      "sha256": "f0ec4cadeeb6b29d6d42143a1e7906e383dc1ee4a329b177b1eb00e3c5c7c370"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q75",
+      "seconds": 0.649,
+      "bytes": 2210498,
+      "originalBytes": 2149220,
+      "savedBytes": -61278,
+      "identicalRgba": true,
+      "sha256": "c41c0a4ebf54915f0c21115a69b461730b7c6f795a01e5b964cbcf1fc837075c"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q85",
+      "seconds": 0.664,
+      "bytes": 2210496,
+      "originalBytes": 2149220,
+      "savedBytes": -61276,
+      "identicalRgba": true,
+      "sha256": "48577842ddecd299604479c346dab9404ed8762545eeb0ff2fb21a5f2e056190"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q90",
+      "seconds": 0.892,
+      "bytes": 2208402,
+      "originalBytes": 2149220,
+      "savedBytes": -59182,
+      "identicalRgba": true,
+      "sha256": "0e51b1a5e877d97db640992619df3e7fb9d46f6aaa8d7e1297b06061d0fd2a9d"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q95",
+      "seconds": 0.893,
+      "bytes": 2208436,
+      "originalBytes": 2149220,
+      "savedBytes": -59216,
+      "identicalRgba": true,
+      "sha256": "6dc86b4c1a081724b6614c988a29888f8b7e4f2cdb4c5bcd695afcfc7b407df7"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m5-q98",
+      "seconds": 0.894,
+      "bytes": 2208484,
+      "originalBytes": 2149220,
+      "savedBytes": -59264,
+      "identicalRgba": true,
+      "sha256": "2229f405e49ab3dfb9a859830e59abbfb591e272b78d8fa4af7b62616c40bdaa"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q100",
+      "seconds": 3.694,
+      "bytes": 2149220,
+      "originalBytes": 2149220,
+      "savedBytes": 0,
+      "identicalRgba": true,
+      "sha256": "01555d2fe648e142ccf988da5876c0af82a97b5816c99d51add8b6a19f3d68c1"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q40",
+      "seconds": 0.525,
+      "bytes": 2219728,
+      "originalBytes": 2149220,
+      "savedBytes": -70508,
+      "identicalRgba": true,
+      "sha256": "0f8fcb75a7fd78a0dae2a31bb2e00c742be5c0ad22a698e2755a62232f65c4e5"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q60",
+      "seconds": 0.607,
+      "bytes": 2212876,
+      "originalBytes": 2149220,
+      "savedBytes": -63656,
+      "identicalRgba": true,
+      "sha256": "f0ec4cadeeb6b29d6d42143a1e7906e383dc1ee4a329b177b1eb00e3c5c7c370"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q75",
+      "seconds": 0.597,
+      "bytes": 2210498,
+      "originalBytes": 2149220,
+      "savedBytes": -61278,
+      "identicalRgba": true,
+      "sha256": "c41c0a4ebf54915f0c21115a69b461730b7c6f795a01e5b964cbcf1fc837075c"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q85",
+      "seconds": 0.645,
+      "bytes": 2210496,
+      "originalBytes": 2149220,
+      "savedBytes": -61276,
+      "identicalRgba": true,
+      "sha256": "48577842ddecd299604479c346dab9404ed8762545eeb0ff2fb21a5f2e056190"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q90",
+      "seconds": 0.914,
+      "bytes": 2208402,
+      "originalBytes": 2149220,
+      "savedBytes": -59182,
+      "identicalRgba": true,
+      "sha256": "0e51b1a5e877d97db640992619df3e7fb9d46f6aaa8d7e1297b06061d0fd2a9d"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q95",
+      "seconds": 0.899,
+      "bytes": 2208436,
+      "originalBytes": 2149220,
+      "savedBytes": -59216,
+      "identicalRgba": true,
+      "sha256": "6dc86b4c1a081724b6614c988a29888f8b7e4f2cdb4c5bcd695afcfc7b407df7"
+    },
+    {
+      "file": "wind-carved-snow-v1.webp",
+      "variant": "m6-q98",
+      "seconds": 0.896,
+      "bytes": 2208484,
+      "originalBytes": 2149220,
+      "savedBytes": -59264,
+      "identicalRgba": true,
+      "sha256": "2229f405e49ab3dfb9a859830e59abbfb591e272b78d8fa4af7b62616c40bdaa"
+    }
+  ]
+}
