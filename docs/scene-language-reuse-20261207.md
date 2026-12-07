@@ -43,3 +43,9 @@ Mixed normal UI flow passed English, A02, Back to A01, Forward to A02, Network a
 The local fixture adds language-ready markers and Earth-specific context controls without altering the earlier field-context controls. It is never imported by production. Browser emulation was reset and temporary tabs closed. A previously observed source-less MutationObserver non-Node message occurred in the local session; no clean-local-console claim is made. Intentional network/context failures are test conditions.
 
 No server, domain, routing, purchase or proxy/VPN setting changed. Domestic first-origin limits remain those in the [access audit](domestic-access-audit-20261206.md).
+
+## Published acceptance
+
+Feature `f1dac58e` merged fresh observations and was published as `eeb936b434aec095b3a2580ebf0616ad53f1f099`. Pages run `47723853600`, job `146317472058`, completed every verification/artifact/deployment step successfully. Public entry/worker returned HTTP 200 with the expected versions; delivered field and Earth files matched their complete manifest SHA-256 values.
+
+Live browser loaded app `6572043ada1c`, field `98f8fc72ff36` and Earth `5e1413b66cff`. Field and Earth retained their existing iframe src while changing document language to English, with original control labels and all three project marker names including Northeast/Harbin. Hardware 3D also retained its source for English; changing back to Chinese while viewing photos and returning to 3D retained its first-draw timestamp and correct Chinese controls. Captured public errors were empty. Temporary tabs closed and the local probe server stopped.
