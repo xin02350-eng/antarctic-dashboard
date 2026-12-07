@@ -23,6 +23,9 @@
   if(parent===window&&query.has('warmAudit')){
     let queued=false;window.addEventListener('message',event=>{if(queued||event.origin!==location.origin||event.data?.type!=='dms:earth-ready'||event.data.state!=='ready')return;queued=true;setTimeout(()=>{report();output.dataset.warmDeadline='passed';},7500);});
   }
+  if(parent===window&&query.has('earthWarmAudit')){
+    let queued=false;window.addEventListener('message',event=>{if(queued||event.origin!==location.origin||event.data?.type!=='dms:field-ready'||event.data.state!=='ready')return;queued=true;setTimeout(()=>{report();output.dataset.earthWarmDeadline='passed';},250);});
+  }
   if(parent===window&&query.has('degradedAudit')){
     let queued=false;window.addEventListener('message',event=>{if(queued||event.origin!==location.origin||event.data?.type!=='dms:field-ready'||event.data.state!=='degraded')return;queued=true;setTimeout(()=>{report();output.dataset.degradedCheckpoint='passed';},9000);});
   }
