@@ -31,6 +31,7 @@ test('unsafe HTML delimiters and modern syntax in the classic recovery source fa
 });
 
 test('delivered entry gzip budgets retain compact heads without changing browser runtime files',()=>{
-  for(const file of ['expedition.html','index.html','network.html'])assert.ok(zlib.gzipSync(read(file),{level:9}).length<=4500,file+' head exceeded 4500 gzip bytes');
+  // Includes the shared pending-resource hints that protect foreground images.
+  for(const file of ['expedition.html','index.html','network.html'])assert.ok(zlib.gzipSync(read(file),{level:9}).length<=4550,file+' head exceeded 4550 gzip bytes');
   for(const [file,budget]of [['field-frame.html',3100],['globe-frame.html',3000]])assert.ok(zlib.gzipSync(read(file),{level:9}).length<=budget,file+' frame exceeded its gzip budget');
 });

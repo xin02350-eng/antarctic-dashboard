@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.ae128a0c04d5.js",
-      "src": "./assets/runtime/app.ae128a0c04d5.js",
-      "url": "./assets/runtime/app.ae128a0c04d5.js",
-      "sha256": "ae128a0c04d5f5c9f7d491baf2b7e8aef90e4d6d8e0b41bfb02b5d3cfded2d66",
-      "bytes": 139492,
-      "gzipBytes": 43689,
+      "file": "assets/runtime/app.9b71eddcfad1.js",
+      "src": "./assets/runtime/app.9b71eddcfad1.js",
+      "url": "./assets/runtime/app.9b71eddcfad1.js",
+      "sha256": "9b71eddcfad1df6e8e1866980e81905f5a11c29bf0cdd228a1ed24eced8cf47d",
+      "bytes": 140249,
+      "gzipBytes": 43867,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -44,13 +44,13 @@
         },
         {
           "file": "js/scene-cache-registration.js",
-          "sha256": "2d072964c764110350c8ae5eebafd828b09cfc178bfb75f7ae6c1476c9e96a95",
-          "bytes": 2401
+          "sha256": "03ba4257fd554cbde84f5b15fd524bf8372614ae29aceb88f2b18aeca8d1c1fc",
+          "bytes": 2546
         },
         {
           "file": "js/presentation-preload.js",
-          "sha256": "fc86d33cf7dac13f474fa984aa47790fab8bd1fbb009f25c056003bd85fd0671",
-          "bytes": 4932
+          "sha256": "d06891bc571f01e72638376a63c4195c9d8a8a950558808a68f56df72d9de212",
+          "bytes": 5722
         },
         {
           "file": "js/record-updates.js",
@@ -262,11 +262,11 @@
     },
     "scenePreload": {
       "file": "js/scene-preload.js",
-      "sourceSha256": "4814826350ff4f91838ade651ff5df1f940ee2ca5bc9fe325367a135662b7489",
-      "sourceBytes": 3067,
-      "resolvedSha256": "8ec4b647be4f66d5b2f39d5b71b3a6c6e32ef7ff95da5f849faa31333bf7ad32",
-      "outputSha256": "a816160dc57791c59ea1d999d335b55339e1c8b2bb2dc0951da4c262b3349742",
-      "outputBytes": 1992,
+      "sourceSha256": "e1eae1bb5a4ef68bf6f819aba3b6d786ccc8c3e97422908af25fed92146d87a4",
+      "sourceBytes": 3652,
+      "resolvedSha256": "0ecb530bd62b84b2b171bd6e0116439fc40862f63961417038638c8c047c0a55",
+      "outputSha256": "a5b93b94cbf37033a20391b5935d2ee948bcf2f02d478bb0d1f70f8e30a267a7",
+      "outputBytes": 2530,
       "classic": false
     },
     "appRecovery": {

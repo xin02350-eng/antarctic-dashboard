@@ -56,3 +56,18 @@ test('non-3D foreground data loading prevents competing automatic preparations',
   const h=harness();h.p.ready();h.runIdle();h.scene(null,'loading');h.pending.resolve();await flush();assert.equal(h.idle.size,0);
   h.p.intent('telemetry');assert.ok(h.calls.includes('history:a01'));h.p.resume();assert.equal(h.idle.size,0);h.scene(null,'ready');h.p.resume();h.runIdle();assert.ok(h.calls.includes('map'));
 });
+
+test('a degraded foreground waits for its own outstanding preloads, while explicit intent remains immediate',async()=>{
+  const h=harness('dashboard'),current=deferred();let pending=true,reads=0,cache=0;h.env.ExpeditionPreload.pending=view=>view==='dashboard'&&pending;h.env.ExpeditionPreload.settled=()=>{reads++;return current.promise;};h.env.SceneCache={ready(){cache++;}};h.scene('dashboard','degraded');h.p.ready();h.p.resume();assert.equal(h.idle.size,0);assert.equal(h.timers.size,0);assert.equal(reads,1);assert.equal(h.calls.length,0);
+  h.p.intent('network');h.p.intent('telemetry');assert.ok(h.calls.includes('scene:network:true'));assert.ok(h.calls.includes('history:a01'));pending=false;current.resolve();await flush();assert.equal(h.idle.size,1);h.runIdle();assert.ok(h.calls.includes('charts'));assert.equal(reads,1);assert.ok(cache>=2);h.p.dispose();
+});
+
+test('settled degraded scenes, unavailable scenes and lost-event full quality do not block automatic work',()=>{
+  for(const [state,pending]of [['degraded',false],['unavailable',true],['ready',true]]){const h=harness();h.env.ExpeditionPreload.pending=()=>pending;h.env.ExpeditionPreload.settled=()=>new Promise(()=>{});h.scene('dashboard',state);h.p.ready();assert.equal(h.idle.size,1,state);h.p.dispose();}
+});
+
+test('stale/rejected current hints are one-shot and disposed completion cannot restart preparation',async()=>{
+  const h=harness(),current=deferred();let reads=0;h.env.ExpeditionPreload.pending=()=>true;h.env.ExpeditionPreload.settled=()=>{reads++;return current.promise;};h.scene('dashboard','degraded');h.p.ready();current.resolve();await flush();assert.equal(reads,1);assert.equal(h.idle.size,1);h.p.dispose();
+  const rejected=harness();let rejections=0;rejected.env.ExpeditionPreload.pending=()=>true;rejected.env.ExpeditionPreload.settled=()=>{rejections++;return Promise.reject(Error('Optional hint unavailable'));};rejected.scene('dashboard','degraded');rejected.p.ready();await flush();assert.equal(rejections,1);assert.equal(rejected.idle.size,1);rejected.p.dispose();
+  const disposed=harness(),late=deferred();disposed.env.ExpeditionPreload.pending=()=>true;disposed.env.ExpeditionPreload.settled=()=>late.promise;disposed.scene('dashboard','degraded');disposed.p.ready();disposed.p.dispose();late.resolve();await flush();assert.equal(disposed.idle.size,0);assert.equal(disposed.calls.length,0);
+});
