@@ -40,7 +40,7 @@ test('upcoming instrument warming includes its original mark once at low priorit
 test('mouse, pen, touch press and keyboard intent warm the same original globe resources',()=>{
   for(const [type,pointerType] of [['pointerover','mouse'],['pointerover','pen'],['pointerdown','touch'],['focusin','']]){
     const h=harness();h.emit(type,'network',{pointerType});assert.equal(h.links.length,4);
-    assert.ok(h.links.some(link=>link.href==='./assets/geo/earth-surface-v1.webp'));
+    assert.ok(h.links.some(link=>link.href==='./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2'));
     assert.ok(h.links.every(link=>link.rel==='preload'));
     h.emit(type,'globe',{pointerType});h.window.ExpeditionPreload('network');
     assert.equal(h.links.length,4,'intent, actual navigation and the other globe route share requests');

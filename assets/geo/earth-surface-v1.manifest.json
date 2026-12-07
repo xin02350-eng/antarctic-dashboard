@@ -12,7 +12,15 @@
   },
   "output": {
     "file": "assets/geo/earth-surface-v1.webp",
-    "bytes": 710336,
-    "sha256": "b79a6078dc53760ea6afa90ae331b15be2a91bb826079378c757ae477bf009c6"
+    "bytes": 595394,
+    "sha256": "3568ac12e1d29d9c8174e65c8ef3c6c8fb99c7f6da049013e58c39bc2559f0e3",
+    "url": "./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2"
+  },
+  "deliveryOptimization": {
+    "encoder": "Official cwebp 1.6.0; -lossless -exact -m 6 -q 100 -metadata all -mt",
+    "previousBytes": 710336,
+    "previousSha256": "b79a6078dc53760ea6afa90ae331b15be2a91bb826079378c757ae477bf009c6",
+    "rgbaSha256": "9118f63065fcfcc007a0bf2c1a064b52c0b14f679ddf81365b93af329040dc04",
+    "pixelValidation": "Dimensions and every decoded RGBA byte equal to the previous delivery"
   }
 }

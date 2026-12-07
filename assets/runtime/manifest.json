@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.7c81e0982f14.js",
-      "src": "./assets/runtime/app.7c81e0982f14.js",
-      "url": "./assets/runtime/app.7c81e0982f14.js",
-      "sha256": "7c81e0982f140890bae6d4ef54b5b34edd991c211e193b4a48a2402836b0160a",
+      "file": "assets/runtime/app.8f35e8f7e163.js",
+      "src": "./assets/runtime/app.8f35e8f7e163.js",
+      "url": "./assets/runtime/app.8f35e8f7e163.js",
+      "sha256": "8f35e8f7e163d34ccba66f122e38bf8fff20c7e88b753d8feef6653f7870134a",
       "bytes": 138149,
-      "gzipBytes": 43296,
+      "gzipBytes": 43294,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,7 +89,7 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "c1a0d51345ffed44d7a9eec07ccff95071838fedd6ef1ff99d40c81ef238471e",
+          "sha256": "8016c4bd24f9a95d89eb5e14e644a51222be2b98e5f54dceff541a2faee823aa",
           "bytes": 60558
         }
       ]
@@ -170,12 +170,12 @@
       ]
     },
     "earth": {
-      "file": "assets/runtime/earth.d0829cf13d15.js",
-      "src": "./assets/runtime/earth.d0829cf13d15.js",
-      "url": "./assets/runtime/earth.d0829cf13d15.js",
-      "sha256": "d0829cf13d156144a2d1b1192898dd3463e76310bbe0866147b5471a1ad2cb60",
-      "bytes": 45587,
-      "gzipBytes": 14482,
+      "file": "assets/runtime/earth.f6d45b907dcb.js",
+      "src": "./assets/runtime/earth.f6d45b907dcb.js",
+      "url": "./assets/runtime/earth.f6d45b907dcb.js",
+      "sha256": "f6d45b907dcb2ac739fc3a145d6fb53ed4e0587d4c38af25bbe4384e8baafac4",
+      "bytes": 45617,
+      "gzipBytes": 14495,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -214,8 +214,8 @@
         },
         {
           "file": "js/expedition-globe.js",
-          "sha256": "9272a2cee6bf9e3f46bfdef6762b7f38c3751b5223184b46250e00a24f638f66",
-          "bytes": 30483
+          "sha256": "f8d5a0dde54fda1afff3527930d96fda53c79bf6795b69e495e7e2b8695fbca5",
+          "bytes": 30513
         }
       ]
     }
