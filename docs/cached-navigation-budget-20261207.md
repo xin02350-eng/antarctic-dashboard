@@ -35,4 +35,6 @@ The probe server was stopped, temporary QA tabs closed and no browser emulation 
 
 ## Published acceptance
 
-Pending final release verification.
+Feature `5de516c9` merged current observations and was published as `4b85409c315029067cc703203a09fb8cb3625c5b`. Pages run `47795107119`, job `146546780299`, completed every verification, artifact and deployment step successfully. One job-status read failed transiently; the same run was read again without restarting deployment.
+
+Public generated worker matched the complete normalized local hash and contained navigationTimeout=1000. The canonical entry and all four application/model runtime files also matched their unchanged hashes. Live browser opened ready precompiled Network, then ready/full-quality Mission with prepared terrain and loaded branding. Return navigation preserved Earth's exact `326.1` ms child first-draw timestamp; current observations were present. A previously observed source-less MutationObserver diagnostic appeared, so no empty-console claim or site attribution is inferred. These timestamps are acceptance metadata, not public slow-origin timing measurements. No production latency fault was injected. The temporary tab was closed, and the probe server was already stopped.
