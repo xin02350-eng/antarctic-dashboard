@@ -1,0 +1,44 @@
+{
+  "scope": "One captured recurring error in the in-app browser; not an all-device/all-error assertion",
+  "frontendBaseline": "0b732b39",
+  "target": "https://xin02350-eng.github.io/antarctic-dashboard/expedition.html?view=network&station=a01&client=desktop",
+  "capture": {
+    "timeUtc": "2026-12-07T14:04:44.942Z",
+    "cdpEvent": "Runtime.exceptionThrown",
+    "message": "Uncaught TypeError: Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
+    "world": {
+      "name": "Electron Isolated Context",
+      "isDefault": false,
+      "type": "isolated",
+      "origin": "https://xin02350-eng.github.io"
+    },
+    "anonymousTopFrame": { "lineZeroBased": 114, "columnZeroBased": 63108 },
+    "lastStackFrame": {
+      "functionName": "onMicrotask",
+      "url": "node:electron/js2c/sandbox_bundle",
+      "lineZeroBased": 1,
+      "columnZeroBased": 76772
+    }
+  },
+  "controls": {
+    "blankDocumentWithoutApplicationScripts": { "observedErrors": 0 },
+    "staticSameOriginIframeWithoutApplicationScripts": { "observedErrors": 0 }
+  },
+  "siteObservations": {
+    "capturedInitialExceptions": 1,
+    "capturedInitialDefaultWorldExceptions": 0,
+    "followInteractionExceptions": 0,
+    "networkReady": true,
+    "missionReady": true,
+    "missionQuality": "ready",
+    "extraEventPagesReported": false
+  },
+  "boundaries": {
+    "isolatedScriptSourceWasRead": false,
+    "websiteObserversWerePatchedOrRemoved": false,
+    "browserNetworkOrSecuritySettingsChanged": false,
+    "runtimeDomainDisabledAfterCapture": true,
+    "temporaryTabClosed": true,
+    "loopbackServerStopped": true
+  }
+}
