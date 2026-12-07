@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PresentationPreload=api;})(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   function create(env,station){
-    const images=new Map(),attempts=new Map(),primed=new Set();let queued=null,settled=false,stopped=false,waiting=false,deadline=0;
+    const images=new Map(),attempts=new Map(),primed=new Set(),inflightScenes=new Set();let queued=null,settled=false,stopped=false,waiting=false,deadline=0;
     function eligible(){const n=env.navigator||{};return !stopped&&!env.document.hidden&&!env.ExpeditionClient?.mobile&&!n.connection?.saveData&&!['slow-2g','2g'].includes(n.connection?.effectiveType);}
     function attempt(key,work){const now=Date.now();if(attempts.has(key)&&now-attempts.get(key)<10000)return;attempts.set(key,now);try{Promise.resolve(work()).catch(()=>{});}catch(error){}}
     function photos(node=station()){
@@ -25,21 +25,28 @@
       const frame=env.document.querySelector?.('.route-page:not([hidden]) .field-frame:not([hidden]),.route-page:not([hidden]) .earth-frame:not([hidden])');
       if(!frame){const page=env.document.querySelector?.('.route-page:not([hidden])');return {view:null,ready:page?.dataset.observationState!=='loading'};}
       const earth=frame.classList.contains('earth-frame');
-      try{const state=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene')?.dataset.readyState;return {view:earth?'network':'dashboard',ready:['ready','degraded','unavailable'].includes(state)};}
+      try{const state=frame.contentDocument?.getElementById(earth?'earthViewport':'polarScene')?.dataset.readyState;return {view:earth?'network':'dashboard',ready:['ready','degraded','unavailable'].includes(state),complete:state==='ready'};}
       catch(error){return {view:earth?'network':'dashboard',ready:false};}
     }
     function queue(work){
       if(queued||!eligible()||!visibleScene().ready)return;
       const idle=typeof env.requestIdleCallback==='function';queued={idle,id:idle?env.requestIdleCallback(()=>{queued=null;if(eligible()&&visibleScene().ready)work();},{timeout:3000}):env.setTimeout(()=>{queued=null;if(eligible()&&visibleScene().ready)work();},300)};
     }
-    function remaining(){for(const view of ['sensors','network','hardware','location','telemetry'])intent(view);}
+    function remaining(){
+      const visible=visibleScene();if(visible.complete&&visible.view)inflightScenes.delete(visible.view);
+      for(const view of ['sensors','network','hardware'])intent(view);
+      // A bounded head start can release small preparations, but automatic
+      // map/history downloads must not compete with still-pending scene images.
+      if(!inflightScenes.size){intent('location');intent('telemetry');}
+    }
     function primary(view){
       if(primed.has(view)){remaining();return;}
-      waiting=true;let finished=false;
+      waiting=true;inflightScenes.add(view);let finished=false;
       const finish=()=>{if(finished||stopped)return;finished=true;waiting=false;if(deadline)env.clearTimeout(deadline);deadline=0;primed.add(view);queue(remaining);};
+      const complete=()=>{const pending=inflightScenes.delete(view);if(finished){if(pending&&!stopped)queue(remaining);}else finish();};
       if(typeof env.setTimeout==='function')deadline=env.setTimeout(finish,6000);
       attempts.set(view==='dashboard'?'instrument':'earth',Date.now());
-      try{Promise.resolve(env.ExpeditionPreload?.(view,true)).then(finish,finish);}catch(error){finish();}
+      try{Promise.resolve(env.ExpeditionPreload?.(view,true)).then(complete,complete);}catch(error){complete();}
     }
     function schedule(){
       if(!settled||!eligible()||queued||waiting)return;
@@ -47,7 +54,7 @@
       queue(()=>{intent('sensors');primary(visibleScene().view==='network'?'dashboard':'network');photos();});
     }
     function ready(){settled=true;schedule();env.SceneCache?.ready();}
-    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();}
+    function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();inflightScenes.clear();}
     return {intent,ready,resume(){schedule();if(settled)env.SceneCache?.ready();},dispose};
   }
   return {create};

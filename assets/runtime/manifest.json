@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.6b77cfd2e909.js",
-      "src": "./assets/runtime/app.6b77cfd2e909.js",
-      "url": "./assets/runtime/app.6b77cfd2e909.js",
-      "sha256": "6b77cfd2e9098956855099c32d4e1c5adac6fe7b350e2a5ebaf19a4e74817cef",
-      "bytes": 139121,
-      "gzipBytes": 43581,
+      "file": "assets/runtime/app.47fc0ce76d06.js",
+      "src": "./assets/runtime/app.47fc0ce76d06.js",
+      "url": "./assets/runtime/app.47fc0ce76d06.js",
+      "sha256": "47fc0ce76d0608826e062b91494a255e6b58db85d727951ce7a907adf18f2fcf",
+      "bytes": 139492,
+      "gzipBytes": 43689,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -49,8 +49,8 @@
         },
         {
           "file": "js/presentation-preload.js",
-          "sha256": "d7b5eab405d43a7b5230a8e00b8cdd4446ab4110d87e44080ca6bb2c5b5fb019",
-          "bytes": 4367
+          "sha256": "fc86d33cf7dac13f474fa984aa47790fab8bd1fbb009f25c056003bd85fd0671",
+          "bytes": 4932
         },
         {
           "file": "js/record-updates.js",

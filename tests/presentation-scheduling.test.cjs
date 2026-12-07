@@ -27,8 +27,23 @@ test('new visible scene loading suspends automatic work while explicit data inte
   const h=harness();h.p.ready();h.runIdle();h.scene('network','loading');h.pending.resolve();await flush();assert.equal(h.idle.size,0);h.p.resume();assert.equal(h.idle.size,0);
   h.p.intent('telemetry');assert.ok(h.calls.includes('history:a01'));h.scene('network');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));
 });
-test('a stalled scene preload yields after a bounded head start and late completion cannot enqueue twice',async()=>{
-  const h=harness();h.p.ready();h.runIdle();assert.equal([...h.timers.values()][0].ms,6000);h.fire(6000);h.runIdle();const calls=h.calls.length;h.pending.resolve();await flush();assert.equal(h.idle.size,0);assert.equal(h.calls.length,calls);
+test('a stalled scene preload releases small work after the deadline but defers bulk speculation until completion',async()=>{
+  const h=harness('network');h.p.ready();h.runIdle();assert.equal([...h.timers.values()][0].ms,6000);h.fire(6000);h.runIdle();assert.ok(!h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));
+  h.pending.resolve();await flush();assert.equal(h.idle.size,1);h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));await flush();assert.equal(h.idle.size,0);
+});
+
+test('explicit map/history intent remains immediate while automatic scene preparation is pending',()=>{
+  const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.p.intent('location');h.p.intent('telemetry');assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));
+});
+
+test('a fully ready foreground scene releases the bulk gate even if its preload event never settles',async()=>{
+  const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.scene('dashboard');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));
+  h.pending.resolve();await flush();assert.equal(h.idle.size,0);
+});
+
+test('a visible degraded scene with pending maps keeps automatic bulk downloads deferred',()=>{
+  const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.scene('dashboard','degraded');h.p.ready();h.runIdle();assert.ok(!h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));
+  h.scene('dashboard','ready');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));
 });
 test('hidden, constrained and mobile pages do not start speculative work',()=>{
   for(const configure of [h=>h.env.document.hidden=true,h=>h.env.navigator.connection.saveData=true,h=>h.env.navigator.connection.effectiveType='2g',h=>h.env.ExpeditionClient.mobile=true]){const h=harness();configure(h);h.p.ready();assert.equal(h.idle.size,0);assert.equal(h.calls.length,0);}

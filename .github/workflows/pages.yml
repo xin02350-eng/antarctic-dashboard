@@ -25,6 +25,7 @@ on:
       - 'tests/scene-cache.test.cjs'
       - 'tests/header-reuse.test.cjs'
       - 'tests/field-station-reuse.test.cjs'
+      - 'tests/presentation-scheduling.test.cjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scene-cache-worker.js'
