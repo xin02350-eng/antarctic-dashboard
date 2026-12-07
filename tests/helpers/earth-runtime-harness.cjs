@@ -22,13 +22,13 @@ function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{reso
 async function flush(){await new Promise(setImmediate);await new Promise(setImmediate);}
 
 function createEarthHarness(options={}){
-  let now=0,sequence=0,rectVisible=options.frameVisible!==false,contextLost=false,renderError=!!options.renderError,intersection,observerDisconnects=0;
+  let now=0,sequence=0,rectVisible=options.frameVisible!==false,contextLost=false,renderError=!!options.renderError,intersection,observerDisconnects=0,tier=options.initialTier||'balanced';
   const frames=new Map(),timers=new Map(),messages=[],compiles=[],renders=[],paints=[],textures=[],requests=[],resets=[],constructions=[],releases=new Map();
   const elements=Object.fromEntries(['earthViewport','earthLabels','globeFallback','globeStatus'].map(id=>[id,target({id})]));
-  const buttons=['network','polar'].map(view=>target({dataset:{earthView:view}}));
+  const buttons=['network','polar'].map((view,i)=>target({dataset:{earthView:view,zh:['网络视角','南极视角'][i],en:['Network','Antarctica'][i]}}));
   const root=target(),document=target({hidden:!!options.documentHidden,documentElement:root,
     getElementById(id){return elements[id];},createElement(tag){return target({tagName:tag.toUpperCase()});},
-    querySelectorAll(selector){if(selector==='[data-earth-view]')return buttons;if(selector==='[data-zh]')return [];return [];}});
+    querySelectorAll(selector){if(selector==='[data-earth-view]')return buttons;if(selector==='[data-zh]')return buttons;return [];}});
   const parent=target({innerWidth:1440,innerHeight:900,document:{hidden:!!options.documentHidden},postMessage(message,origin){messages.push({...message,origin,renderCount:renders.length});}});
   const frameElement=target({ownerDocument:parent.document,
     getBoundingClientRect(){if(options.boundsError)throw Error('Optional parent geometry unavailable');return rectVisible?{x:0,y:0,left:0,right:1440,top:0,bottom:900,width:1440,height:900}:{x:0,y:0,left:0,right:0,top:0,bottom:0,width:0,height:0};},
@@ -63,9 +63,10 @@ function createEarthHarness(options={}){
     return EarthSurface.configure(T,activeRenderer,value);
   }};
   const window=target({THREE:{...THREE,WebGLRenderer:Renderer,TextureLoader:Loader},EarthNetwork,EarthSurface:surface,SceneSurface,
-    PolarRenderBudget:{create(){return {profile:()=>({tier:'balanced',maxFps:60}),pixelRatio:(w,h,dpr)=>Math.min(dpr||1,1.5,Math.sqrt(2000000/(w*h))),sample:()=>false,reset(){resets.push(now);}};}},
-    navigator:{},document,parent,frameElement:options.standalone?null:frameElement,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
-    location:{origin:'https://example.test',search:'?lang=zh&client=desktop'},matchMedia:()=>media});
+    PolarRenderBudget:{create(){return {profile:()=>({tier,maxFps:60}),pixelRatio:(w,h,dpr)=>Math.min(dpr||1,1.5,Math.sqrt(2000000/(w*h))),sample:()=>false,reset(){resets.push(now);}};}},
+    navigator:options.navigator||{},document,parent,frameElement:options.standalone?null:frameElement,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
+    location:{origin:'https://example.test',search:'?lang=zh&client='+(options.client||'desktop'),href:'https://example.test/globe-frame.html?lang=zh&client='+(options.client||'desktop')},matchMedia:()=>media});
+  const replacements=[],history={state:{retained:true},replaceState(state,title,href){if(options.historyError)throw Error('History unavailable');replacements.push({state,href});window.location.href=href;window.location.search=new URL(href).search;}};
   if(options.standalone)window.parent=window;
   if(options.observer)window.IntersectionObserver=class{constructor(callback){intersection=callback;}observe(){}disconnect(){observerDisconnects++;}};
   function fetch(url,init={}){
@@ -74,13 +75,13 @@ function createEarthHarness(options={}){
     if(init.signal){if(init.signal.aborted)pending.reject(new Error('Aborted'));else init.signal.addEventListener('abort',()=>pending.reject(new Error('Aborted')),{once:true});}
     requests.push(request);return pending.promise;
   }
-  const context={window,document,parent:window.parent,location:window.location,URLSearchParams,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
+  const context={window,document,parent:window.parent,location:window.location,history,URL,URLSearchParams,innerWidth:1440,innerHeight:900,devicePixelRatio:1,
     EarthSurface:surface,performance:{now:()=>now},matchMedia:window.matchMedia,AbortController,fetch,
     requestAnimationFrame(callback){const id=++sequence;frames.set(id,callback);return id;},cancelAnimationFrame(id){frames.delete(id);},
     setTimeout(callback,delay){const id=++sequence;timers.set(id,{callback,delay});return id;},clearTimeout(id){timers.delete(id);}};
   vm.runInNewContext(options.source||fs.readFileSync(sourcePath,'utf8'),context,{filename:'js/expedition-globe.js'});
   const geo=name=>{const request=requests.find(request=>request.name===name);if(!request)throw Error('Geography not requested: '+name);return request;};
-  return {elements,buttons,document,window,frameElement,media,frames,timers,messages,compiles,renders,paints,textures,requests,resets,constructions,
+  return {elements,buttons,document,window,frameElement,media,frames,timers,messages,compiles,renders,paints,textures,requests,resets,constructions,history,replacements,budgetTier(value){tier=value;},
     intersect(){intersection?.();},observerDisconnects:()=>observerDisconnects,
     primary:()=>primary,renderer:()=>renderer,releases:value=>releases.get(value)||0,flush,
     rectVisible(value){rectVisible=value;},

@@ -7,33 +7,38 @@
 })(typeof window === 'undefined' ? null : window, function () {
   'use strict';
 
-  const frameStations=new WeakMap();
-  function stationTarget(current,incoming){
-    if(!current.classList.contains('field-frame'))return null;
+  const frameStates=new WeakMap();
+  const samePresentation=(a,b)=>a&&a.kind===b.kind&&a.station===b.station&&a.language===b.language;
+  function frameTarget(current,incoming){
+    const field=current.classList.contains('field-frame'),earth=current.classList.contains('earth-frame');if(!field&&!earth)return null;
     try{
       const base=current.ownerDocument.baseURI,origin=new URL(base).origin;
       const before=new URL(current.getAttribute('src'),base),after=new URL(incoming.getAttribute('src'),base);
-      const station=after.searchParams.get('station');
-      if(before.origin!==origin||after.origin!==origin||!before.pathname.endsWith('/field-frame.html')||!/^a0[123]$/.test(before.searchParams.get('station'))||!/^a0[123]$/.test(station)||after.searchParams.get('client')==='mobile')return null;
-      before.searchParams.delete('station');after.searchParams.delete('station');before.searchParams.sort();after.searchParams.sort();
-      return before.href===after.href?station:null;
+      const kind=field?'field':'earth',station=field?after.searchParams.get('station'):null,language=after.searchParams.get('lang');
+      const previous=frameStates.get(current)||{kind,station:field?before.searchParams.get('station'):null,language:before.searchParams.get('lang')};
+      if(before.origin!==origin||after.origin!==origin||!before.pathname.endsWith(field?'/field-frame.html':'/globe-frame.html')||after.searchParams.get('client')==='mobile'||!['zh','en'].includes(previous.language)||!['zh','en'].includes(language))return null;
+      if(field&&(!/^a0[123]$/.test(before.searchParams.get('station'))||!/^a0[123]$/.test(station)))return null;
+      if(field){before.searchParams.delete('station');after.searchParams.delete('station');}before.searchParams.delete('lang');after.searchParams.delete('lang');before.searchParams.sort();after.searchParams.sort();
+      return before.href===after.href?{kind,station,language,previous}:null;
     }catch(error){return null;}
   }
-  function reusableStation(current,incoming){
-    const station=stationTarget(current,incoming);if(!station)return false;
-    if(frameStations.get(current)===station)return true;
-    try{const api=current.contentWindow?.PolarFieldFrame;return api?.version===1&&api.canReuse()===true;}
+  function reusableFrame(current,incoming){
+    const target=frameTarget(current,incoming);if(!target)return false;
+    if(samePresentation(target.previous,target))return true;
+    try{const api=current.contentWindow?.[target.kind==='field'?'PolarFieldFrame':'PolarEarthFrame'];
+      return api?.version===1&&api.canReuse()===true&&(target.kind==='earth'?typeof api.setLanguage==='function':typeof api.setPresentation==='function'||target.previous.language===target.language&&typeof api.setStation==='function');}
     catch(error){return false;}
   }
-  function updateStation(current,incoming){
+  function updateFrame(current,incoming){
     if(current.tagName!=='IFRAME')return true;
-    const previous=frameStations.get(current);
+    const previous=frameStates.get(current);
     if(!previous&&current.getAttribute('src')===incoming.getAttribute('src'))return true;
-    const station=stationTarget(current,incoming);if(!station)return false;
-    if(previous===station)return true;
+    const target=frameTarget(current,incoming);if(!target)return false;
+    if(samePresentation(target.previous,target))return true;
     try{
-      const api=current.contentWindow?.PolarFieldFrame;
-      if(api?.version===1&&api.setStation(station)===true){frameStations.set(current,station);return true;}
+      const api=current.contentWindow?.[target.kind==='field'?'PolarFieldFrame':'PolarEarthFrame'];let accepted=false;
+      if(api?.version===1){if(target.kind==='earth')accepted=api.setLanguage?.(target.language)===true;else if(typeof api.setPresentation==='function')accepted=api.setPresentation({station:target.station,language:target.language})===true;else if(target.previous.language===target.language)accepted=api.setStation?.(target.station)===true;}
+      if(accepted){frameStates.set(current,{kind:target.kind,station:target.station,language:target.language});return true;}
     }catch(error){}
     return false;
   }
@@ -52,8 +57,8 @@
     if (current.tagName !== incoming.tagName || current.namespaceURI !== incoming.namespaceURI) return false;
     if (structuralKey(current) !== structuralKey(incoming)) return false;
     if(current.tagName!=='IFRAME')return true;
-    if(!frameStations.has(current)&&current.getAttribute('src')===incoming.getAttribute('src'))return true;
-    return reusableStation(current,incoming);
+    if(!frameStates.has(current)&&current.getAttribute('src')===incoming.getAttribute('src'))return true;
+    return reusableFrame(current,incoming);
   }
 
   function firstFrame(node) {
@@ -130,7 +135,7 @@
           continue;
         }
       }
-      if(!updateStation(current,next)){
+      if(!updateFrame(current,next)){
         current.closest?.('.mission-stage')?.classList.remove('is-ready');
         const replacement=next.cloneNode(true);parent.replaceChild(replacement,current);current=replacement.nextSibling;continue;
       }

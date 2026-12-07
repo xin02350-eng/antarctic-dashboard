@@ -6,11 +6,14 @@ function bridge(options={}){
   const scene={dataset:{stationReuse:'true',readyState:'ready',brandStatus:'ready',renderQuality:'balanced',initialRenderQuality:'balanced',initialSaveData:'false',...options.data}},events=[],replacements=[];
   const location={href:'https://example.test/site/field-frame.html?station=a01&lang=zh&profile=hero&client='+(options.mobile?'mobile':'desktop')+'&v=test'};location.search=new URL(location.href).search;
   const root={dataset:{},setAttribute(name,value){if(name==='data-client')this.dataset.client=value;}};
-  const document={documentElement:root,getElementById:id=>id==='polarScene'?scene:null,querySelector:()=>null,querySelectorAll:()=>[]};
+  const node=extra=>({dataset:{},attributes:{},setAttribute(name,value){this.attributes[name]=value;},...extra});
+  const views=['全景','近景','俯瞰'].map(textContent=>({textContent})),controls=node({}),fallback=node({}),environment=node({hidden:true,dataset:{zh:'环境已就绪',en:'Environment ready'}}),motion=node({childNodes:[{},{}],getAttribute(name){return this.attributes[name]??'false';}}),listeners=new Map();
+  const ui={sceneFallback:fallback,environmentStatus:environment,motionToggle:motion};
+  const document={documentElement:root,getElementById:id=>id==='polarScene'?scene:options.ui?ui[id]||null:null,querySelector:()=>options.ui?controls:null,querySelectorAll:()=>options.ui?views:[]};
   const history={state:{retained:1},replaceState(state,title,href){if(options.historyError)throw Error('History unavailable');replacements.push({state,title,href});location.href=href;location.search=new URL(href).search;}};
-  const window={navigator:{connection:{saveData:!!options.saveData}},dispatchEvent(event){events.push(event);if(event.type==='polar:station')scene.dataset.brandStation='DMS–'+event.detail.toUpperCase();}};
+  const window={navigator:{connection:{saveData:!!options.saveData}},addEventListener(type,fn){listeners.set(type,fn);},dispatchEvent(event){events.push(event);if(event.type==='polar:station')scene.dataset.brandStation='DMS–'+event.detail.toUpperCase();listeners.get(event.type)?.(event);}};
   vm.runInNewContext(bridgeSource,{window,document,location,history,URL,URLSearchParams,CustomEvent:class{constructor(type,opts={}){this.type=type;this.detail=opts.detail;}}});
-  events.length=0;return {api:window.PolarFieldFrame,scene,events,replacements,location,history};
+  events.length=0;return {api:window.PolarFieldFrame,scene,events,replacements,location,history,root,views,controls,fallback,environment,motion,listeners};
 }
 test('ready frame updates station, keeps history state and requests the original wide-view reset synchronously',()=>{
   const h=bridge();assert.equal(h.api.canReuse(),true);assert.equal(h.api.setStation('a02'),true);assert.equal(h.api.station,'a02');assert.equal(h.scene.dataset.brandStation,'DMS–A02');
@@ -28,6 +31,19 @@ test('invalid station names and failed history updates cannot partially change s
   const h=bridge({historyError:true});assert.equal(h.api.setStation('a02'),false);assert.equal(h.api.station,'a01');assert.equal(h.scene.dataset.brandStation,'DMS–A01');assert.equal(h.events.length,0);
 });
 
+test('ready language updates preserve history, all localized controls, hidden status and motion icon children',()=>{
+  const h=bridge({ui:true}),icons=h.motion.childNodes;assert.equal(h.api.setPresentation({station:'a01',language:'en'}),true);
+  assert.equal(h.api.language,'en');assert.equal(h.root.lang,'en');assert.equal(h.root.dataset.language,'en');assert.deepEqual(h.views.map(v=>v.textContent),['Wide','Detail','Above']);
+  assert.equal(h.controls.attributes['aria-label'],'Choose instrument view');assert.equal(h.environment.textContent,'Environment ready');assert.equal(h.environment.hidden,true);assert.match(h.fallback.textContent,/Observation records/);
+  assert.equal(h.motion.childNodes,icons);assert.equal(h.motion.attributes['aria-label'],'Pause scene');assert.deepEqual(h.events.map(e=>e.type),['polar:reset-view']);assert.equal(h.replacements[0].state,h.history.state);
+  assert.equal(new URL(h.location.href).searchParams.get('lang'),'en');assert.equal(h.api.setPresentation({station:'a01',language:'en'}),true);assert.equal(h.replacements.length,1);
+  assert.equal(h.api.setPresentation({station:'a02',language:'zh'}),true);assert.equal(h.api.station,'a02');assert.equal(h.api.language,'zh');assert.deepEqual(h.views.map(v=>v.textContent),['全景','近景','俯瞰']);assert.deepEqual(h.events.map(e=>e.type),['polar:reset-view','polar:station','polar:reset-view']);assert.equal(h.listeners.size,1);
+});
+test('language validation, readiness and failed history cannot partially translate a retained frame',()=>{
+  for(const next of [{station:'a01',language:'fr'},{station:'a04',language:'en'},null]){const h=bridge({ui:true});assert.equal(h.api.setPresentation(next),false);assert.equal(h.api.language,'zh');assert.equal(h.replacements.length,0);}
+  for(const options of [{historyError:true},{data:{readyState:'loading'}},{data:{renderQuality:'low'}},{mobile:true}]){const h=bridge({...options,ui:true});assert.equal(h.api.setPresentation({station:'a01',language:'en'}),false);assert.equal(h.root.lang,'zh-CN');assert.deepEqual(h.views.map(v=>v.textContent),['全景','近景','俯瞰']);assert.equal(h.replacements.length,0);}
+});
+
 // A small DOM fixture exercises the actual in-place patcher. Template strings
 // select prebuilt trees; parsing HTML is outside this module's responsibility.
 class Element{
@@ -41,20 +57,32 @@ class Element{
   cloneNode(deep){const copy=new Element(this.tagName,this.ownerDocument,Object.fromEntries(this.attrs));if(deep)this.childNodes.forEach(child=>copy.appendChild(child.cloneNode(true)));return copy;}
   closest(selector){for(let n=this;n;n=n.parentNode)if(selector==='.mission-stage'&&n.classList.contains('mission-stage'))return n;return null;}
 }
-function patcher(){
+function patcher(kind='field'){
   const templates=new Map(),doc={baseURI:'https://example.test/site/expedition.html',createElement(tag){if(tag==='template')return {set innerHTML(key){this.content=templates.get(key)();}};return new Element(tag,doc);}};
   const container=new Element('main',doc),calls=[],state={station:'a01',allowed:true,deny:false};
-  function template(station,extra={}){const key=String(templates.size);templates.set(key,()=>{const fragment=new Element('fragment',doc),stage=new Element('section',doc,{class:'mission-stage field-hero'});const params=new URLSearchParams({station,lang:'zh',profile:'hero',client:'desktop',v:'test',...extra});stage.appendChild(new Element('iframe',doc,{class:'field-frame',src:'./field-frame.html?'+params}));fragment.appendChild(stage);return fragment;});return key;}
+  function template(station,extra={}){const key=String(templates.size);templates.set(key,()=>{const fragment=new Element('fragment',doc),stage=new Element('section',doc,{class:'mission-stage field-hero'});const params=new URLSearchParams({...kind==='field'?{station,profile:'hero'}:{},lang:'zh',client:'desktop',v:'test',...extra});stage.appendChild(new Element('iframe',doc,{class:kind+'-frame',src:'./'+(kind==='field'?'field':'globe')+'-frame.html?'+params}));fragment.appendChild(stage);return fragment;});return key;}
   const frame=()=>container.firstChild?.firstChild,render=(station,extra)=>View.render(container,template(station,extra));
-  render('a01');const first=frame();first.contentWindow={PolarFieldFrame:{version:1,canReuse:()=>state.allowed,setStation(value){calls.push(value);if(state.deny)return false;state.station=value;return true;}}};container.firstChild.classList.add('is-ready');
+  render('a01');const first=frame();first.contentWindow=kind==='field'?{PolarFieldFrame:{version:1,canReuse:()=>state.allowed,setStation(value){calls.push(value);if(state.deny)return false;state.station=value;return true;}}}:{PolarEarthFrame:{version:1,canReuse:()=>state.allowed,setLanguage(value){calls.push(value);return !state.deny;}}};container.firstChild.classList.add('is-ready');
   return {container,frame,first,render,calls,state};
 }
 test('ready station changes keep the real iframe and ready stage without assigning a new src',()=>{
   const h=patcher(),src=h.first.getAttribute('src');h.render('a02');assert.equal(h.frame(),h.first);assert.equal(h.first.getAttribute('src'),src);assert.equal(h.container.firstChild.classList.contains('is-ready'),true);assert.deepEqual(h.calls,['a02']);
   h.render('a02');assert.deepEqual(h.calls,['a02']);h.render('a01');assert.equal(h.frame(),h.first);assert.deepEqual(h.calls,['a02','a01']);
 });
-test('language, profile, client and release changes still create the corresponding fresh scene',()=>{
+test('node-only legacy bridges reload language while profile, client and release changes always recreate',()=>{
   for(const extra of [{lang:'en'},{profile:'instrument'},{client:'mobile'},{v:'new'}]){const h=patcher();h.render('a02',extra);assert.notEqual(h.frame(),h.first);assert.equal(h.calls.length,0);}
+});
+
+test('combined station/language updates reuse the actual field iframe and ordinary refresh never repeats the setter',()=>{
+  const h=patcher(),api=h.first.contentWindow.PolarFieldFrame;api.setPresentation=next=>{h.calls.push({...next});return !h.state.deny;};const src=h.first.getAttribute('src');
+  h.render('a01',{lang:'en'});h.render('a02',{lang:'en'});h.render('a02',{lang:'zh'});assert.equal(h.frame(),h.first);assert.equal(h.first.getAttribute('src'),src);assert.equal(h.container.firstChild.classList.contains('is-ready'),true);
+  assert.deepEqual(h.calls,[{station:'a01',language:'en'},{station:'a02',language:'en'},{station:'a02',language:'zh'}]);h.state.allowed=false;h.render('a02',{lang:'zh'});assert.equal(h.frame(),h.first);assert.equal(h.calls.length,3);
+  h.render('a01',{lang:'zh'});assert.notEqual(h.frame(),h.first);
+});
+test('Earth language reuse is bounded to the same configuration and station readouts do not reset the scene',()=>{
+  const h=patcher('earth');h.render('a01',{lang:'en'});h.render('a02',{lang:'en'});assert.equal(h.frame(),h.first);assert.deepEqual(h.calls,['en']);h.render('a02',{lang:'zh'});assert.deepEqual(h.calls,['en','zh']);
+  h.render('a02',{lang:'en',v:'next'});assert.notEqual(h.frame(),h.first);
+  const rejected=patcher('earth');rejected.state.deny=true;rejected.render('a01',{lang:'en'});assert.notEqual(rejected.frame(),rejected.first);
 });
 test('unavailable bridge, failed setter or unready scene falls back to replacement and coherent loading',()=>{
   for(const change of [h=>{h.first.contentWindow={};},h=>{h.state.allowed=false;},h=>{h.state.deny=true;}]){const h=patcher();change(h);h.render('a02');assert.notEqual(h.frame(),h.first);assert.equal(h.container.firstChild.classList.contains('is-ready'),false);assert.match(h.frame().getAttribute('src'),/station=a02/);}

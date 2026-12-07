@@ -1,9 +1,10 @@
 /* Original blue-line Earth: isolated from data UI, one bounded render loop. */
 (function(){
   'use strict';
-  const T=window.THREE,N=window.EarthNetwork,q=new URLSearchParams(location.search),en=q.get('lang')==='en';
+  const T=window.THREE,N=window.EarthNetwork,q=new URLSearchParams(location.search);let en=q.get('lang')==='en';
   const fallback=document.getElementById('globeFallback'),status=document.getElementById('globeStatus'),tr=(zh,eng)=>en?eng:zh;
-  document.documentElement.lang=en?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[en?'en':'zh']);
+  function translateCopy(){document.documentElement.lang=en?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[en?'en':'zh']);}
+  translateCopy();
   const viewport=document.getElementById('earthViewport');viewport.setAttribute('aria-label',tr('三维地球，方向键旋转，加减键缩放','3D Earth. Arrow keys rotate, plus and minus zoom.'));
   const startupClock=typeof performance!=='undefined'?()=>performance.now():()=>0;
   function presentation(state){
@@ -58,6 +59,7 @@
   }
   catch(e){unavailable(tr('三维场景不可用','3D unavailable'));return;}
   const budget=window.PolarRenderBudget?.create({navigator:window.navigator,mode:'globe'});
+  const initialTier=budget?.profile().tier||'balanced',initialSaveData=!!window.navigator?.connection?.saveData;
   function pixelRatio(w,h){return budget?.pixelRatio(w,h,devicePixelRatio||1)??Math.min(devicePixelRatio||1,1.5,Math.sqrt(2000000/Math.max(1,w*h)));}
   function applyRenderSize(w=innerWidth,h=innerHeight){const ratio=pixelRatio(w,h);if(window.SceneSurface)window.SceneSurface.apply(renderer,w,h,ratio);else{renderer.setPixelRatio(ratio);renderer.setSize(w,h);}viewport.dataset.renderDpr=ratio.toFixed(2);viewport.dataset.renderTier=budget?.profile().tier||'balanced';}
   renderer.outputEncoding=T.sRGBEncoding;viewport.append(renderer.domElement);
@@ -76,12 +78,13 @@
   }));earth.add(rim);
   function point(lat,lng,r=101){const a=lat*Math.PI/180,b=lng*Math.PI/180;return new T.Vector3(r*Math.cos(a)*Math.sin(b),r*Math.sin(a),r*Math.cos(a)*Math.cos(b));}
   const locations=N.nodes,labels=[],beacons=[],visibleLabels=[];
+  function markerMarkup(p){return `<small>${p.code}</small><b>${p[en?'en':'zh']}</b><em>${Math.abs(p.lat).toFixed(2)}°${p.lat<0?'S':'N'} / ${p.lng.toFixed(2)}°E</em>`;}
   viewport.setAttribute('aria-label',tr('三维地球：南京、东北哈尔滨、南极；方向键旋转，加减键缩放','3D Earth: Nanjing, Northeast Harbin, Antarctica; arrows rotate, plus/minus zoom'));
   locations.forEach((p,i)=>{
     const dot=new T.Mesh(new T.SphereGeometry(.65,16,12),new T.MeshBasicMaterial({color:0xe4ffff}));dot.position.copy(point(p.lat,p.lng,101.4));earth.add(dot);
     for(let j=0;j<2;j++){const ring=new T.Mesh(new T.RingGeometry(1.65+j*.95,1.85+j*.95,64),new T.MeshBasicMaterial({color:0x9bf1ec,side:T.DoubleSide,transparent:true,opacity:j?.25:.8,depthWrite:false}));ring.position.copy(point(p.lat,p.lng,101.4));ring.lookAt(point(p.lat,p.lng,150));earth.add(ring);if(j)beacons.push({ring,phase:i*.33});}
     const el=document.createElement('span');el.className='earth-label';el.dataset.node=p.id;
-    el.innerHTML=`<small>${p.code}</small><b>${p[en?'en':'zh']}</b><em>${Math.abs(p.lat).toFixed(2)}°${p.lat<0?'S':'N'} / ${p.lng.toFixed(2)}°E</em>`;
+    el.innerHTML=markerMarkup(p);
     el.hidden=true;el.style.left='0px';el.style.top='0px';document.getElementById('earthLabels').append(el);labels.push({el,local:point(p.lat,p.lng,102),dx:p.dx,dy:p.dy,width:0,height:0,paint:{}});
   });
   // Thirty-two independently moving trail beads used to require thirty-two
@@ -273,6 +276,23 @@
   // Warm exactly the mapped material variant during the download/decode window.
   // compile() creates programs only: no empty Earth is drawn or texture uploaded.
   if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;shaderWarmPending=true;flushPreparation();}
+  function canReuseLanguage(){
+    return T.REVISION==='128'&&renderer.capabilities.isWebGL2&&viewport.dataset.contextMode!=='compatible'&&q.get('client')!=='mobile'&&document.documentElement.dataset.client!=='mobile'&&!disposed&&!contextLost&&mapMode==='precompiled'&&viewport.dataset.readyState==='ready'&&
+      (budget?.profile().tier||'balanced')===initialTier&&!!window.navigator?.connection?.saveData===initialSaveData;
+  }
+  window.PolarEarthFrame=Object.freeze({version:1,get language(){return en?'en':'zh';},canReuse:canReuseLanguage,
+    setLanguage(value){
+      if(!['zh','en'].includes(value)||!canReuseLanguage())return false;if(value===(en?'en':'zh'))return true;
+      try{const url=new URL(location.href);url.searchParams.set('lang',value);history.replaceState(history.state,'',url.href);}catch(error){return false;}
+      en=value==='en';q.set('lang',value);translateCopy();
+      viewport.setAttribute('aria-label',tr('三维地球：南京、东北哈尔滨、南极；方向键旋转，加减键缩放','3D Earth: Nanjing, Northeast Harbin, Antarctica; arrows rotate, plus/minus zoom'));
+      labels.forEach((label,i)=>{label.el.innerHTML=markerMarkup(locations[i]);label.width=0;label.height=0;});
+      mapStatus=tr('蓝线地球 / 本地地理数据','BLUE-LINE EARTH / LOCAL GEOGRAPHY');status.textContent=mapStatus;
+      dragging=false;touchControls?.clear();target=null;distance=390;time=0;earth.rotation.set(.48,-2.05,0);
+      document.querySelectorAll('[data-earth-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.earthView==='network')));
+      resetClock();wake();return true;
+    }
+  });
   window.addEventListener('pagehide',(event={})=>{
     pageActive=false;visibility();
     // A BFCache page keeps its WebGL state. Destroy only a genuine navigation;
