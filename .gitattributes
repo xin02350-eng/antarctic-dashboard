@@ -2,3 +2,4 @@
 /assets/vendor/leaflet-1.9.4/* -text
 /assets/vendor/chart-4.6.2/* -text
 /assets/vendor/leaflet-1.9.4/leaflet.css whitespace=cr-at-eol
+/assets/vendor/legacy-home-fonts-20261207/*.woff2 -text

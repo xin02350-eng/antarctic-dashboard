@@ -24,10 +24,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="DMS">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Noto+Sans+SC:wght@200;300&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Noto+Sans+SC:wght@200;300&family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&display=swap" rel="stylesheet"></noscript>
+  <script id="legacy-font-source">
+  (function(){
+    var variable=false;
+    try{variable=!!(window.CSS&&typeof window.CSS.supports==='function'&&window.CSS.supports('font-variation-settings','normal'));}catch(error){}
+    var style=document.createElement('link');style.id='legacyFonts';style.rel='stylesheet';style.media='print';
+    style.href='./assets/vendor/legacy-home-fonts-20261207/'+(variable?'modern.css':'compatible.css');
+    style.onload=function(){this.media='all';};document.head.appendChild(style);
+  })();
+  </script>
+  <noscript><link href="./assets/vendor/legacy-home-fonts-20261207/fonts.css" rel="stylesheet"></noscript>
   <link rel="preload" href="assets/fonts/LXGWWenKai-Home.woff2" as="font" type="font/woff2" crossorigin>
   <!-- V48.0 · CDN 备用加载：unpkg 不可用时自动改用 jsdelivr，避免 3D 地球白屏 -->
   <script>

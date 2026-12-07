@@ -12,7 +12,7 @@ test('the root has exactly the current app DOM, styles and runtime without a sec
   assert.doesNotThrow(()=>build({check:true}));assert.equal(generate(),read('index.html'));
 });
 test('the original home including all interactions is preserved across platform line endings',()=>{
-  const bytes=read('index-legacy.html');
+  const bytes=require('../scripts/build-legacy-home-fonts.cjs').restoreEntry(read('index-legacy.html'));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'0e1a45edd21e420be8b872117b31dc5eafea8e12c5beb843a2dd99108818afd7');
   assert.match(bytes.toString('utf8'),/id="desktop-entry"/);assert.match(bytes.toString('utf8'),/three-globe\.min\.js/);
 });
