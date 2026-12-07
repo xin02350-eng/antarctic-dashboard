@@ -31,6 +31,12 @@ test('inline scene readiness shares existing links and settles on every preload 
   h.links.slice(0,3).forEach(link=>link.onload());await Promise.resolve();assert.equal(finished,false);h.links[3].onerror();assert.deepEqual(Array.from(await ready),[true,true,true,false]);
   const second=h.window.ExpeditionPreload('network');assert.equal(h.links.length,4);assert.deepEqual(Array.from(await second),[true,true,true,false]);assert.ok(h.links.every(link=>link.fetchPriority==='high'));
 });
+test('upcoming instrument warming includes its original mark once at low priority without changing cold-entry requests',async()=>{
+  const cold=harness({entry:'dashboard'});assert.equal(cold.links.some(link=>link.href.includes('hanyu-zhice')),false);
+  const h=harness({entry:'network'}),pending=h.window.ExpeditionPreload('dashboard',true),brand=h.links.find(link=>link.href==='./assets/polar/hanyu-zhice-brand-v1.webp');assert.ok(brand);assert.equal(brand.as,'image');assert.equal(brand.fetchPriority,'low');assert.equal(h.links.length,10);
+  h.window.ExpeditionPreload('dashboard',true);h.window.ExpeditionPreload('dashboard');assert.equal(h.links.filter(link=>link.href===brand.href).length,1);
+  let settled=false;pending.then(()=>{settled=true;});h.links.filter(link=>link!==brand).forEach(link=>link.onload());await Promise.resolve();assert.equal(settled,false);brand.onload();assert.equal((await pending).length,7);assert.equal(settled,true);
+});
 test('mouse, pen, touch press and keyboard intent warm the same original globe resources',()=>{
   for(const [type,pointerType] of [['pointerover','mouse'],['pointerover','pen'],['pointerdown','touch'],['focusin','']]){
     const h=harness();h.emit(type,'network',{pointerType});assert.equal(h.links.length,4);
