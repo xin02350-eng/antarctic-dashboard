@@ -1,0 +1,15 @@
+# Existing deployment-entry audit
+
+Read-only audit at baseline `daa619d8`. No hosting configuration, account authentication, domain, route, credential, network/proxy setting or application interface was changed.
+
+The repository's public homepage metadata is null. No tracked wrangler/CNAME configuration was found. The twenty recently returned GitHub deployment records all used the github-pages environment. The existing public site returned HTTP 200 with the expected HTML; its response identified a Japan-east GitHub edge. That edge description does not identify the client connection's physical location or establish direct mainland access.
+
+The [public check run](https://api.github.com/repos/xin02350-eng/antarctic-dashboard/check-runs/146509291860) for release `a533769b388c37686d67f83fc619e8289e497ec8` confirms an existing Cloudflare Workers and Pages integration: Workers Builds: antarctic-dashboard, conclusion success. It reports build `f524452c-915e-403f-8846-bfcf317c7f52` and version `3196b397-8e6e-41bb-b990-e731bb725df4`. Its summary/text/annotations did not provide a public service URL. A successful build alone is not a verified alternative website or proof of domestic reachability.
+
+Following the recorded dashboard link reached Cloudflare's sign-in page, not the service configuration. No sign-in, credential entry, OAuth consent, terms acceptance or deployment adjustment was performed. No Cloudflare connector was available in the exposed tools. The [official workers.dev documentation](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) describes account-specific subdomains configured in that dashboard; the account subdomain and route availability could not be inferred safely from the Worker script name. A single focused public search did not find this project's public Worker URL. No guessed subdomain grid or unverified fallback address was used.
+
+An optional asynchronous information question asks for an already-existing public address, if known. No answer has been received during this audit; that absence is not treated as authorization or proof that no address exists. The authentication tab was closed, with no manual takeover pending.
+
+GitHub Pages metadata reported status=errored with build_type=workflow, while the actual Pages Actions deployment completed successfully and current site bytes returned HTTP 200. An unauthenticated legacy latest-build lookup returned Not Found. The reason for that metadata discrepancy was not established; no hosting repair or configuration change was justified from it. Live deploy/run results and delivered files were used for acceptance instead of treating this field as a site outage.
+
+The existing [domestic-access boundary](domestic-access-audit-20261206.md) remains: there is still no verified independent public entry, no activated mainland node, and no all-ISP/no-VPN first-visit guarantee. An existing verified Worker URL would allow a concrete second-origin asset, function and access comparison without purchasing a server/domain. Performance work on the current site continues independently.
