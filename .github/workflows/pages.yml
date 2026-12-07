@@ -26,6 +26,8 @@ on:
       - 'tests/header-reuse.test.cjs'
       - 'tests/field-station-reuse.test.cjs'
       - 'tests/presentation-scheduling.test.cjs'
+      - 'tests/model-program-preparation.test.cjs'
+      - 'tests/scene-preupload-visibility.test.cjs'
       - 'package.json'
       - 'package-lock.json'
       - 'scene-cache-worker.js'

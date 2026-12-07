@@ -245,6 +245,7 @@
     output.dataset.languageAudit=String(languageAudit);
     output.dataset.contextAudit=String(contextAudit);
     output.dataset.constructionAudit=String(constructionAudit);
+    if(modelPrograms.some(entry=>entry.scene==='polar-model-preparation'))output.dataset.modelPrepared='true';
     output.dataset.webgl1=String(forceWebgl1);if(budgetAudit)output.dataset.budgetAudit=budgetAudit;
     const scene=document.querySelector('#polarScene,#earthViewport');
     if((fieldAudit||earthAudit)&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}

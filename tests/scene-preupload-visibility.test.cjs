@@ -34,7 +34,9 @@ function frameHarness(pending){
   const canPreupload=h.context.canPreupload;
   h.context.canPreupload=()=>{eligibilityCalls++;events.push('eligibility');return canPreupload();};
   Object.assign(h.context,{
-    raf:17,lastFrame:11,panoramaSettled:true,framePrefixReached:false,
+    raf:17,lastFrame:11,panoramaSettled:true,framePrefixReached:false,readyProgramJob:0,
+    cancelReadyPrograms(){events.push('cancelReady');h.context.readyProgramJob=0;},
+    prepareModelPrograms(){events.push('modelPrograms');},prepareReadyPrograms(){events.push('readyPrograms');},
     requestAnimationFrame(){scheduledFrames++;return scheduledFrames;},
     environment:{
       pendingWork(){events.push('pendingWork');return pending;},
@@ -107,6 +109,15 @@ test('the actual frame rebuilds pending visible reflections once before checking
   h.run();
   assert.equal(h.context.framePrefixReached,true);assert.equal(h.rebuilds(),1);
   assert.equal(h.eligibilityCalls(),1);assert.equal(h.reads(),1);assert.equal(h.scheduledFrames(),0);
+});
+
+test('the actual ready frame cancels a queued idle preparation once without reading layout',()=>{
+  const h=frameHarness(false);h.context.readyProgramJob=29;h.run();assert.equal(h.context.readyProgramJob,0);assert.deepEqual(h.events,['pendingWork','afterFrame','presentationReady','cancelReady']);assert.equal(h.reads(),0);
+  h.run();assert.equal(h.events.filter(event=>event==='cancelReady').length,1);assert.equal(h.reads(),0);
+});
+
+test('a material-wait frame requests bounded preparation and returns without an animation polling loop',()=>{
+  const h=frameHarness(false);h.context.environment.presentationReady=()=>{h.events.push('presentationReady');return false;};h.run();assert.deepEqual(h.events,['pendingWork','afterFrame','presentationReady','modelPrograms','readyPrograms']);assert.equal(h.context.framePrefixReached,false);assert.equal(h.scheduledFrames(),0);
 });
 
 test('unavailable iframe bounds hints preserve eligibility after initialization and render gates pass',()=>{
