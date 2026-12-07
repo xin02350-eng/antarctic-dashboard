@@ -157,6 +157,15 @@
     return container;
   }
 
+  function renderDraft(container, draft) {
+    if (!container || !container.ownerDocument) throw new TypeError('A view container is required');
+    if (!draft || draft === container || draft.ownerDocument !== container.ownerDocument || ![1, 11].includes(draft.nodeType)) throw new TypeError('A same-document draft is required');
+    // The app already parsed and finished this detached draft. Patch from it
+    // directly instead of serializing and parsing the same nodes a second time.
+    patchChildren(container, draft);
+    return container;
+  }
+
   const routes = new WeakMap();
   function routeState(node, active) {
     if (node.nodeType === 1) {
@@ -185,5 +194,5 @@
     }
     return page;
   }
-  return Object.freeze({ render, route });
+  return Object.freeze({ render, renderDraft, route });
 });

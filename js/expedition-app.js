@@ -280,7 +280,7 @@
     if(preserveCharts)preserveChartSurfaces(draft);
     viewRoot=window.ExpeditionView.route($('view'),active);
     viewRoot.dataset.observationState=status;
-    window.ExpeditionView.render(viewRoot,draft.innerHTML);
+    window.ExpeditionView.renderDraft(viewRoot,draft);
     renderedView=active;
     observeEarth();observeField();
     $('recordWorkspace').hidden=active!=='telemetry';

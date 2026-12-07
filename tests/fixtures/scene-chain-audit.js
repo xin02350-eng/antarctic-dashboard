@@ -20,6 +20,33 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  if(parent===window&&query.has('draftAudit')){
+    const records=[],comparisons=[],benchmarks=[];let draftApi,output;
+    Object.defineProperty(window,'ExpeditionView',{configurable:true,set(api){
+      draftApi=api;const wrapped={...api};
+      for(const name of ['render','renderDraft'])if(api[name])wrapped[name]=function(container,input){
+        if(name==='renderDraft'&&query.get('draftAudit')==='compare'){
+          const template=document.createElement('template');template.innerHTML=input.innerHTML;
+          comparisons.push({view:document.body.dataset.view,equal:input.childNodes.length===template.content.childNodes.length&&[...input.childNodes].every((node,i)=>node.isEqualNode(template.content.childNodes[i]))});
+        }
+        const start=performance.now();try{return api[name](container,input);}finally{records.push({name,view:document.body.dataset.view,ms:performance.now()-start});}
+      };
+      Object.defineProperty(window,'ExpeditionView',{value:wrapped,writable:true,configurable:true});
+    }});
+    document.addEventListener('DOMContentLoaded',()=>{
+      output=document.createElement('script');output.id='draftReuseAudit';output.type='application/json';document.body.appendChild(output);
+      const button=document.createElement('button');button.id='draftBenchmark';button.textContent='Benchmark view draft';button.style.cssText='position:fixed;bottom:24px;right:24px;z-index:10000';document.body.appendChild(button);
+      button.onclick=()=>{
+        if(!draftApi?.renderDraft)return;const source=document.querySelector('.route-page:not([hidden])').cloneNode(true),target=source.cloneNode(true),view=document.body.dataset.view;
+        for(const name of ['renderDraft','render','render','renderDraft','renderDraft','render']){
+          const start=performance.now();for(let i=0;i<40;i++)draftApi[name](target,name==='render'?source.innerHTML:source);
+          benchmarks.push({name,view,iterations:40,ms:performance.now()-start});
+        }
+        button.textContent='Benchmark finished';
+      };
+      setInterval(()=>{output.textContent=JSON.stringify({records,comparisons,benchmarks});output.dataset.ready=String(document.querySelector('.route-page:not([hidden])')?.dataset.observationState==='ready');},100);
+    },{once:true});
+  }
   if(parent===window&&query.has('headerAudit')){
     const writes={header:0,footer:0},descriptor=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let firstSelect,focusSelect,output;
     Object.defineProperty(Element.prototype,'innerHTML',{...descriptor,set(value){if(this.id==='appHeader')writes.header++;if(this.id==='appFooter')writes.footer++;return descriptor.set.call(this,value);}});
