@@ -46,4 +46,8 @@ UI, texture bytes/dimensions, model topology, camera composition, accumulated sn
 
 ## Published acceptance
 
-Pending final release validation.
+Feature `eda78b9d` was published after merging the latest observation commits as `219e0bafbbeddb0014e17983a9234b7eca214d13`. One ordinary push raced a new observation commit and was rejected; fetching/merging the data-only update allowed a normal fast-forward push. No force push or data rollback was used. Pages run `47759289266`, job `146429759549`, completed every verification, artifact and deployment step successfully.
+
+Public root/canonical/Field entry documents, worker and all three runtime bundles matched the complete local normalized SHA-256 values. Live browser loaded app `7c81e0982f14`, Field `f588d95f35f3` and unchanged Earth `d0829cf13d15`. Field reached full quality with original mark/scene budgets; Network reached ready with its precompiled surface. Returning to Mission retained the exact original first-draw timestamp (`1303.4` ms within that child document), ready branding and full quality, proving that the already-loaded frame was retained. Public captured errors were empty in this session. These live values are smoke acceptance, not a new comparative timing or FPS claim.
+
+Temporary tabs were closed, all emulation reset, probe process stopped and tracked release files left clean. No production diagnostics or unrelated runtime candidates were staged.
