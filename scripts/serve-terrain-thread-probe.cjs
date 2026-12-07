@@ -1,0 +1,12 @@
+/* Loopback-only CPU/response probe. Not imported by the public site. */
+'use strict';
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),env=fs.readFileSync(path.join(root,'js/polar-environment.js'),'utf8').replace(/\r\n?/g,'\n');
+const start=env.indexOf("  'use strict';"),end=env.indexOf('  function create(',start);if(start<0||end<start)throw Error('Height source boundary changed');
+const prefix=env.slice(start,end),sourceHash=crypto.createHash('sha256').update(prefix).digest('hex');
+const worker=prefix+`\nself.onmessage=function(event){const a=event.data,x=new Float64Array(a.x),z=new Float64Array(a.z),heights=new Float64Array(x.length*z.length),start=performance.now();for(let i=0;i<heights.length;i++)heights[i]=heightAt(x[i%x.length],z[Math.floor(i/x.length)]);self.postMessage({heights:heights.buffer,computeMs:performance.now()-start,sourceHash:${JSON.stringify(sourceHash)}},[heights.buffer]);self.close();};\n`;
+const html='<!doctype html><meta charset="utf-8"><title>地形线程隔离实验</title><style>body{font:18px system-ui;padding:30px}button{font:inherit;padding:12px}pre{white-space:pre-wrap}</style><h1>地形线程隔离实验</h1><button id="run" disabled>运行</button><pre id="status">准备中</pre><script src="./three.js"></script><script src="./environment.js"></script><script src="./lab.js"></script>';
+const files=new Map([['',html],['three.js',fs.readFileSync(path.join(root,'assets/three.min.js'))],['environment.js',env],['worker.js',worker],['lab.js',fs.readFileSync(path.join(root,'tests/fixtures/terrain-thread-probe.js'))]]);
+function createServer(){return http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname.split('/').pop();if(!files.has(name)){res.writeHead(404).end();return;}let body=Buffer.from(files.get(name)),type=name?'text/javascript; charset=utf-8':'text/html; charset=utf-8';const headers={'Content-Type':type,'Cache-Control':'public,max-age=600'};if(/gzip/.test(req.headers['accept-encoding']||'')){body=zlib.gzipSync(body);headers['Content-Encoding']='gzip';}headers['Content-Length']=body.length;res.writeHead(200,headers).end(body);});}
+module.exports={createServer,sourceHash,workerBytes:Buffer.byteLength(worker)};
+if(require.main===module)createServer().listen(8787,'127.0.0.1',()=>console.log(JSON.stringify({url:'http://127.0.0.1:8787/run1/?mode=main',workerBytes:Buffer.byteLength(worker),sourceHash})));
