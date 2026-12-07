@@ -18,6 +18,19 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  let textureCpuAudit=query.has('textureCpuAudit');
+  if(parent!==window)try{textureCpuAudit=textureCpuAudit||parent.document.documentElement.dataset.auditTextureCpu==='true';}catch(error){}
+  if(textureCpuAudit){
+    document.documentElement.dataset.auditTextureCpu='true';
+    for(const prototype of [CanvasRenderingContext2D.prototype,typeof OffscreenCanvasRenderingContext2D==='undefined'?null:OffscreenCanvasRenderingContext2D.prototype]){
+      if(!prototype)continue;const draw=prototype.drawImage;
+      prototype.drawImage=function(image,...args){
+        if(!image||image.width<1000)return draw.call(this,image,...args);
+        const entry={kind:'source-resize',start:performance.now(),source:[image.width,image.height],target:[this.canvas.width,this.canvas.height],canvas:this.canvas.constructor.name,url:image.currentSrc||image.src||''};uploads.push(entry);
+        try{return draw.call(this,image,...args);}finally{entry.duration=performance.now()-entry.start;}
+      };
+    }
+  }
   let bitmapCapabilityAudit=query.has('bitmapCapabilityAudit'),bitmapEncodeAudit=query.has('bitmapEncodeAudit');
   if(parent!==window)try{bitmapEncodeAudit=bitmapEncodeAudit||parent.document.documentElement.dataset.auditBitmapEncode==='true';}catch(error){}
   if(bitmapEncodeAudit)document.documentElement.dataset.auditBitmapEncode='true';
@@ -35,6 +48,9 @@
     };
   }
   let forceWebgl1=query.has('webgl1'),budgetAudit=query.get('budgetAudit');
+  let noInstancing=query.has('noInstancing');
+  if(parent!==window)try{noInstancing=noInstancing||parent.document.documentElement.dataset.auditNoInstancing==='true';}catch(error){}
+  if(noInstancing)document.documentElement.dataset.auditNoInstancing='true';
   if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');pixelAudit=pixelAudit||q.has('pixelAudit')||p?.dataset.pixelAudit==='true';renderAudit=renderAudit||q.has('renderAudit')||p?.dataset.renderAudit==='true';languageAudit=languageAudit||q.has('languageAudit')||p?.dataset.languageAudit==='true';}catch(error){}
   if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');forceWebgl1=forceWebgl1||q.has('webgl1')||p?.dataset.webgl1==='true';budgetAudit=budgetAudit||q.get('budgetAudit')||p?.dataset.budgetAudit;}catch(error){}
   if(['low','economy'].includes(budgetAudit))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
@@ -118,6 +134,8 @@
       }
       const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
       const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false,capturedLanguage;
+      if(noInstancing){const has=renderer.extensions.has;renderer.extensions.has=function(name){return name==='ANGLE_instanced_arrays'?false:has.call(this,name);};}
+      if(textureCpuAudit){const gl=renderer.getContext(),upload=gl.texImage2D;gl.texImage2D=function(...args){const source=args[args.length-1];if(!source?.width||!source?.height)return upload.apply(this,args);const entry={kind:'source-upload',start:performance.now(),source:[source.width,source.height],imageKind:source.constructor.name,webgl2:renderer.capabilities.isWebGL2};uploads.push(entry);try{return upload.apply(this,args);}finally{entry.duration=performance.now()-entry.start;}};}
       if(pixelAudit&&fieldAudit)window.addEventListener('polar:station',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');});
       if(pixelAudit&&fieldAudit)document.addEventListener('click',event=>{if(event.target?.closest?.('[data-view]')){captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');}},true);
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}

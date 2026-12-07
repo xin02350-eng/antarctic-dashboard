@@ -399,7 +399,9 @@
   }
   var modelProgramsPrepared = false;
   function prepareModelPrograms() {
-    if (modelProgramsPrepared || rendererFallback || T.REVISION !== '128' || !renderer.capabilities || !renderer.capabilities.isWebGL2 || typeof renderer.compile !== 'function' || !scene.environment || !canPreupload()) return;
+    // Program compilation works in both pinned r128 APIs; texture uploads keep
+    // their existing API-specific timing and are never part of this warm-up.
+    if (modelProgramsPrepared || rendererFallback || T.REVISION !== '128' || !renderer.capabilities || typeof renderer.compile !== 'function' || !scene.environment || !canPreupload()) return;
     if (document.documentElement.dataset.client === 'mobile' || /(?:^|[?&])client=mobile(?:&|$)/.test(window.location.search)) return;
     modelProgramsPrepared = true;
     // Compile only the already-final model materials while detail maps download.
