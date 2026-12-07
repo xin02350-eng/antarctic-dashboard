@@ -49,4 +49,6 @@ No host, domain, routing, proxy or VPN setting changed. Full-resolution delivery
 
 ## Published acceptance
 
-Pending release verification.
+Feature `543f8254` merged current observations and was published as `aa7a33a2f89fa8300ae040a3d11a562cabc3707d`. Pages run `47744052512`, job `146381670554`, completed every verification, feed, artifact and deployment step successfully. Public app and Field responses matched their complete manifest SHA-256; entry, Field document and worker matched local normalized release content. Earth runtime remained unchanged.
+
+Live browser smoke loaded app `024425773831` and Field `aabb7e8cec22`, reached ready/full-quality Mission with ready branding, selected Above, reached ready Network and returned to Mission with Above retained. Captured public-page errors were empty. The API-specific GL1 evidence is from the controlled real-context tests above; the published bundle matches those tested bytes. All loopback processes stopped, temporary QA tabs closed and browser emulation overrides reset. No diagnostic code or forced extension policy is imported by production.
