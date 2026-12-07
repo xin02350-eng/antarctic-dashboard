@@ -17,9 +17,9 @@
     const mount=api.mount;api.mount=function(...args){const entry={start:performance.now()};surfaceWork.push(entry);try{return mount.apply(this,args);}finally{entry.duration=performance.now()-entry.start;entry.count=document.querySelectorAll('.specular-frame').length;report();}};
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
-  const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit');
+  const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
   let forceWebgl1=query.has('webgl1'),budgetAudit=query.get('budgetAudit');
-  if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');pixelAudit=pixelAudit||q.has('pixelAudit')||p?.dataset.pixelAudit==='true';renderAudit=renderAudit||q.has('renderAudit')||p?.dataset.renderAudit==='true';}catch(error){}
+  if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');pixelAudit=pixelAudit||q.has('pixelAudit')||p?.dataset.pixelAudit==='true';renderAudit=renderAudit||q.has('renderAudit')||p?.dataset.renderAudit==='true';languageAudit=languageAudit||q.has('languageAudit')||p?.dataset.languageAudit==='true';}catch(error){}
   if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');forceWebgl1=forceWebgl1||q.has('webgl1')||p?.dataset.webgl1==='true';budgetAudit=budgetAudit||q.get('budgetAudit')||p?.dataset.budgetAudit;}catch(error){}
   if(['low','economy'].includes(budgetAudit))Object.defineProperty(window,'PolarRenderBudget',{configurable:true,set(api){
     const create=api.create;api.create=function(options){const budget=create.call(this,{...options,navigator:{deviceMemory:2,hardwareConcurrency:2}});if(budgetAudit==='economy')for(let now=0;now<10000&&budget.profile().tier!=='economy';now+=250)budget.sample(100,now);budget.reset();return budget;};
@@ -31,7 +31,7 @@
   if(!bitmapBlobAudit&&parent!==window)try{bitmapBlobAudit=new URLSearchParams(parent.location.search).has('bitmapBlobAudit');}catch(error){}
   bitmapAudit=bitmapAudit||bitmapBlobAudit;
   let contextAudit=query.has('contextAudit');
-  if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit');}catch(error){}
+  if(!contextAudit&&parent!==window)try{contextAudit=new URLSearchParams(parent.location.search).has('contextAudit')||parent.document.getElementById('sceneChainAudit')?.dataset.contextAudit==='true';}catch(error){}
   function contextNotice(state){
     if(parent!==window)parent.postMessage({type:'dms:audit-context-state',state,reflections:reflections.length},location.origin);
     else if(output){if(state!=='reflection')output.dataset.contextState=state;output.dataset.reflectionCount=String(reflections.length);}
@@ -49,6 +49,7 @@
     if(event.data?.type==='dms:audit-context-state'){
       const frame=document.querySelector('[data-route-page="dashboard"] iframe.field-frame');
       if(frame&&event.source===frame.contentWindow&&output){if(event.data.state!=='reflection')output.dataset.contextState=event.data.state;output.dataset.reflectionCount=String(event.data.reflections);}
+      const earth=document.querySelector('.route-page:not([hidden]) iframe.earth-frame');if(earth&&event.source===earth.contentWindow&&output&&event.data.state!=='reflection')output.dataset.earthContextState=event.data.state;
     }
   });
   const earthAudit=location.pathname.endsWith('/globe-frame.html');
@@ -100,7 +101,7 @@
         args[0]={...params,canvas,context};
       }
       const frame=window.frameElement,bounds=frame?.getBoundingClientRect(),creation={start:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight};constructions.push(creation);
-      const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false;
+      const renderer=new Original(...args),render=renderer.render;activeRenderer=renderer;creation.duration=performance.now()-creation.start;let captured=false,capturedLanguage;
       if(pixelAudit&&fieldAudit)window.addEventListener('polar:station',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');});
       if(pixelAudit&&fieldAudit)document.addEventListener('click',event=>{if(event.target?.closest?.('[data-view]')){captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');}},true);
       if(contextAudit){contextRenderer=renderer;renderer.domElement.addEventListener('webglcontextlost',()=>{captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');contextNotice('lost');});renderer.domElement.addEventListener('webglcontextrestored',()=>contextNotice('restored'));}
@@ -114,15 +115,20 @@
           try{return init.call(this,texture);}finally{entry.duration=performance.now()-entry.start;renderer.domElement.dataset.preuploadCount=String(uploads.length);report();}
         };
       }
-      if(pixelAudit||renderAudit)renderer.render=function(scene,camera){
+      if(pixelAudit||renderAudit||languageAudit)renderer.render=function(scene,camera){
+        if(pixelAudit&&captured&&capturedLanguage!==document.documentElement.lang){captured=false;renderer.domElement.removeAttribute('data-pixel-audit-hash');}
         const start=performance.now(),result=render.call(this,scene,camera),host=document.getElementById('polarScene'),earth=document.getElementById('earthViewport');
         if(renderAudit&&scene.getObjectByName?.('single-axis-observatory')){frameWork.push({start,duration:performance.now()-start,programs:renderer.info.programs.length,station:host?.dataset.brandStation,brand:host?.dataset.brandStatus,view:document.querySelector('[data-view][aria-pressed="true"]')?.dataset.view,paused:motionPaused,camera:camera.position.toArray(),projection:camera.projectionMatrix.elements.slice()});report();}
         const lastPaint=earthWork.filter(entry=>entry.kind==='paint').slice(-1)[0];
         const brandSettled=host?.dataset.brandStatus==='ready'||query.has('pixelMissingBrand')&&host?.dataset.brandStatus==='unavailable';
         const polarReady=host?.dataset.environment==='ready'&&brandSettled&&scene.getObjectByName?.('original-polar-panorama');
         const earthReady=earth&&scene.isScene&&(!query.has('pixelFinalGeo')||lastPaint?.inputs.length===3);
+        if(languageAudit&&(fieldAudit&&scene.getObjectByName?.('single-axis-observatory')||earthReady)){
+          const language=document.documentElement.lang==='en'?'en':'zh',brand=fieldAudit?host?.dataset.brandStatus:'ready';
+          if(output?.dataset.drawLanguage!==language||output?.dataset.drawLanguageBrand!==brand){report();output.dataset.drawLanguage=language;output.dataset.drawLanguageBrand=brand;}
+        }
         if(pixelAudit&&!captured&&(polarReady||earthReady)){
-          captured=true;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
+          captured=true;capturedLanguage=document.documentElement.lang;const gl=renderer.getContext(),canvas=renderer.domElement,width=canvas.width,height=canvas.height,pixels=new Uint8Array(width*height*4);
           const kinds=new Set();scene.traverse(object=>{for(const material of Array.isArray(object.material)?object.material:[object.material])if(material?.map?.image)kinds.add(material.map.image.constructor?.name);});canvas.dataset.pixelAuditImageKinds=[...kinds].sort().join(',');
           try{gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let varied=0;for(let i=4;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])varied++;
             crypto.subtle.digest('SHA-256',pixels).then(hash=>{canvas.dataset.pixelAuditHash=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');canvas.dataset.pixelAuditSize=width+'x'+height;canvas.dataset.pixelAuditVaried=String(varied);});
@@ -139,6 +145,8 @@
     if(!document.body)return;
     if(!output){output=document.createElement('script');output.type='application/json';output.id='sceneChainAudit';document.body.appendChild(output);}
     output.dataset.pixelAudit=String(pixelAudit);output.dataset.renderAudit=String(renderAudit);
+    output.dataset.languageAudit=String(languageAudit);
+    output.dataset.contextAudit=String(contextAudit);
     output.dataset.webgl1=String(forceWebgl1);if(budgetAudit)output.dataset.budgetAudit=budgetAudit;
     const scene=document.querySelector('#polarScene,#earthViewport');
     if((fieldAudit||earthAudit)&&!initialization&&scene?.dataset.staticTransforms!==undefined){const frame=window.frameElement,bounds=frame?.getBoundingClientRect();initialization={finished:performance.now(),displayed:!bounds||bounds.width>0&&bounds.height>0&&bounds.bottom>0&&bounds.top<parent.innerHeight,draws:scene.dataset.modelDrawsAfter};}
@@ -159,9 +167,16 @@
     if(contextAudit&&(parent===window||document.getElementById('view'))){
       const controls=document.createElement('div');controls.style.cssText='position:fixed;right:12px;bottom:12px;z-index:10000;display:flex;gap:8px';
       for(const command of ['lose','restore']){const button=document.createElement('button');button.textContent=command==='lose'?'Test: lose field context':'Test: restore field context';button.addEventListener('click',()=>{const frame=document.querySelector('[data-route-page="dashboard"] iframe.field-frame');if(frame)frame.contentWindow.postMessage({type:'dms:audit-context-command',command},location.origin);else contextCommand(command);});controls.appendChild(button);}
+      for(const command of ['lose','restore']){const button=document.createElement('button');button.textContent=command==='lose'?'Test: lose earth context':'Test: restore earth context';button.addEventListener('click',()=>{const frame=document.querySelector('.route-page:not([hidden]) iframe.earth-frame');if(frame)frame.contentWindow.postMessage({type:'dms:audit-context-command',command},location.origin);else if(earthAudit)contextCommand(command);});controls.appendChild(button);}
       document.body.appendChild(controls);
     }
     new MutationObserver(()=>report()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-ready-state','data-static-transforms','data-observation-state']});
+    document.addEventListener('click',event=>{if(!languageAudit||!event.target.closest('[data-action="language"]'))return;
+      const change={kind:'language',language:document.documentElement.dataset.lang==='en'?'zh':'en',start:performance.now()};changes.push(change);output?.removeAttribute('data-language-ready');
+      function ready(){const frame=document.querySelector('.route-page:not([hidden]) iframe:not([hidden])'),doc=frame?.contentDocument,scene=doc?.querySelector('#polarScene,#earthViewport'),probe=doc?.getElementById('sceneChainAudit');
+        if(scene?.dataset.readyState==='ready'&&probe?.dataset.drawLanguage===change.language&&probe.dataset.drawLanguageBrand==='ready'){change.ready=performance.now();change.duration=change.ready-change.start;change.childOrigin=JSON.parse(probe.textContent).origin;if(output)output.dataset.languageReady=change.language;report();}else if(performance.now()-change.start<15000)requestAnimationFrame(ready);
+      }requestAnimationFrame(ready);
+    },true);
     document.addEventListener('click',event=>{const route=event.target.closest('a[data-route]');if(!route)return;const change={view:route.dataset.route,start:performance.now()};changes.push(change);output?.removeAttribute('data-route-ready');function ready(){
       const frame=document.querySelector('.route-page:not([hidden]) iframe:not([hidden])'),scene=frame?.contentDocument?.querySelector('#polarScene,#earthViewport');
       const photo=document.querySelector('.route-page:not([hidden]) .hardware-main-image'),table=document.querySelector('#telemetryData tbody tr');
