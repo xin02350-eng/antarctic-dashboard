@@ -18,6 +18,8 @@ The optional request for an already-existing public address is still unanswered.
 
 Both tasks subsequently reported complete. One observation wait expired while the first task was running; the same page/task was checked again, without restarting it. The provider publicly redacts the URL to a hostname. Unmodified CSV exports and checked metadata are retained in [the probe directory](domestic-probes/20261207/summary.json).
 
+A pre-publication repository-blob check caught Git text conversion changing the CSV line endings. The scoped archive attribute now preserves raw bytes. The two older 2026-12-06 exports were also restored from working copies that exactly match their already-recorded original hashes. CSV records, statistics and recorded original hashes were not edited. Both working-file and committed-blob integrity are verified.
+
 | Exact submitted entry | Provider time, UTC+8 | Scheduled | Returned | Error-free HTTP 200 | Provider errors | Not returned |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Project home | 2026-12-07 20:43:24 | 88 | 85 | 68 | 17 | 3 |
