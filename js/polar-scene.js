@@ -228,6 +228,7 @@
     }
     requestFrame();
   }, snowDepositMaterial, { quality: quality.profile(), canPreupload: canPreupload });
+  host.dataset.terrainSource = environment.group?.userData?.terrainPrepared ? 'prepared' : 'native';
   if (environment.prepare) environment.prepare();
   function mesh(geometry, material, parent, point) {
     var object = new T.Mesh(geometry, material); if (point) object.position.copy(point); (parent || scene).add(object); return object;

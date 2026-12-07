@@ -1,4 +1,4 @@
-/* Build the three browser runtimes without changing their execution order.
+/* Build the browser runtimes and optional terrain worker in explicit order.
  * No downloads or dependency installation are performed. An existing Terser
  * installation can be supplied with --dependencies /path/to/node_modules.
  */
@@ -47,6 +47,7 @@ const SOURCE_GROUPS = Object.freeze({
     'js/polar-scene.js',
     'js/field-frame.js'
   ]),
+  terrain: Object.freeze(['js/terrain-height.generated.js','js/terrain-worker-handler.js']),
   earth: Object.freeze([
     'js/render-budget.js',
     'js/scene-surface.js',
@@ -118,7 +119,7 @@ function entryOutputs(rootDir, manifest) {
     }
     // Only explicitly marked preload lines are managed. Keep their surrounding
     // JS and quotes untouched, including preload(url, 'script') arguments.
-    html = html.replace(/^([^\r\n]*?)(\/\/[ \t]*runtime-preload:(app|field|earth)[ \t]*)(\r?)$/gm,
+    html = html.replace(/^([^\r\n]*?)(\/\/[ \t]*runtime-preload:(app|field|earth|terrain)[ \t]*)(\r?)$/gm,
       (_line, code, marker, name, carriageReturn) => {
         const url = new RegExp(`(["'])\\./assets/runtime/${name}\\.[^"']+\\.js\\1`, 'g');
         if ([...code.matchAll(url)].length !== 1) {
@@ -127,6 +128,12 @@ function entryOutputs(rootDir, manifest) {
         return code.replace(url, (_match, quote) => `${quote}${manifest.bundles[name].src}${quote}`) + marker + carriageReturn;
       });
     const recoveryStart='<!-- recovery:scene -->',recoveryEnd='<!-- /recovery:scene -->';
+    const preparationStart='<!-- preparation:terrain -->',preparationEnd='<!-- /preparation:terrain -->';
+    if(html.includes(preparationStart)||html.includes(preparationEnd)){
+      if(html.split(preparationStart).length!==2||html.split(preparationEnd).length!==2||html.indexOf(preparationStart)>html.indexOf(preparationEnd))throw new Error('Invalid terrain preparation markers in '+file+'.');
+      const source=normalizeSource(fs.readFileSync(path.join(rootDir,'js/terrain-preparation.js'),'utf8'));if(/<\/script/i.test(source))throw new Error('Terrain preparation source cannot contain a closing script tag.');
+      const first=html.indexOf(preparationStart)+preparationStart.length,last=html.indexOf(preparationEnd);html=html.slice(0,first)+'\n<script id="terrainPreparation">\n'+source.trimEnd()+'\n</script>\n'+html.slice(last);
+    }
     if(html.includes(recoveryStart)||html.includes(recoveryEnd)){
       if(html.split(recoveryStart).length!==2||html.split(recoveryEnd).length!==2||html.indexOf(recoveryStart)>html.indexOf(recoveryEnd))throw new Error(`Invalid scene recovery markers in ${file}.`);
       const recovery=normalizeSource(fs.readFileSync(path.join(rootDir,'js/scene-recovery.js'),'utf8'));if(/<\/script/i.test(recovery))throw new Error('Scene recovery source cannot contain a closing script tag.');

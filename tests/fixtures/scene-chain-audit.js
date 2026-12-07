@@ -195,6 +195,7 @@
     const resources=performance.getEntriesByType('resource');
     if(resources.some(e=>e.name.includes('wind-carved-snow-v1.webp')))output.dataset.fieldAssets='ready';
     if(resources.some(e=>e.name.includes('earth-surface-v1.webp')))output.dataset.earthAssets='ready';
+    if(resources.some(e=>/\/terrain\.[a-f0-9]+\.js/.test(e.name)))output.dataset.terrainAssets='ready';
     if(frameWork.some(entry=>entry.brand==='ready'))output.dataset.brandPresented='true';
     if(frameWork.length)output.dataset.drawStation=frameWork[frameWork.length-1].station;
     if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;

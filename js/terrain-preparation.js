@@ -1,0 +1,42 @@
+/* Reuse only already-ready exact terrain data; foreground work never waits. */
+(function(root,factory){var api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TerrainPreparation=api.create(root);})(typeof window==='undefined'?globalThis:window,function(){
+  'use strict';
+  function create(env){
+    var cache=new Map(),worker=null,timer=0,started=false,closed=false;
+    function stop(){if(timer)env.clearTimeout(timer);timer=0;if(worker){worker.terminate();worker=null;}}
+    function mobile(){
+      if(env.ExpeditionClient?.mobile||env.document.documentElement?.dataset.client==='mobile'||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||''))return true;
+      if(/(?:^|[?&])client=desktop(?:&|$)/.test(env.location?.search||''))return false;
+      try{var n=env.navigator||{},s=env.screen||{};return Number(n.maxTouchPoints)>0&&!!env.matchMedia?.('(pointer: coarse)').matches&&Math.min(Number(s.width)||Number(env.innerWidth)||Infinity,Number(s.height)||Number(env.innerHeight)||Infinity)<=1024;}catch(error){return false;}
+    }
+    function eligible(){var n=env.navigator||{},c=n.connection||{};return !closed&&!env.document.hidden&&!mobile()&&typeof env.Worker==='function'&&Number(n.hardwareConcurrency)>=4&&!c.saveData&&!['slow-2g','2g'].includes(c.effectiveType);}
+    function doubles(value,length){return Object.prototype.toString.call(value)==='[object Float64Array]'&&value.length===length&&value.byteOffset===0&&value.byteLength===length*8&&value.buffer.byteLength===length*8;}
+    function valid(data){
+      if(!data||![96,128,192].includes(data.segments)||typeof data.signature!=='string'||data.signature.length>12000)return false;
+      var side=data.segments+1;if(!doubles(data.x,side)||!doubles(data.z,side)||!doubles(data.heights,side*side))return false;
+      for(var i=0;i<side;i++)if(!Number.isFinite(data.x[i])||!Number.isFinite(data.z[i]))return false;
+      for(i=0;i<data.heights.length;i++)if(!Number.isFinite(data.heights[i]))return false;
+      return true;
+    }
+    function begin(){
+      if(started||cache.size===3||!eligible())return;
+      var url=env.ExpeditionTerrainWorkerURL;if(typeof url!=='string'||!/^\.\/assets\/runtime\/terrain\.[a-f0-9]{12}\.js$/.test(url))return;
+      started=true;
+      try{
+        worker=new env.Worker(url);timer=env.setTimeout(stop,2000);
+        worker.onmessage=function(event){if(!worker||closed)return;if(!valid(event.data)){stop();return;}cache.set(event.data.segments,event.data);if(cache.size===3)stop();};
+        worker.onerror=function(event){event.preventDefault?.();stop();};
+        var n=env.navigator||{};worker.postMessage({first:Number(n.hardwareConcurrency)<=4||Number(n.deviceMemory)>0&&Number(n.deviceMemory)<=4?128:192});
+      }catch(error){stop();}
+    }
+    function read(signature,x,z){
+      if(!x||!z)return null;
+      var data=cache.get(x.length-1);if(!data||data.signature!==signature||x.length!==z.length||data.x.length!==x.length)return null;
+      for(var i=0;i<x.length;i++)if(!Object.is(x[i],data.x[i])||!Object.is(z[i],data.z[i]))return null;
+      return data.heights;
+    }
+    env.addEventListener?.('pagehide',function(event){stop();if(event.persisted)started=false;else{closed=true;cache.clear();}});
+    return{version:1,begin:begin,read:read};
+  }
+  return{create:create};
+});
