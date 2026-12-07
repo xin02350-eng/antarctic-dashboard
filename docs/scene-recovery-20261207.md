@@ -44,4 +44,6 @@ Every healthy sample had zero retry scripts. No general normal-load speedup is c
 
 ## Published acceptance
 
-Pending release verification.
+Feature `ebcfb7c8` merged the current observation update and was published as `fdb3c001ed98a6abb2a69bfae9d85411c486662f`. Pages run `47730837506`, job `146339588314`, completed every build, test, artifact and deployment step successfully. The live app, field and Earth responses matched their complete manifest SHA-256; both frame documents and the worker matched local release content. A transient TLS handshake failure while querying the GitHub API recovered through a bounded read-only retry; it did not trigger a second deployment.
+
+Live Chromium loaded all three current runtime hashes, reached ready Network and Mission, and switched back to the already-ready Network. The shared controller was present once in the Earth frame; both healthy scenes had zero retry scripts. The actual active Network heading remained 观测网络. Captured public errors were empty. No public diagnostics were added. All loopback processes were stopped and temporary QA tabs closed.
