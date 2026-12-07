@@ -25,7 +25,7 @@ function fixture(t) {
 }
 
 test('explicit runtime groups preserve dependency order and exclude the compatibility client and Three', () => {
-  assert.deepEqual(Object.keys(SOURCE_GROUPS), ['app', 'field', 'earth']);
+  assert.deepEqual(Object.keys(SOURCE_GROUPS), ['app', 'field', 'terrain', 'earth']);
   assert.deepEqual(SOURCE_GROUPS.app.slice(0, 3), ['js/expedition-dependencies.js', 'js/expedition-data.js', 'js/telemetry-access.js']);
   assert.equal(SOURCE_GROUPS.app.at(-1), 'js/expedition-app.js');
   assert.deepEqual(SOURCE_GROUPS.field.slice(-2), ['js/polar-scene.js', 'js/field-frame.js']);

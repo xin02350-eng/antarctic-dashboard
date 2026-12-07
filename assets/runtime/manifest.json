@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.8f35e8f7e163.js",
-      "src": "./assets/runtime/app.8f35e8f7e163.js",
-      "url": "./assets/runtime/app.8f35e8f7e163.js",
-      "sha256": "8f35e8f7e163d34ccba66f122e38bf8fff20c7e88b753d8feef6653f7870134a",
-      "bytes": 138149,
-      "gzipBytes": 43294,
+      "file": "assets/runtime/app.405ad2acd68d.js",
+      "src": "./assets/runtime/app.405ad2acd68d.js",
+      "url": "./assets/runtime/app.405ad2acd68d.js",
+      "sha256": "405ad2acd68da1f3457669ff60bd8bb47483e9155b759ad121ea91f393419aa2",
+      "bytes": 138281,
+      "gzipBytes": 43326,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "8016c4bd24f9a95d89eb5e14e644a51222be2b98e5f54dceff541a2faee823aa",
-          "bytes": 60558
+          "sha256": "0923470c16f96ac7815cdb19d54c31791f6a801c8ab7bf344ea1c1cf134ea31e",
+          "bytes": 60695
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.f588d95f35f3.js",
-      "src": "./assets/runtime/field.f588d95f35f3.js",
-      "url": "./assets/runtime/field.f588d95f35f3.js",
-      "sha256": "f588d95f35f3ebbb819f7152316410da773e11bc1cfa657d3dcd28d19f0efd0e",
-      "bytes": 89613,
-      "gzipBytes": 26393,
+      "file": "assets/runtime/field.bb7184872b1b.js",
+      "src": "./assets/runtime/field.bb7184872b1b.js",
+      "url": "./assets/runtime/field.bb7184872b1b.js",
+      "sha256": "bb7184872b1bcde3677fab6325e928323b5213a873fa23dd49169344b193672f",
+      "bytes": 90533,
+      "gzipBytes": 26612,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -149,8 +149,8 @@
         },
         {
           "file": "js/polar-environment.js",
-          "sha256": "b841a895faca72f0b8e1ae7fe456f5924a6a20a64d78d5082d5dca2dc3915d05",
-          "bytes": 20874
+          "sha256": "e1f6619567adf539eaf57e5bb0615f44610039c2e1c58d0049e59c425f1e232b",
+          "bytes": 21900
         },
         {
           "file": "js/polar-camera.js",
@@ -159,13 +159,33 @@
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "5470b434ed3abd08b96bec6e82486fd7c98f3954d14e7d6a0b3e0e645c32c8f9",
-          "bytes": 39542
+          "sha256": "07dc86094e65727fc2d1b207379e0d220f878f013836c5c3c419fbcfc6f5dfa5",
+          "bytes": 39643
         },
         {
           "file": "js/field-frame.js",
           "sha256": "408411182afb965add0133eabe8f340327df0d76f20c60196187c1d95cd2d8f4",
           "bytes": 3464
+        }
+      ]
+    },
+    "terrain": {
+      "file": "assets/runtime/terrain.7449ce4cef42.js",
+      "src": "./assets/runtime/terrain.7449ce4cef42.js",
+      "url": "./assets/runtime/terrain.7449ce4cef42.js",
+      "sha256": "7449ce4cef4289dfe934d561e431d3ca6b67fcca957c9c09ecd8c2f2d2b7001e",
+      "bytes": 2575,
+      "gzipBytes": 1239,
+      "sources": [
+        {
+          "file": "js/terrain-height.generated.js",
+          "sha256": "65c452d29b6b6b3f9a5ae01843d5417eec80d86637090a3b4d20658072bd4f19",
+          "bytes": 2033
+        },
+        {
+          "file": "js/terrain-worker-handler.js",
+          "sha256": "b7a6515c807b06acc06796dbc6f18ff8fbf1bb6883fb92ab337e2dfb7cb43c42",
+          "bytes": 1274
         }
       ]
     },

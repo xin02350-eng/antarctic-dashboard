@@ -33,6 +33,9 @@
     var dunes = (fbm(x * 0.085, z * 0.13) - 0.48) * 1.9;
     return -0.055 + blend * (dunes + ridges);
   }
+  function terrainSignature() {
+    return [heightAt.toString(), fbm.toString(), noise.toString(), latticeHash.toString(), Object.prototype.toString.call(latticeValues), latticeValues.length, latticeReady.length].join('\n');
+  }
   function create(T, renderer, scene, onStatus, accumulationMaterial, options) {
     options = options || {};
     var quality = options.quality || { tier: 'balanced', terrainSegments: 192 };
@@ -173,9 +176,17 @@
       warpedX[axis] = Math.sign(axisX) * 150 * Math.pow(Math.abs(axisX) / 150, 1.6);
       warpedZ[axis] = Math.sign(axisZ) * 150 * Math.pow(Math.abs(axisZ) / 150, 1.6);
     }
+    var preparedHeights = null;
+    try {
+      if (T.REVISION === '128' && typeof window !== 'undefined' && window.parent !== window && window.parent.location.origin === window.location.origin && window.parent.TerrainPreparation?.version === 1 &&
+          window.document.documentElement.dataset.client !== 'mobile' && !/(?:^|[?&])client=mobile(?:&|$)/.test(window.location.search) && typeof window.parent.ExpeditionView?.render === 'function') {
+        preparedHeights = window.parent.TerrainPreparation?.read(terrainSignature(), warpedX, warpedZ) || null;
+      }
+    } catch (error) { /* Preparation is optional; use the existing calculation immediately. */ }
+    group.userData.terrainPrepared = !!preparedHeights;
     for (var i = 0; i < positions.count; i++) {
       var x = warpedX[i % side], z = warpedZ[Math.floor(i / side)];
-      positions.setXYZ(i, x, heightAt(x, z), z); uv.setXY(i, x / 220 + 0.5, z / 220 + 0.5);
+      positions.setXYZ(i, x, preparedHeights ? preparedHeights[i] : heightAt(x, z), z); uv.setXY(i, x / 220 + 0.5, z / 220 + 0.5);
     }
     groundGeometry.computeVertexNormals();
     // The foreground is always opaque and depth-writing, at every camera angle.
@@ -283,5 +294,5 @@
       sky.position.copy(camera.position); haze.material.uniforms.time.value = time; plumeTime.value = time;
     } };
   }
-  return { create: create, heightAt: heightAt, noise: noise };
+  return { create: create, heightAt: heightAt, noise: noise, terrainSignature: terrainSignature };
 });
