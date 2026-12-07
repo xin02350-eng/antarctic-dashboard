@@ -38,6 +38,9 @@
       // A complete field reveal needs both original snow materials. Discover them
       // before iframe construction, below the priority of the UI and scene scripts.
       if(device){
+        // Warm the small original mark with the next instrument's assets, without
+        // competing with the current first scene's critical requests.
+        if(background)pending.push(preload('./assets/polar/hanyu-zhice-brand-v1.webp','image','low'));
         pending.push(preload('./assets/polar/compacted-snow-crust-v2.webp','image','low'));
         pending.push(preload('./assets/polar/wind-carved-snow-v1.webp','image','low'));
       }
