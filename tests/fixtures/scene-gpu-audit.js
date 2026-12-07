@@ -1,10 +1,10 @@
 (function(){
   'use strict';
   const earth=location.pathname.endsWith('/globe-frame.html'),field=location.pathname.endsWith('/field-frame.html')||location.pathname.endsWith('/observatory.html');if(!earth&&!field)return;
-  const q=new URLSearchParams(location.search);let enabled=q.has('gpuAudit'),rimMath=q.has('rimMath'),sharedBump=q.has('sharedBump');
-  if(parent!==window)try{const p=new URLSearchParams(parent.location.search);enabled=enabled||p.has('gpuAudit');rimMath=rimMath||p.has('rimMath');sharedBump=sharedBump||p.has('sharedBump');}catch(error){}
-  if(!enabled&&!rimMath&&!sharedBump)return;
-  const state={kind:earth?'earth':'field',status:'waiting',supported:false,frames:[],discarded:0,rimMath,sharedBump},target=48;
+  const q=new URLSearchParams(location.search);let enabled=q.has('gpuAudit'),rimMath=q.has('rimMath'),sharedBump=q.has('sharedBump'),snowEnvelope=q.has('snowEnvelope');
+  if(parent!==window)try{const p=new URLSearchParams(parent.location.search);enabled=enabled||p.has('gpuAudit');rimMath=rimMath||p.has('rimMath');sharedBump=sharedBump||p.has('sharedBump');snowEnvelope=snowEnvelope||p.has('snowEnvelope');}catch(error){}
+  if(!enabled&&!rimMath&&!sharedBump&&!snowEnvelope)return;
+  const state={kind:earth?'earth':'field',status:'waiting',supported:false,frames:[],discarded:0,rimMath,sharedBump,snowEnvelope},target=48;
   let output,frameStart=0,frameTime=0,currentFrame;
   function report(){
     if(!document.body)return;
@@ -15,6 +15,15 @@
   document.addEventListener('load',event=>{
     if(!event.target?.src?.includes('/assets/three.min.js')||!window.THREE)return;
     const T=window.THREE;
+    if(snowEnvelope){
+      const Shader=T.ShaderMaterial;
+      function CandidateSnow(parameters){
+        const q='vec2 q=p*vec2(5.,3.)+vec2(-time*.24,seed);',billow='float billow=n(q)*.6+n(q*2.17)*.28+n(q*5.03)*.12;',bottom='float bottom=.12+n(vec2(p.x*5.-time*.10,seed))*.2;',old=q+'\n'+billow+'\n'+bottom;
+        if(parameters?.fragmentShader?.includes(old)){state.snowEnvelopeMaterials=(state.snowEnvelopeMaterials||0)+1;parameters={...parameters,fragmentShader:parameters.fragmentShader.replace(old,['#if defined(HIGH_PRECISION) && defined(GL_FRAGMENT_PRECISION_HIGH)',bottom,'if(p.y<=bottom||p.y>=.97){gl_FragColor=vec4(.59,.66,.73,0.);return;}',q,billow,'#else',q,billow,bottom,'#endif'].join('\n'))};}
+        return new Shader(parameters);
+      }
+      CandidateSnow.prototype=Shader.prototype;T.ShaderMaterial=CandidateSnow;
+    }
     if(rimMath){
       const Shader=T.ShaderMaterial;
       function CandidateShader(parameters){
