@@ -20,6 +20,12 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  if(parent===window&&query.has('headerAudit')){
+    const writes={header:0,footer:0},descriptor=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let firstSelect,focusSelect,output;
+    Object.defineProperty(Element.prototype,'innerHTML',{...descriptor,set(value){if(this.id==='appHeader')writes.header++;if(this.id==='appFooter')writes.footer++;return descriptor.set.call(this,value);}});
+    document.addEventListener('focusin',event=>{if(event.target.id==='stationSelect')focusSelect=event.target;});
+    document.addEventListener('DOMContentLoaded',()=>{firstSelect=document.getElementById('stationSelect');output=document.createElement('script');output.id='headerReuseAudit';output.type='application/json';document.body.appendChild(output);setInterval(()=>{const ready=document.querySelector('.route-page:not([hidden])')?.dataset.observationState==='ready';output.dataset.ready=String(ready&&!!focusSelect);output.textContent=JSON.stringify({writes,selectRetained:document.getElementById('stationSelect')===firstSelect,focusRetained:document.activeElement===focusSelect,activeId:document.activeElement?.id,ready});},100);},{once:true});
+  }
   if(query.has('rejectLegacyBitmap')&&typeof OffscreenCanvasRenderingContext2D!=='undefined'){
     const draw=OffscreenCanvasRenderingContext2D.prototype.drawImage;
     OffscreenCanvasRenderingContext2D.prototype.drawImage=function(image,...args){if(image instanceof ImageBitmap){bitmaps.push({kind:'legacy-resize-rejected',start:performance.now()});throw Error('Intentional local bitmap resize rejection');}return draw.call(this,image,...args);};
