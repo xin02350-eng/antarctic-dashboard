@@ -46,10 +46,10 @@
     }
     function remaining(){
       const visible=visibleScene();if(visible.complete&&visible.view)inflightScenes.delete(visible.view);
-      for(const view of ['sensors','network','hardware'])intent(view);
-      // A bounded head start can release small preparations, but automatic
-      // map/history downloads must not compete with still-pending scene images.
-      if(!inflightScenes.size){intent('location');intent('telemetry');}
+      for(const view of ['sensors','network'])intent(view);
+      // Keep other automatic image/map/history transfers behind the next scene.
+      // Explicit hardware intent still starts its original photos immediately.
+      if(!inflightScenes.size){intent('hardware');intent('location');intent('telemetry');}
     }
     function primary(view){
       if(primed.has(view)){remaining();return;}
@@ -63,7 +63,7 @@
     function schedule(){
       if(!settled||!eligible()||queued||waiting)return;
       const scene=visibleScene();if(!scene.ready)return;if(scene.view)primed.add(scene.view);
-      queue(()=>{intent('sensors');primary(visibleScene().view==='network'?'dashboard':'network');photos();});
+      queue(()=>{intent('sensors');primary(visibleScene().view==='network'?'dashboard':'network');});
     }
     function ready(){settled=true;schedule();env.SceneCache?.ready();}
     function dispose(){stopped=true;if(queued)(queued.idle?env.cancelIdleCallback:env.clearTimeout).call(env,queued.id);if(deadline)env.clearTimeout(deadline);deadline=0;queued=null;images.clear();inflightScenes.clear();currentWaits.clear();}
