@@ -110,7 +110,7 @@
     // Experimental image preparation, isolated to this local diagnostic flag.
     // Keep panorama HTML images intact: their 2D reflection painter uses them.
     if(bitmapAudit){const load=window.THREE.TextureLoader.prototype.load;window.THREE.TextureLoader.prototype.load=function(url,onLoad,progress,onError){
-      if(bitmapBlobAudit&&activeRenderer?.capabilities.isWebGL2&&typeof createImageBitmap==='function'&&/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp$/.test(url)){
+      if(bitmapBlobAudit&&activeRenderer?.capabilities.isWebGL2&&typeof createImageBitmap==='function'&&/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp(?:\?|$)/.test(url)){
         const texture=new window.THREE.Texture(),entry={source:url,downloadStart:performance.now(),blob:true};bitmaps.push(entry);
         fetch(url,{cache:'force-cache',mode:'no-cors',credentials:'same-origin'}).then(response=>{if(!response.ok)throw Error('Bitmap download failed');return response.blob();}).then(blob=>{
           entry.start=performance.now();return createImageBitmap(blob,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'});
@@ -118,7 +118,7 @@
         return texture;
       }
       return load.call(this,url,texture=>{
-        if(!activeRenderer?.capabilities.isWebGL2||typeof createImageBitmap!=='function'||!/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp$/.test(url)){onLoad?.(texture);return;}
+        if(!activeRenderer?.capabilities.isWebGL2||typeof createImageBitmap!=='function'||!/(?:wind-carved-snow-v1|compacted-snow-crust-v2|earth-surface-v1)\.webp(?:\?|$)/.test(url)){onLoad?.(texture);return;}
         const entry={source:url,start:performance.now()};bitmaps.push(entry);
         createImageBitmap(texture.image,{imageOrientation:texture.flipY?'flipY':'none',premultiplyAlpha:texture.premultiplyAlpha?'premultiply':'none',colorSpaceConversion:'none'}).then(bitmap=>{
           entry.duration=performance.now()-entry.start;entry.width=bitmap.width;entry.height=bitmap.height;

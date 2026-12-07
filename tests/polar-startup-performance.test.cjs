@@ -473,7 +473,7 @@ test('head preloads the active scene and blocking style with field details below
       const frameStyle=read(device?'field-frame.html':'globe-frame.html').match(/<link rel="stylesheet" href="([^"]+)"/)[1];
       assert.equal(links[2].href,frameStyle,'preload and actual frame style share the exact cache key');
       assert.equal(links[3].as,'image');assert.equal(links[3].type,'image/webp');
-      assert.equal(links[3].href,device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp');
+      assert.equal(links[3].href,device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2');
       if(device){
         assert.deepEqual(links.slice(4).map(link=>link.href),['./assets/polar/compacted-snow-crust-v2.webp','./assets/polar/wind-carved-snow-v1.webp']);
         assert.ok(links.slice(4).every(link=>link.as==='image'&&link.type==='image/webp'&&link.fetchPriority==='low'));

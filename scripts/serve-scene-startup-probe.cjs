@@ -10,7 +10,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
   if(sharedAssetBase!==null&&!/^\/run\d+\/$/.test(sharedAssetBase))throw Error('Shared assets must use a loopback run prefix.');
   if(cacheWorker&&(injectAudit||sharedAssetBase))throw Error('Real cache probes require unchanged entry bytes.');
   const audit=fs.readFileSync(path.join(root,'tests/fixtures/scene-chain-audit.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'tests/fixtures/scene-gpu-audit.js'),'utf8');
-  const baseline=new Map([...entries,'js/polar-scene.js',...(cacheWorker?['scene-cache-worker.js']:[])].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root})]));
+  const baseline=new Map([...entries,'js/polar-scene.js','assets/geo/earth-surface-v1.webp',...(cacheWorker?['scene-cache-worker.js']:[])].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root})]));
   const appAttempts=new Map(),sceneAttempts=new Map(),requests=[];
   const server=http.createServer((req,res)=>{
     const match=/^\/(run\d+|before\d+|after\d+)\/(.*)$/.exec(new URL(req.url,'http://localhost').pathname);

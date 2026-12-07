@@ -40,11 +40,11 @@
       const priority=background?'low':'high';
       const pending=[preload('./assets/three.min.js','script',priority)];
       if(device)pending.push(preload('./assets/runtime/field.f588d95f35f3.js','script',priority)); // runtime-preload:field
-      if(earth)pending.push(preload('./assets/runtime/earth.d0829cf13d15.js','script',priority)); // runtime-preload:earth
+      if(earth)pending.push(preload('./assets/runtime/earth.f6d45b907dcb.js','script',priority)); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
       pending.push(preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority));
-      pending.push(preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp','image',priority));
+      pending.push(preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
       // A complete field reveal needs both original snow materials. Discover them
       // before iframe construction, below the priority of the UI and scene scripts.
       if(device){
@@ -88,7 +88,7 @@
   <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
   <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">
   <!-- runtime:app -->
-  <script id="dmsAppRuntime" defer fetchpriority="high" src="./assets/runtime/app.7c81e0982f14.js"></script>
+  <script id="dmsAppRuntime" defer fetchpriority="high" src="./assets/runtime/app.8f35e8f7e163.js"></script>
   <!-- /runtime:app -->
 </head>
 <body>

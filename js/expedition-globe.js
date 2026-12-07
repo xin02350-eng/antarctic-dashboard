@@ -276,7 +276,7 @@
     primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;clearDelay(geographyDeadline);geographyDeadline=0;
     installMap(EarthSurface.configure(T,renderer,texture),true,'precompiled');
   },surfaceError=()=>{primarySettled=true;clearDelay(surfaceDeadline);surfaceDeadline=0;stalledSurface();geographyFallback();};
-  pendingMap=window.SceneTextures?window.SceneTextures.load(T,renderer,surfaceLoader,'./assets/geo/earth-surface-v1.webp',surfaceSuccess,surfaceError):surfaceLoader.load('./assets/geo/earth-surface-v1.webp',surfaceSuccess,undefined,surfaceError);
+  pendingMap=window.SceneTextures?window.SceneTextures.load(T,renderer,surfaceLoader,'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2',surfaceSuccess,surfaceError):surfaceLoader.load('./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2',surfaceSuccess,undefined,surfaceError);
   // Warm exactly the mapped material variant during the download/decode window.
   // compile() creates programs only: no empty Earth is drawn or texture uploaded.
   if(pendingMap){material.map=EarthSurface.configure(T,renderer,pendingMap);material.color.set(0xffffff);material.needsUpdate=true;shaderWarmPending=true;flushPreparation();}
