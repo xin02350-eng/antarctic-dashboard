@@ -209,6 +209,7 @@
     function draw(still) {
       context.clearRect(0, 0, width, height);
       var intensity = viewStrength(view);
+      var edgeBleed = 2 / dpr;
       field.veils.forEach(function (veil) {
         var x = still ? veil.x : ((veil.x + width * 0.175 - time * (16 + Math.sin(veil.phase) * 5)) % (width * 1.35) + width * 1.35) % (width * 1.35) - width * 0.175;
         var quietCenter = 0.33 + Math.abs(clamp(x / width, 0, 1) - 0.5) * 1.34;
@@ -218,6 +219,10 @@
       context.fillStyle = '#d5e6ef';
       field.particles.forEach(function (p, index) {
         if (still && p.layer !== 'streak' && index % 2 !== 0) return;
+        // Rotated sprites fit inside this conservative radius. Retain two
+        // backing-store pixels for filtering/AA at every supported DPR.
+        var margin = (p.layer === 'powder' ? p.radius : p.length) + edgeBleed;
+        if (p.x < -margin || p.x > width + margin || p.y < -margin || p.y > height + margin) return;
         var strength = edgeWeight(p) * intensity;
         context.globalAlpha = p.alpha * strength * (0.7 + p.gust * 0.3);
         if (p.layer !== 'powder') {

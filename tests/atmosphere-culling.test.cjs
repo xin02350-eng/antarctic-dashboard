@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
+const source=fs.readFileSync(path.join(__dirname,'../js/expedition-atmosphere.js'),'utf8').replace(/\r\n?/g,'\n');
+const bleed='      var edgeBleed = 2 / dpr;\n',filter='        // Rotated sprites fit inside this conservative radius. Retain two\n        // backing-store pixels for filtering/AA at every supported DPR.\n        var margin = (p.layer === \'powder\' ? p.radius : p.length) + edgeBleed;\n        if (p.x < -margin || p.x > width + margin || p.y < -margin || p.y > height + margin) return;\n';
+assert.ok(source.includes(bleed)&&source.includes(filter));const original=source.replace(bleed,'').replace(filter,'');
+function api(code){const module={exports:{}};vm.runInNewContext(code,{module});return module.exports;}
+class Context{
+  constructor(canvas){this.canvas=canvas;this.ops=[];this.total=0;this.x=0;this.y=0;this.rotation=0;this.dpr=1;this.stack=[];this.globalAlpha=1;}
+  save(){this.stack.push([this.x,this.y,this.rotation,this.globalAlpha]);}restore(){[this.x,this.y,this.rotation,this.globalAlpha]=this.stack.pop();}
+  translate(x,y){this.x+=x;this.y+=y;}rotate(angle){this.rotation+=angle;}scale(){}setTransform(a){this.dpr=a;this.x=this.y=this.rotation=0;}
+  createRadialGradient(){return{addColorStop(){}};}fillRect(){}moveTo(){}lineTo(){}closePath(){}beginPath(){this.circle=null;}
+  clearRect(){this.ops=[];}arc(x,y,r){this.circle=[x,y,r];}
+  fill(){if(!this.circle)return;const[x,y,r]=this.circle;this.total++;this.ops.push({kind:'circle',args:[x,y,r,this.globalAlpha],bounds:[(x-r)*this.dpr,(y-r)*this.dpr,(x+r)*this.dpr,(y+r)*this.dpr]});}
+  drawImage(image,x,y,w,h){const c=Math.cos(this.rotation),s=Math.sin(this.rotation),points=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([a,b])=>[(this.x+a*c-b*s)*this.dpr,(this.y+a*s+b*c)*this.dpr]);this.total++;this.ops.push({kind:'image',args:[image.id,x,y,w,h,this.x,this.y,this.rotation,this.globalAlpha],bounds:[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]});}
+}
+function harness(code,{width=1440,height=900,dpr=1.5,still=false,view='network'}={}){
+  let serial=0,id=0;const frames=new Map(),events={},docEvents={},media={desktop:{matches:true,addEventListener(){},removeEventListener(){}},reduced:{matches:still,addEventListener(){},removeEventListener(){}}};
+  function canvas(){const result={id:++serial,style:{},setAttribute(){},hidden:false,width:0,height:0};result.ctx=new Context(result);result.getContext=()=>result.ctx;return result;}
+  const target=canvas(),host={dataset:{},appendChild(){}},doc={hidden:false,body:{dataset:{view}},documentElement:{getAttribute:()=>null},createElement:canvas,getElementById:()=>host,querySelector:()=>null,addEventListener:(type,fn)=>docEvents[type]=fn,removeEventListener:type=>delete docEvents[type]};
+  const win={innerWidth:width,innerHeight:height,devicePixelRatio:dpr,navigator:{hardwareConcurrency:8,deviceMemory:8},matchMedia:text=>text.includes('prefers-reduced')?media.reduced:media.desktop,requestAnimationFrame(fn){frames.set(++id,fn);return id;},cancelAnimationFrame:n=>frames.delete(n),addEventListener:(type,fn)=>events[type]=fn,removeEventListener:type=>delete events[type]};
+  const controller=api(code).create({window:win,document:doc,host,canvas:target,seed:846201});
+  return{controller,doc,docEvents,events,frames,target,advance(time){const current=[...frames.values()];frames.clear();current.forEach(fn=>fn(time));},visible(){return target.ctx.ops.filter(op=>op.bounds[2]>=-2&&op.bounds[3]>=-2&&op.bounds[0]<=target.width+2&&op.bounds[1]<=target.height+2);}};
+}
+test('only the new off-canvas gate differs from the original complete atmosphere program',()=>{
+  assert.equal(crypto.createHash('sha256').update(original).digest('hex'),'fe791423c28392832a84984eac6828398d6b53592d178c051d454c9e33e5e770');
+});
+test('visible transformed draws, motion and density remain exact across sizes and subpixel DPR',()=>{
+  for(const options of [{},{width:3840,height:2160},{width:840,height:600,dpr:.8,view:'telemetry'},{still:true}]){
+    const before=harness(original,options),after=harness(source,options);
+    for(let frame=0;frame<120;frame++){before.advance(frame*1000/60);after.advance(frame*1000/60);assert.deepEqual(after.visible(),before.visible());assert.equal(JSON.stringify(after.controller.state()),JSON.stringify(before.controller.state()));}
+    assert.ok(after.target.ctx.total<before.target.ctx.total*.9,'off-canvas work is actually removed');assert.equal(after.target.ctx.globalAlpha,1);assert.equal(after.target.ctx.stack.length,0);
+  }
+});
+test('visibility, route strength and disposal retain the original scheduling contract',()=>{
+  const before=harness(original),after=harness(source);
+  for(const h of [before,after]){h.advance(0);h.doc.hidden=true;h.docEvents.visibilitychange();assert.equal(h.frames.size,0);h.doc.hidden=false;h.docEvents.visibilitychange();h.controller.setView('telemetry');h.advance(100);}
+  assert.deepEqual(after.visible(),before.visible());assert.equal(JSON.stringify(after.controller.state()),JSON.stringify(before.controller.state()));for(const h of [before,after]){h.controller.destroy();assert.equal(h.frames.size,0);assert.equal(h.controller.state().destroyed,true);}
+});
