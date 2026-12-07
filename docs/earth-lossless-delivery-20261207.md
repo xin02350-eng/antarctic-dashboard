@@ -43,4 +43,8 @@ Initial origin access retains the [existing domestic boundary](domestic-access-a
 
 ## Published acceptance
 
-Pending final release verification.
+Feature `b6d889d8` merged current observations and was published as `42d13384a6c7f422e47ebf480307095272234ad5`. Pages run `47763257624`, job `146442466869`, completed every verification, artifact and deployment step successfully. An initial status-read fetch failed transiently; the same head was read again successfully, without restarting deployment.
+
+Public root/canonical/Earth frame, worker, delivery manifest and all three runtime files matched complete local normalized hashes. The actual content-version image URL returned exactly 595,394 bytes with the expected complete binary SHA-256. Live browser loaded app `8f35e8f7e163`, Earth `f6d45b907dcb`, unchanged Field `f588d95f35f3` and the new texture preload URL. Network reached ready with its precompiled surface; Mission reached full quality and ready branding. Returning to Network preserved the exact `552.4` ms first-draw timestamp within its child document, confirming frame reuse. Original project labels and current observations (16,621 A01 records during this check) remained present. Captured public errors were empty. These live timestamps are smoke evidence, not a new comparative load/FPS measurement.
+
+Temporary public tabs were closed. No local probe process, browser emulation or production diagnostics remain active.
