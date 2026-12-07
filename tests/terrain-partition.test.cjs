@@ -2,10 +2,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),T=require('../assets/three.min.js');
 const source=fs.readFileSync(path.join(__dirname,'../js/polar-environment.js'),'utf8');
 function environment(terrainSegments){
-  let hypotCalls=0;const math=Object.create(Math);math.hypot=(...args)=>{hypotCalls++;return Math.hypot(...args);};
+  let hypotCalls=0,partitionHypotCalls=0,partitionStarted=false;const math=Object.create(Math);math.hypot=(...args)=>{hypotCalls++;if(partitionStarted)partitionHypotCalls++;return Math.hypot(...args);};
+  class PlaneGeometry extends T.PlaneGeometry{computeVertexNormals(){const result=super.computeVertexNormals();if(this.parameters.width===300&&this.parameters.height===300)partitionStarted=true;return result;}}
   const module={exports:{}};vm.runInNewContext(source,{module,Math:math,globalThis:{}});
-  const env=module.exports.create({...T,TextureLoader:class{load(){return new T.Texture();}}},{capabilities:{getMaxAnisotropy:()=>8}},new T.Scene(),null,null,{quality:{tier:'balanced',terrainSegments},setTimeout:()=>0,clearTimeout(){}});
-  return {env,hypotCalls};
+  const env=module.exports.create({...T,PlaneGeometry,TextureLoader:class{load(){return new T.Texture();}}},{capabilities:{getMaxAnisotropy:()=>8}},new T.Scene(),null,null,{quality:{tier:'balanced',terrainSegments},setTimeout:()=>0,clearTimeout(){}});
+  return {env,hypotCalls,partitionHypotCalls};
 }
 function originalSplit(positions,indices){
   const core=[],apron=[];
@@ -32,10 +33,11 @@ test('terrain partition retains every original triangle and its order at all qua
     assert.equal(apron.material.transparent,true);assert.equal(apron.material.depthWrite,false);
   }
 });
-test('terrain construction evaluates radius once per height sample and once per shared vertex',()=>{
+test('terrain partition evaluates radius once per shared vertex while saturated heights skip redundant radii',()=>{
   for(const segments of [64,96,192,224]){
-    const {env,hypotCalls}=environment(segments),positions=env.group.getObjectByName('displaced-sastrugi-foreground').geometry.attributes.position;
-    assert.equal(hypotCalls,positions.count*2,'height function plus cached partition classification');
+    const {env,hypotCalls,partitionHypotCalls}=environment(segments),positions=env.group.getObjectByName('displaced-sastrugi-foreground').geometry.attributes.position;
+    assert.equal(partitionHypotCalls,positions.count,'partition classification still evaluates every shared vertex exactly once');
+    assert.ok(hypotCalls<positions.count*2,'saturated height samples no longer add unnecessary radius work');
     assert.ok(positions.count<segments*segments*6/5,'at least fivefold fewer partition radius evaluations');
   }
 });

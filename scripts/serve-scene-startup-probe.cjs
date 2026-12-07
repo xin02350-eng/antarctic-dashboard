@@ -4,9 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'..');
 const entries=['index.html','network.html','expedition.html','field-frame.html','globe-frame.html','observatory.html'];
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
-function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,failSnowWebp=false,appFailures=0,appFailureMode='status',threeFailures=0,fieldFailures=0,earthFailures=0,sceneRetryDelay=0,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0}={}){
+function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBrand=false,failSnowWebp=false,appFailures=0,appFailureMode='status',threeFailures=0,fieldFailures=0,earthFailures=0,sceneRetryDelay=0,fieldRuntimeDelay=0,earthRuntimeDelay=0,earthSurfaceDelay=0,countriesDelay=0,sharedAssetBase=null}={}){
   if(!/^[a-f0-9]{7,40}$/.test(before))throw Error('Use an explicit Git commit hash for --before.');
   if(!Number.isInteger(appFailures)||appFailures< -1||!['status','empty','syntax','runtime'].includes(appFailureMode))throw Error('Invalid app failure probe configuration.');
+  if(sharedAssetBase!==null&&!/^\/run\d+\/$/.test(sharedAssetBase))throw Error('Shared assets must use a loopback run prefix.');
   const audit=fs.readFileSync(path.join(root,'tests/fixtures/scene-chain-audit.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'tests/fixtures/scene-gpu-audit.js'),'utf8');
   const baseline=new Map([...entries,'js/polar-scene.js'].map(file=>[file,cp.execFileSync('git',['show',before+':'+file],{cwd:root})]));
   const appAttempts=new Map(),sceneAttempts=new Map();
@@ -35,7 +36,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
     function reply(){
     if(res.destroyed)return;
     let bytes;try{bytes=mode.startsWith('before')&&baseline.has(file)?baseline.get(file):fs.readFileSync(target);}catch{res.writeHead(404).end();return;}
-    if(entries.includes(file))bytes=Buffer.from(bytes.toString('utf8').replace('<head>','<head><script>'+audit+'</script>'));
+    if(entries.includes(file)){const base=sharedAssetBase&&['field-frame.html','globe-frame.html'].includes(file)?'<base href="'+sharedAssetBase+'">':'';bytes=Buffer.from(bytes.toString('utf8').replace('<head>','<head>'+base+'<script>'+audit+'</script>'));}
     const headers={'Content-Type':type,'Cache-Control':'public,max-age=600'};
     if(/(?:javascript|text\/|json)/.test(type)&&/gzip/.test(req.headers['accept-encoding']||'')){bytes=zlib.gzipSync(bytes,{level:9});headers['Content-Encoding']='gzip';}
     headers['Content-Length']=bytes.length;res.writeHead(200,headers).end(bytes);
