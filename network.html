@@ -21,134 +21,15 @@
   <script defer src="./js/expedition-client.js?v=20261004m"></script>
   <!-- preparation:terrain -->
 <script id="terrainPreparation">
-/* Reuse only already-ready exact terrain data; foreground work never waits. */
-(function(root,factory){var api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TerrainPreparation=api.create(root);})(typeof window==='undefined'?globalThis:window,function(){
-  'use strict';
-  function create(env){
-    var cache=new Map(),worker=null,timer=0,started=false,closed=false;
-    function stop(){if(timer)env.clearTimeout(timer);timer=0;if(worker){worker.terminate();worker=null;}}
-    function mobile(){
-      if(env.ExpeditionClient?.mobile||env.document.documentElement?.dataset.client==='mobile'||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||''))return true;
-      if(/(?:^|[?&])client=desktop(?:&|$)/.test(env.location?.search||''))return false;
-      try{var n=env.navigator||{},s=env.screen||{};return Number(n.maxTouchPoints)>0&&!!env.matchMedia?.('(pointer: coarse)').matches&&Math.min(Number(s.width)||Number(env.innerWidth)||Infinity,Number(s.height)||Number(env.innerHeight)||Infinity)<=1024;}catch(error){return false;}
-    }
-    function eligible(){var n=env.navigator||{},c=n.connection||{};return !closed&&!env.document.hidden&&!mobile()&&typeof env.Worker==='function'&&Number(n.hardwareConcurrency)>=4&&!c.saveData&&!['slow-2g','2g'].includes(c.effectiveType);}
-    function doubles(value,length){return Object.prototype.toString.call(value)==='[object Float64Array]'&&value.length===length&&value.byteOffset===0&&value.byteLength===length*8&&value.buffer.byteLength===length*8;}
-    function typed(value,type,length,bytes){return Object.prototype.toString.call(value)==='[object '+type+']'&&value.length===length&&value.byteOffset===0&&value.byteLength===length*bytes&&value.buffer.byteLength===length*bytes;}
-    function validGeometry(geometry,segments){
-      if(!geometry||geometry.version!==1)return false;
-      var count=(segments+1)*(segments+1);
-      for(var key of ['position','normal','uv']){
-        var array=geometry[key];if(!typed(array,'Float32Array',count*(key==='uv'?2:3),4))return false;
-        for(var i=0;i<array.length;i++)if(!Number.isFinite(array[i]))return false;
-      }
-      if(!geometry.core||!geometry.apron||geometry.core.length+geometry.apron.length!==segments*segments*6)return false;
-      for(key of ['core','apron']){
-        array=geometry[key];if(array.length%3||!typed(array,'Uint16Array',array.length,2))return false;
-        for(i=0;i<array.length;i++)if(array[i]>=count)return false;
-      }
-      return true;
-    }
-    function valid(data){
-      if(!data||![96,128,192].includes(data.segments)||typeof data.signature!=='string'||data.signature.length>12000)return false;
-      var side=data.segments+1;if(!doubles(data.x,side)||!doubles(data.z,side)||!doubles(data.heights,side*side))return false;
-      for(var i=0;i<side;i++)if(!Number.isFinite(data.x[i])||!Number.isFinite(data.z[i]))return false;
-      for(i=0;i<data.heights.length;i++)if(!Number.isFinite(data.heights[i]))return false;
-      if(data.geometry!==undefined&&!validGeometry(data.geometry,data.segments))return false;
-      return true;
-    }
-    function begin(){
-      if(started||cache.size===3||!eligible())return;
-      var url=env.ExpeditionTerrainWorkerURL;if(typeof url!=='string'||!/^\.\/assets\/runtime\/terrain\.[a-f0-9]{12}\.js$/.test(url))return;
-      started=true;
-      try{
-        worker=new env.Worker(url);timer=env.setTimeout(stop,2000);
-        worker.onmessage=function(event){if(!worker||closed)return;if(!valid(event.data)){stop();return;}cache.set(event.data.segments,event.data);if(cache.size===3)stop();};
-        worker.onerror=function(event){event.preventDefault?.();stop();};
-        var n=env.navigator||{};worker.postMessage({first:Number(n.hardwareConcurrency)<=4||Number(n.deviceMemory)>0&&Number(n.deviceMemory)<=4?128:192});
-      }catch(error){stop();}
-    }
-    function read(signature,x,z){
-      if(!x||!z)return null;
-      var data=cache.get(x.length-1);if(!data||data.signature!==signature||x.length!==z.length||data.x.length!==x.length)return null;
-      for(var i=0;i<x.length;i++)if(!Object.is(x[i],data.x[i])||!Object.is(z[i],data.z[i]))return null;
-      return data.heights;
-    }
-    function readGeometry(signature,segments){var data=cache.get(segments);return data&&data.signature===signature?data.geometry||null:null;}
-    env.addEventListener?.('pagehide',function(event){stop();if(event.persisted)started=false;else{closed=true;cache.clear();}});
-    return{version:1,begin:begin,read:read,readGeometry:readGeometry};
-  }
-  return{create:create};
-});
+(function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.TerrainPreparation=api.create(root)})(typeof window==="undefined"?globalThis:window,function(){"use strict";function create(env){var cache=new Map,worker=null,timer=0,started=false,closed=false;function stop(){if(timer)env.clearTimeout(timer);timer=0;if(worker){worker.terminate();worker=null}}function mobile(){if(env.ExpeditionClient?.mobile||env.document.documentElement?.dataset.client==="mobile"||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||""))return true;if(/(?:^|[?&])client=desktop(?:&|$)/.test(env.location?.search||""))return false;try{var n=env.navigator||{},s=env.screen||{};return Number(n.maxTouchPoints)>0&&!!env.matchMedia?.("(pointer: coarse)").matches&&Math.min(Number(s.width)||Number(env.innerWidth)||Infinity,Number(s.height)||Number(env.innerHeight)||Infinity)<=1024}catch(error){return false}}function eligible(){var n=env.navigator||{},c=n.connection||{};return!closed&&!env.document.hidden&&!mobile()&&typeof env.Worker==="function"&&Number(n.hardwareConcurrency)>=4&&!c.saveData&&!["slow-2g","2g"].includes(c.effectiveType)}function doubles(value,length){return Object.prototype.toString.call(value)==="[object Float64Array]"&&value.length===length&&value.byteOffset===0&&value.byteLength===length*8&&value.buffer.byteLength===length*8}function typed(value,type,length,bytes){return Object.prototype.toString.call(value)==="[object "+type+"]"&&value.length===length&&value.byteOffset===0&&value.byteLength===length*bytes&&value.buffer.byteLength===length*bytes}function validGeometry(geometry,segments){if(!geometry||geometry.version!==1)return false;var count=(segments+1)*(segments+1);for(var key of["position","normal","uv"]){var array=geometry[key];if(!typed(array,"Float32Array",count*(key==="uv"?2:3),4))return false;for(var i=0;i<array.length;i++)if(!Number.isFinite(array[i]))return false}if(!geometry.core||!geometry.apron||geometry.core.length+geometry.apron.length!==segments*segments*6)return false;for(key of["core","apron"]){array=geometry[key];if(array.length%3||!typed(array,"Uint16Array",array.length,2))return false;for(i=0;i<array.length;i++)if(array[i]>=count)return false}return true}function valid(data){if(!data||![96,128,192].includes(data.segments)||typeof data.signature!=="string"||data.signature.length>12e3)return false;var side=data.segments+1;if(!doubles(data.x,side)||!doubles(data.z,side)||!doubles(data.heights,side*side))return false;for(var i=0;i<side;i++)if(!Number.isFinite(data.x[i])||!Number.isFinite(data.z[i]))return false;for(i=0;i<data.heights.length;i++)if(!Number.isFinite(data.heights[i]))return false;if(data.geometry!==undefined&&!validGeometry(data.geometry,data.segments))return false;return true}function begin(){if(started||cache.size===3||!eligible())return;var url=env.ExpeditionTerrainWorkerURL;if(typeof url!=="string"||!/^\.\/assets\/runtime\/terrain\.[a-f0-9]{12}\.js$/.test(url))return;started=true;try{worker=new env.Worker(url);timer=env.setTimeout(stop,2e3);worker.onmessage=function(event){if(!worker||closed)return;if(!valid(event.data)){stop();return}cache.set(event.data.segments,event.data);if(cache.size===3)stop()};worker.onerror=function(event){event.preventDefault?.();stop()};var n=env.navigator||{};worker.postMessage({first:Number(n.hardwareConcurrency)<=4||Number(n.deviceMemory)>0&&Number(n.deviceMemory)<=4?128:192})}catch(error){stop()}}function read(signature,x,z){if(!x||!z)return null;var data=cache.get(x.length-1);if(!data||data.signature!==signature||x.length!==z.length||data.x.length!==x.length)return null;for(var i=0;i<x.length;i++)if(!Object.is(x[i],data.x[i])||!Object.is(z[i],data.z[i]))return null;return data.heights}function readGeometry(signature,segments){var data=cache.get(segments);return data&&data.signature===signature?data.geometry||null:null}env.addEventListener?.("pagehide",function(event){stop();if(event.persisted)started=false;else{closed=true;cache.clear()}});return{version:1,begin,read,readGeometry}}return{create}});
 </script>
 <!-- /preparation:terrain -->
   <script id="scenePreload">
-    window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.ff8b5ecab457.js'; // runtime-preload:terrain
-  /* Inline so selecting the critical lane never adds a blocking script request. */
-  (function(){
-    const requested=new Map(),completed=new Map();
-    function preload(href,as,priority='high'){
-      if(requested.has(href)){if(priority!=='low')requested.get(href).fetchPriority=priority;return completed.get(href);}
-      const link=document.createElement('link');link.rel='preload';link.as=as;link.href=href;link.fetchPriority=priority;
-      requested.set(href,link);
-      const ready=new Promise(resolve=>{link.onload=()=>resolve(true);link.onerror=()=>resolve(false);});completed.set(href,ready);
-      if(as==='image')link.type='image/webp';document.head.appendChild(link);
-      return ready;
-    }
-    // Reuse this same lane for the first in-site scene switch. Only requested
-    // routes warm their assets; refresh/language changes never add duplicate links.
-    window.ExpeditionPreload=function(view,background=false){
-      if(!window.matchMedia('(min-width:769px)').matches&&!['mobile','desktop'].includes(new URLSearchParams(location.search).get('client'))&&!window.ExpeditionClient?.mobile)return;
-      const device=view==='dashboard',earth=['network','globe'].includes(view);
-      if(!device&&!earth)return;
-      const priority=background?'low':'high';
-      const pending=[preload('./assets/three.min.js','script',priority)];
-      if(device)pending.push(preload('./assets/runtime/field.6bd0413a4808.js','script',priority)); // runtime-preload:field
-      if(earth)pending.push(preload('./assets/runtime/earth.1b4ad073c19d.js','script',priority)); // runtime-preload:earth
-      // The frame's deferred scripts wait for its stylesheet. Start that small
-      // request alongside its runtime, not one iframe navigation later.
-      pending.push(preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority));
-      pending.push(preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
-      // A complete field reveal needs both original snow materials. Discover them
-      // before iframe construction, below the priority of the UI and scene scripts.
-      if(device){
-        // Warm the small original mark with the next instrument's assets, without
-        // competing with the current first scene's critical requests.
-        if(background)pending.push(preload('./assets/polar/hanyu-zhice-brand-v1.webp','image','low'));
-        pending.push(preload('./assets/polar/compacted-snow-crust-v2.webp','image','low'));
-        pending.push(preload('./assets/polar/wind-carved-snow-v1.webp','image','low'));
-      }
-      if(!background)window.TerrainPreparation?.begin();
-      return Promise.all(pending);
-    };
-    window.ExpeditionPreload(window.ExpeditionEntry?.view||new URLSearchParams(location.search).get('view')||'dashboard');
-  })();
-  </script>
+window.ExpeditionTerrainWorkerURL="./assets/runtime/terrain.ff8b5ecab457.js";(function(){const requested=new Map,completed=new Map;function preload(href,as,priority="high"){if(requested.has(href)){if(priority!=="low")requested.get(href).fetchPriority=priority;return completed.get(href)}const link=document.createElement("link");link.rel="preload";link.as=as;link.href=href;link.fetchPriority=priority;requested.set(href,link);const ready=new Promise(resolve=>{link.onload=()=>resolve(true);link.onerror=()=>resolve(false)});completed.set(href,ready);if(as==="image")link.type="image/webp";document.head.appendChild(link);return ready}window.ExpeditionPreload=function(view,background=false){if(!window.matchMedia("(min-width:769px)").matches&&!["mobile","desktop"].includes(new URLSearchParams(location.search).get("client"))&&!window.ExpeditionClient?.mobile)return;const device=view==="dashboard",earth=["network","globe"].includes(view);if(!device&&!earth)return;const priority=background?"low":"high";const pending=[preload("./assets/three.min.js","script",priority)];if(device)pending.push(preload("./assets/runtime/field.6bd0413a4808.js","script",priority));if(earth)pending.push(preload("./assets/runtime/earth.1b4ad073c19d.js","script",priority));pending.push(preload(device?"./css/field-finish.css?v=20261008t":"./css/earth-frame.css?v=20261008t","style",priority));pending.push(preload(device?"./assets/polar/antarctic-glacier-storm-v4.webp":"./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2","image",priority));if(device){if(background)pending.push(preload("./assets/polar/hanyu-zhice-brand-v1.webp","image","low"));pending.push(preload("./assets/polar/compacted-snow-crust-v2.webp","image","low"));pending.push(preload("./assets/polar/wind-carved-snow-v1.webp","image","low"))}if(!background)window.TerrainPreparation?.begin();return Promise.all(pending)};window.ExpeditionPreload(window.ExpeditionEntry?.view||new URLSearchParams(location.search).get("view")||"dashboard")})();
+</script>
   <script id="appRecovery">
-  /* Retry only an unexecuted app resource, after the classic client and DOM. */
-  (function(win,doc){
-    var ready=doc.readyState==='complete',pending=null,attempted=false,stopped=false;
-    function retry(){
-      if(!ready||!pending||attempted||stopped||win.DMSAppExecutionStarted===true||!win.ExpeditionClient||doc.documentElement.getAttribute('data-client-incompatible')==='true')return;
-      if(pending!==doc.getElementById('dmsAppRuntime')||!pending.parentNode)return;
-      attempted=true;
-      var copy=doc.createElement('script'),names=['integrity','crossorigin','referrerpolicy'],i,value,src=pending.src,hash=src.indexOf('#'),fragment=hash<0?'':src.slice(hash);
-      if(hash>=0)src=src.slice(0,hash);
-      copy.id='dmsAppRuntimeRetry';copy.async=false;copy.defer=true;copy.src=src+(src.indexOf('?')<0?'?':'&')+'dms-app-retry=1'+fragment;copy.setAttribute('fetchpriority','high');
-      for(i=0;i<names.length;i++){value=pending.getAttribute(names[i]);if(value!==null)copy.setAttribute(names[i],value);}
-      if(pending.nonce)copy.nonce=pending.nonce;
-      pending.parentNode.insertBefore(copy,pending.nextSibling);
-    }
-    function resource(event){
-      var node=event.target;if(!node||node.tagName!=='SCRIPT'||node.id!=='dmsAppRuntime'||node!==doc.getElementById('dmsAppRuntime')||win.DMSAppExecutionStarted===true)return;
-      pending=node;retry();
-    }
-    doc.addEventListener('error',resource,true);doc.addEventListener('load',resource,true);
-    doc.addEventListener('DOMContentLoaded',function(){ready=true;retry();});
-    win.addEventListener('pagehide',function(event){stopped=true;if(!event.persisted)pending=null;});
-    win.addEventListener('pageshow',function(){stopped=false;retry();});
-  })(window,document);
-  </script>
+(function(win,doc){var ready=doc.readyState==="complete",pending=null,attempted=false,stopped=false;function retry(){if(!ready||!pending||attempted||stopped||win.DMSAppExecutionStarted===true||!win.ExpeditionClient||doc.documentElement.getAttribute("data-client-incompatible")==="true")return;if(pending!==doc.getElementById("dmsAppRuntime")||!pending.parentNode)return;attempted=true;var copy=doc.createElement("script"),names=["integrity","crossorigin","referrerpolicy"],i,value,src=pending.src,hash=src.indexOf("#"),fragment=hash<0?"":src.slice(hash);if(hash>=0)src=src.slice(0,hash);copy.id="dmsAppRuntimeRetry";copy.async=false;copy.defer=true;copy.src=src+(src.indexOf("?")<0?"?":"&")+"dms-app-retry=1"+fragment;copy.setAttribute("fetchpriority","high");for(i=0;i<names.length;i++){value=pending.getAttribute(names[i]);if(value!==null)copy.setAttribute(names[i],value)}if(pending.nonce)copy.nonce=pending.nonce;pending.parentNode.insertBefore(copy,pending.nextSibling)}function resource(event){var node=event.target;if(!node||node.tagName!=="SCRIPT"||node.id!=="dmsAppRuntime"||node!==doc.getElementById("dmsAppRuntime")||win.DMSAppExecutionStarted===true)return;pending=node;retry()}doc.addEventListener("error",resource,true);doc.addEventListener("load",resource,true);doc.addEventListener("DOMContentLoaded",function(){ready=true;retry()});win.addEventListener("pagehide",function(event){stopped=true;if(!event.persisted)pending=null});win.addEventListener("pageshow",function(){stopped=false;retry()})})(window,document);
+</script>
   <link rel="stylesheet" href="./css/expedition-studio.css?v=20261205j">
   <link rel="stylesheet" href="./css/expedition-actions.css?v=20261004g">
   <link rel="stylesheet" href="./css/expedition-mobile.css?v=20261008t">

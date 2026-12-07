@@ -249,5 +249,34 @@
         }
       ]
     }
+  },
+  "inlineScripts": {
+    "terrainPreparation": {
+      "file": "js/terrain-preparation.js",
+      "sourceSha256": "a006901f1811d8ef7a0ac7aaaa94475b534bee4350bac87fa2ab8909ad17b9f5",
+      "sourceBytes": 4585,
+      "resolvedSha256": "a006901f1811d8ef7a0ac7aaaa94475b534bee4350bac87fa2ab8909ad17b9f5",
+      "outputSha256": "98a837c90bb164f701ffb1c9beff30357d2c3e73b157e90d48b062a01e8b824c",
+      "outputBytes": 4088,
+      "classic": false
+    },
+    "scenePreload": {
+      "file": "js/scene-preload.js",
+      "sourceSha256": "4814826350ff4f91838ade651ff5df1f940ee2ca5bc9fe325367a135662b7489",
+      "sourceBytes": 3067,
+      "resolvedSha256": "8ec4b647be4f66d5b2f39d5b71b3a6c6e32ef7ff95da5f849faa31333bf7ad32",
+      "outputSha256": "a816160dc57791c59ea1d999d335b55339e1c8b2bb2dc0951da4c262b3349742",
+      "outputBytes": 1992,
+      "classic": false
+    },
+    "appRecovery": {
+      "file": "js/app-recovery.js",
+      "sourceSha256": "a8f2d8db6b126995e927c5a09685cdcdfef7eb28933429539d1e680e1b99e4de",
+      "sourceBytes": 1828,
+      "resolvedSha256": "a8f2d8db6b126995e927c5a09685cdcdfef7eb28933429539d1e680e1b99e4de",
+      "outputSha256": "cb18ac594df80086991454aa3466a21d4ce1f223037d0e0b5d6f5f1a367a8291",
+      "outputBytes": 1531,
+      "classic": true
+    }
   }
 }
