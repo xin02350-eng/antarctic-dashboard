@@ -33,6 +33,7 @@ on:
       - 'tests/earth-sphere.test.cjs'
       - 'tests/head-inline.test.cjs'
       - 'tests/png-recovery-delivery.test.cjs'
+      - 'tests/snow-construction.test.cjs'
       - 'tests/helpers/png-rgba.cjs'
       - 'package.json'
       - 'package-lock.json'
