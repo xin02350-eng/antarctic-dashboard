@@ -18,6 +18,22 @@
     Object.defineProperty(window,'ExpeditionSpecular',{value:api,writable:true,configurable:true});
   }});
   const query=new URLSearchParams(location.search);let pixelAudit=query.has('pixelAudit'),renderAudit=query.has('renderAudit'),uploadAudit=query.has('uploadAudit'),languageAudit=query.has('languageAudit');
+  let bitmapCapabilityAudit=query.has('bitmapCapabilityAudit'),bitmapEncodeAudit=query.has('bitmapEncodeAudit');
+  if(parent!==window)try{bitmapEncodeAudit=bitmapEncodeAudit||parent.document.documentElement.dataset.auditBitmapEncode==='true';}catch(error){}
+  if(bitmapEncodeAudit)document.documentElement.dataset.auditBitmapEncode='true';
+  if(bitmapCapabilityAudit||bitmapEncodeAudit){
+    const encode=HTMLCanvasElement.prototype.toBlob,decode=window.createImageBitmap;
+    HTMLCanvasElement.prototype.toBlob=function(callback,...args){
+      if(this.width!==1||this.height!==2)return encode.call(this,callback,...args);
+      const entry={kind:'capability-encode',start:performance.now()};bitmaps.push(entry);
+      return encode.call(this,blob=>{entry.duration=performance.now()-entry.start;entry.bytes=blob?.size;report();callback(blob);},...args);
+    };
+    if(bitmapCapabilityAudit&&typeof decode==='function')window.createImageBitmap=function(source,...args){
+      if(source?.type!=='image/png'||source.size>1024)return decode.call(this,source,...args);
+      const entry={kind:'capability-decode',start:performance.now(),bytes:source.size};bitmaps.push(entry);
+      return Promise.resolve(decode.call(this,source,...args)).then(bitmap=>{entry.duration=performance.now()-entry.start;report();return bitmap;},error=>{entry.duration=performance.now()-entry.start;entry.error=String(error);report();throw error;});
+    };
+  }
   let forceWebgl1=query.has('webgl1'),budgetAudit=query.get('budgetAudit');
   if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');pixelAudit=pixelAudit||q.has('pixelAudit')||p?.dataset.pixelAudit==='true';renderAudit=renderAudit||q.has('renderAudit')||p?.dataset.renderAudit==='true';languageAudit=languageAudit||q.has('languageAudit')||p?.dataset.languageAudit==='true';}catch(error){}
   if(parent!==window)try{const q=new URLSearchParams(parent.location.search),p=parent.document.getElementById('sceneChainAudit');forceWebgl1=forceWebgl1||q.has('webgl1')||p?.dataset.webgl1==='true';budgetAudit=budgetAudit||q.get('budgetAudit')||p?.dataset.budgetAudit;}catch(error){}
@@ -159,7 +175,8 @@
     if(frameWork.length)output.dataset.drawStation=frameWork[frameWork.length-1].station;
     if(frameWork.length)output.dataset.drawView=frameWork[frameWork.length-1].view;
     const last=changes[changes.length-1];if(last?.duration!==undefined)output.dataset.routeReady=last.view;
-    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,firstObservationReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,layoutReads,brandWork,frameWork,terrainWork,modelWork,modelPrograms,routeWork,tubeWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
+    let sharedBitmapProof=false;try{const proof=(parent===window?window:parent).DMSBitmapProof;sharedBitmapProof=typeof proof==='string'&&proof.startsWith('red-blue-png-orientation-v1\n');}catch(error){}
+    output.textContent=JSON.stringify({now:performance.now(),origin:performance.timeOrigin,path:location.pathname,scene:scene?{...scene.dataset}:null,firstScene,firstReadyAt,firstObservationReadyAt,changes,longTasks,uploads,earthWork,reflections,constructions,initialization,surfaceWork,bitmaps,sharedBitmapProof,layoutReads,brandWork,frameWork,terrainWork,modelWork,modelPrograms,routeWork,tubeWork,paints:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       resources:resources.map(e=>({name:e.name,start:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transfer:e.transferSize,encoded:e.encodedBodySize,status:e.responseStatus,type:e.initiatorType})),
       navigation:performance.getEntriesByType('navigation').map(e=>({start:e.startTime,responseStart:e.responseStart,responseEnd:e.responseEnd,domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,encoded:e.encodedBodySize}))});
   }

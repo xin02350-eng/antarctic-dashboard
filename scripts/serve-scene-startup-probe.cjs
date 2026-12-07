@@ -39,7 +39,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failBr
     function reply(){
     if(res.destroyed)return;
     let bytes;try{bytes=mode.startsWith('before')&&baseline.has(file)?baseline.get(file):fs.readFileSync(target);}catch{res.writeHead(404).end();return;}
-    if(injectAudit&&entries.includes(file)){const base=sharedAssetBase&&['field-frame.html','globe-frame.html'].includes(file)?'<base href="'+sharedAssetBase+'">':'';bytes=Buffer.from(bytes.toString('utf8').replace('<head>','<head>'+base+'<script>'+audit+'</script>'));}
+    if(injectAudit&&entries.includes(file)){const base=sharedAssetBase&&['field-frame.html','globe-frame.html'].includes(file)?'<base href="'+sharedAssetBase+'">':'';let html=bytes.toString('utf8');if(sharedAssetBase&&['index.html','network.html','expedition.html'].includes(file))html=html.replaceAll('./assets/',sharedAssetBase+'assets/').replaceAll('./css/',sharedAssetBase+'css/');bytes=Buffer.from(html.replace('<head>','<head>'+base+'<script>'+audit+'</script>'));}
     const headers={'Content-Type':type,'Cache-Control':'public,max-age=600'};
     if(/(?:javascript|text\/|json)/.test(type)&&/gzip/.test(req.headers['accept-encoding']||'')){bytes=zlib.gzipSync(bytes,{level:9});headers['Content-Encoding']='gzip';}
     headers['Content-Length']=bytes.length;if(record){record.reply=Date.now();record.bytes=bytes.length;}res.writeHead(200,headers).end(bytes);

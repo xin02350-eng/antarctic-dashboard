@@ -7,7 +7,7 @@ function harness(options={}){
   const fetches=[],original=[],calls=[],images=[],success=[],errors=[],timers=new Map(),pendingImage=deferred(),pendingFetch=deferred(),pendingProbes=[],managerCalls=[];let sequence=0;
   function bitmap(data,width=2,height=2){const image={data,width,height,closed:0,close(){this.closed++;}};images.push(image);return image;}
   const env={document:{hidden:!!options.hidden,documentElement:{dataset:{client:options.mobile?'mobile':'desktop'}},createElement(){let drawn,pixels;return {toBlob(callback){callback(pixels);},getContext:()=>({putImageData(image){pixels=image;},clearRect(){},drawImage(image){drawn=image;},getImageData:()=>({data:drawn.data})})};}},
-    location:{search:''},frameElement:options.offscreen?{getBoundingClientRect:()=>({width:0,height:0,bottom:0,top:0})}:null,parent:{innerHeight:900},
+    location:{origin:'https://example.test',search:''},frameElement:options.offscreen?{getBoundingClientRect:()=>({width:0,height:0,bottom:0,top:0})}:null,parent:options.parent||{innerHeight:900},
     ImageData:class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;this.probe=true;}},AbortController,
     setTimeout(callback,ms){timers.set(++sequence,{callback,ms});return sequence;},clearTimeout(id){timers.delete(id);},
     fetch(url,init){fetches.push({url,init});if(options.fetchThrow)throw Error('Network unavailable');if(options.fetchReject)return Promise.reject(Error('Network rejected'));if(options.pendingFetch)return pendingFetch.promise;return Promise.resolve({ok:true,type:'basic',blob:async()=>({blob:true})});},
@@ -23,7 +23,7 @@ function harness(options={}){
   if(options.missingBitmap)delete env.createImageBitmap;
   const loader={path:options.path||'',withCredentials:false,requestHeader:{},manager:{resolveURL:url=>url,itemStart:url=>managerCalls.push(['start',url]),itemEnd:url=>managerCalls.push(['end',url])},
     load(url,onLoad,progress,onError){const texture=new T.Texture();original.push({url,onLoad,onError,texture});return texture;}};
-  const api=create(env),three={...T,REVISION:options.revision||'128'},renderer={capabilities:{isWebGL2:options.webgl2!==false}};
+  const api=(options.factory||create)(env),three={...T,REVISION:options.revision||'128'},renderer={capabilities:{isWebGL2:options.webgl2!==false}};
   const load=()=>api.load(three,renderer,loader,'./texture.webp',texture=>success.push(texture),error=>errors.push(error));
   return {env,api,load,fetches,original,calls,images,success,errors,timers,pendingFetch,pendingImage,pendingProbes,managerCalls,
     bitmap,fire(ms){const item=[...timers].find(([,task])=>task.ms===ms);assert.ok(item,'pending timer '+ms);timers.delete(item[0]);item[1].callback();},
@@ -48,6 +48,44 @@ test('older runtimes, WebGL1, mobile, hidden frames and missing APIs retain the 
 test('orientation probe is shared by concurrent images and rejects incorrect browser behavior',async()=>{
   const h=harness();h.load();h.load();await flush();assert.equal(h.calls.filter(call=>call.source.probe).length,2);assert.equal(h.success.length,2);
   const bad=harness({badFlip:true});bad.load();await flush();assert.equal(bad.original.length,1);assert.equal(bad.calls.filter(call=>call.source.blob).length,0);bad.originalSuccess();assert.equal(bad.success.length,1);
+});
+function nativeFactory(signature='function createImageBitmap() { [native code] }'){
+  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),module={exports:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../js/scene-textures.js'),'utf8'),{module,Function:{prototype:{toString:{call:()=>signature}}}});return module.exports.create;
+}
+function appParent(){return {innerHeight:900,location:{origin:'https://example.test'},ExpeditionView:{render(){}}};}
+test('a successful native orientation proof is reused only within the same application parent',async()=>{
+  const parent=appParent(),factory=nativeFactory(),first=harness({parent,factory});first.load();await flush();assert.equal(first.calls.filter(c=>c.source.probe).length,2);assert.equal(typeof parent.DMSBitmapProof,'string');assert.ok(parent.DMSBitmapProof.startsWith('red-blue-png-orientation-v1\n'));
+  const second=harness({parent,factory});second.load();await flush();assert.equal(second.calls.filter(c=>c.source.probe).length,0);assert.equal(second.success.length,1);assert.equal(second.original.length,0);
+});
+test('failed proofs are not shared and changed native signatures require another real verification',async()=>{
+  const parent=appParent(),factory=nativeFactory(),bad=harness({parent,factory,badFlip:true});bad.load();await flush();assert.equal(parent.DMSBitmapProof,undefined);
+  const good=harness({parent,factory});good.load();await flush();assert.equal(good.calls.filter(c=>c.source.probe).length,2);
+  const changed=harness({parent,factory:nativeFactory('function createImageBitmap() {\n [native code]\n}')});changed.load();await flush();assert.equal(changed.calls.filter(c=>c.source.probe).length,2);
+});
+test('standalone, foreign, unrelated and nonnative environments keep their local probe',async()=>{
+  for(const kind of ['standalone','foreign','unrelated','nonnative']){const parent=appParent(),factory=nativeFactory();if(kind==='foreign')parent.location.origin='https://other.test';if(kind==='unrelated')delete parent.ExpeditionView;
+    parent.DMSBitmapProof='red-blue-png-orientation-v1\nfunction createImageBitmap() { [native code] }';
+    const h=harness({parent,factory:kind==='nonnative'?create:factory});if(kind==='standalone')h.env.parent=h.env;h.load();await flush();assert.equal(h.calls.filter(c=>c.source.probe).length,2);assert.equal(h.success.length,1);
+  }
+});
+test('unavailable parent proof storage cannot prevent local preparation',async()=>{
+  const parent=appParent();Object.defineProperty(parent,'DMSBitmapProof',{get(){throw Error('Unavailable optional storage');},set(){throw Error('Unavailable optional storage');}});
+  const h=harness({parent,factory:nativeFactory()});h.load();await flush();assert.equal(h.calls.filter(c=>c.source.probe).length,2);assert.equal(h.success.length,1);
+});
+test('a cached positive proof retains ordinary decode failure recovery',async()=>{
+  const parent=appParent(),factory=nativeFactory(),first=harness({parent,factory});first.load();await flush();
+  const failed=harness({parent,factory,bitmapReject:true});failed.load();await flush();assert.equal(failed.calls.filter(c=>c.source.probe).length,0);assert.equal(failed.original.length,1);failed.originalSuccess();assert.equal(failed.success.length,1);
+});
+test('anonymous native wrappers and unknown proof versions cannot bypass local verification',async()=>{
+  const parent=appParent(),anonymous='function () { [native code] }';parent.DMSBitmapProof='red-blue-png-orientation-v1\n'+anonymous;
+  const wrapped=harness({parent,factory:nativeFactory(anonymous)});wrapped.load();await flush();assert.equal(wrapped.calls.filter(c=>c.source.probe).length,2);
+  parent.DMSBitmapProof='red-blue-png-orientation-v0\nfunction createImageBitmap() { [native code] }';
+  const old=harness({parent,factory:nativeFactory()});old.load();await flush();assert.equal(old.calls.filter(c=>c.source.probe).length,2);
+});
+test('a cached proof never overrides runtime, graphics, visibility, mobile or custom-loader eligibility',()=>{
+  const parent=appParent(),factory=nativeFactory();parent.DMSBitmapProof='red-blue-png-orientation-v1\nfunction createImageBitmap() { [native code] }';
+  for(const options of [{revision:'129'},{webgl2:false},{mobile:true},{hidden:true},{offscreen:true},{path:'./custom/'}]){const h=harness({...options,parent,factory});h.load();assert.equal(h.original.length,1);assert.equal(h.fetches.length,0);assert.equal(h.calls.length,0);}
 });
 test('probe rejection releases successful probe images without starting an image bitmap',async()=>{
   const h=harness({probeReject:true});h.load();await flush();assert.equal(h.original.length,1);assert.ok(h.images.filter(image=>image.data&&image.data[0]===255).every(image=>image.closed===1));
