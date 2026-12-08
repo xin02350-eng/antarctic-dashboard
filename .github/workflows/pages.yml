@@ -31,6 +31,8 @@ on:
       - 'tests/field-station-reuse.test.cjs'
       - 'tests/presentation-scheduling.test.cjs'
       - 'tests/instrument-intent.test.cjs'
+      - 'tests/route-preparation.test.cjs'
+      - 'tests/fixtures/network-original.js'
       - 'tests/model-program-preparation.test.cjs'
       - 'tests/scene-preupload-visibility.test.cjs'
       - 'tests/earth-sphere.test.cjs'
@@ -100,6 +102,7 @@ jobs:
           node --test tests/png-recovery-delivery.test.cjs
           node --test tests/earth-geography.test.cjs
           node --test tests/instrument-intent.test.cjs
+          node --test tests/route-preparation.test.cjs
 
       - name: Build latest-observation feeds
         # Feeds are regenerated from this checkout, including data-only releases.

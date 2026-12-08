@@ -1,0 +1,11 @@
+/* Local-only peer-route preparation/failure experiment. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),zlib=require('node:zlib');
+const {createServer}=require('./serve-scene-startup-probe.cjs'),root=path.resolve(__dirname,'..'),before='18847f94',port=8784;
+const baseline=cp.execFileSync('git',['show',before+':expedition.html'],{cwd:root,encoding:'utf8'}),audit=fs.readFileSync(path.join(root,'tests/fixtures/route-intent-audit.js'),'utf8');
+const gpu='<script>(function(){var get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type){if(/^webgl/.test(type))document.documentElement.dataset.routeAuditGpu=String(Number(document.documentElement.dataset.routeAuditGpu||0)+1);return get.apply(this,arguments);};})();</script>';
+const instance=createServer({before,port,injectAudit:false}),delegate=instance.server.listeners('request')[0];instance.server.removeListener('request',delegate);let failed=false;
+instance.server.on('request',(req,res)=>{const url=new URL(req.url,'http://localhost'),match=/^\/(before\d+|after\d+)\/(expedition|field-frame|globe-frame)\.html$/.exec(url.pathname);if(!match)return delegate(req,res);const [,mode,page]=match;
+ if(mode==='after27999'&&page==='globe-frame'&&!failed){failed=true;res.writeHead(503,{'Cache-Control':'no-store','Content-Type':'text/html'}).end('<!doctype html><title>Intentional unavailable preparation</title>');return;}
+ let html=page==='expedition'?(mode.startsWith('before')?baseline:fs.readFileSync(path.join(root,'expedition.html'),'utf8')):fs.readFileSync(path.join(root,page+'.html'),'utf8');html=html.replace('<head>','<head><script>'+ (page==='expedition'?audit:gpu.replace(/^<script>|<\/script>$/g,''))+'</script>');let bytes=Buffer.from(html),headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'public,max-age=600'};if(/gzip/.test(req.headers['accept-encoding']||'')){bytes=zlib.gzipSync(bytes,{level:9});headers['Content-Encoding']='gzip';}headers['Content-Length']=bytes.length;const send=()=>{if(!res.destroyed)res.writeHead(200,headers).end(bytes);};if(page!=='expedition')setTimeout(send,600);else send();
+});instance.listen();

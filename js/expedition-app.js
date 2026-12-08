@@ -16,7 +16,7 @@
   let tableRenderJob=null,tableRenderGeneration=0;
   let renderedView=null,chartRenderJob=null,chartRenderGeneration=0;
   const chartStates=new WeakMap();
-  const instrumentPreparations=new WeakMap();
+  const scenePreparations=new WeakMap();let sceneIntentGeneration=0;
   const trendSlices=new WeakMap(),chartTimelines=new WeakMap();
   const presentation=window.PresentationPreload?.create(window,()=>station);
   const t=(zh,en)=>lang==='zh'?zh:en;
@@ -174,9 +174,9 @@
       if(cursor<allowed.length)schedule();else table.setAttribute('aria-busy','false');
     };schedule();
   }
-  function network() {
+  function network(view=active) {
     const s=D.summary(rows,station),gps=s.gps;
-    return `${active==='network'?'':title()}<div class="network-toolbar"><div class="view-tabs">${link('network',t('观测网络','Network'),active==='network'?'selected':'')}${link('location',t('节点定位','Position'),active==='location'?'selected':'')}${link('globe',t('全球视野','Globe'))}</div>${badge()}</div><section class="atlas"><div id="atlasMap" aria-label="${t('实际观测节点地图','Actual observation locations')}"></div><div class="atlas-dossier"><span class="eyebrow">DEPLOYMENT COORDINATES</span><h2>DMS—${station.toUpperCase()}</h2><div class="coordinates"><b>${gps?n(gps.x,6):'—'}<small>LATITUDE</small></b><b>${gps?n(gps.y,6):'—'}<small>LONGITUDE</small></b></div><p>${t('卫星数','Satellites')} <strong>${gps?.n??'—'}</strong></p><p class="muted">${t('最近有效定位','Latest valid position')}<br>${date(gps?.time)}</p>${link('dashboard',t('进入任务现场','Open mission')+' →','solid-link')}</div><span class="map-caption">${t('可拖动 / 滚轮缩放 · 地理底图','DRAG / SCROLL TO ZOOM · GEOGRAPHIC BASEMAP')}</span></section><section class="node-roster">${['a01','a02','a03'].map((id,i)=>{const data=networkRows[id]||[],sum=D.summary(data,id);return `<a href="${url(active,id)}" data-route="${active}" data-node="${id}" class="node-entry ${id===station?'selected':''}"><span class="node-number">0${i+1}</span><div><h3>DMS—${id.toUpperCase()}</h3><p>${networkRows[id]===null?t('读取失败','Unavailable'):sum.total?t('已有观测记录','Observations archived'):t('等待首组数据','Awaiting first data')}</p></div><div><b>${sum.total.toLocaleString()}</b><small>${t('记录','RECORDS')}</small></div><span>→</span></a>`;}).join('')}</section>`;
+    return `${view==='network'?'':title()}<div class="network-toolbar"><div class="view-tabs">${link('network',t('观测网络','Network'),view==='network'?'selected':'')}${link('location',t('节点定位','Position'),view==='location'?'selected':'')}${link('globe',t('全球视野','Globe'))}</div>${badge()}</div><section class="atlas"><div id="atlasMap" aria-label="${t('实际观测节点地图','Actual observation locations')}"></div><div class="atlas-dossier"><span class="eyebrow">DEPLOYMENT COORDINATES</span><h2>DMS—${station.toUpperCase()}</h2><div class="coordinates"><b>${gps?n(gps.x,6):'—'}<small>LATITUDE</small></b><b>${gps?n(gps.y,6):'—'}<small>LONGITUDE</small></b></div><p>${t('卫星数','Satellites')} <strong>${gps?.n??'—'}</strong></p><p class="muted">${t('最近有效定位','Latest valid position')}<br>${date(gps?.time)}</p>${link('dashboard',t('进入任务现场','Open mission')+' →','solid-link')}</div><span class="map-caption">${t('可拖动 / 滚轮缩放 · 地理底图','DRAG / SCROLL TO ZOOM · GEOGRAPHIC BASEMAP')}</span></section><section class="node-roster">${['a01','a02','a03'].map((id,i)=>{const data=networkRows[id]||[],sum=D.summary(data,id);return `<a href="${url(view,id)}" data-route="${view}" data-node="${id}" class="node-entry ${id===station?'selected':''}"><span class="node-number">0${i+1}</span><div><h3>DMS—${id.toUpperCase()}</h3><p>${networkRows[id]===null?t('读取失败','Unavailable'):sum.total?t('已有观测记录','Observations archived'):t('等待首组数据','Awaiting first data')}</p></div><div><b>${sum.total.toLocaleString()}</b><small>${t('记录','RECORDS')}</small></div><span>→</span></a>`;}).join('')}</section>`;
   }
   function hardware() {
     const s=D.summary(rows,station),r=s.latest,c=D.channels(station);
@@ -281,6 +281,7 @@
     if(preserveCharts)preserveChartSurfaces(draft);
     viewRoot=window.ExpeditionView.route($('view'),active);
     viewRoot.dataset.observationState=status;
+    if(['dashboard','network'].includes(active))consumePreparedScene(viewRoot.querySelector(active==='dashboard'?'.field-frame':'.earth-frame'));
     window.ExpeditionView.renderDraft(viewRoot,draft);
     renderedView=active;
     observeEarth();observeField();
@@ -477,6 +478,7 @@
     const a=e.target?.closest?.('a[data-route]');
     if(a&&['network','globe'].includes(a.dataset.route))window.ExpeditionPreload?.(a.dataset.route);
     if(a)presentation?.intent(a.dataset.route,a.dataset.node||station);
+    if(a)prepareRouteIntent(a.dataset.route,a.dataset.node||station);
     const b=e.target?.closest?.('button');if(b?.dataset.range&&b.dataset.range!=='100')presentation?.intent('telemetry');
     if(b?.dataset.device==='concept')prepareInstrumentIntent();
   }
@@ -486,20 +488,41 @@
     if(stage.querySelector('.field-frame'))return;
     try{
       stage.insertAdjacentHTML('afterbegin',scene('instrument',true));const frame=stage.querySelector('.field-frame');if(!frame)return;
-      const preparation={pending:true};instrumentPreparations.set(frame,preparation);frame.addEventListener('load',()=>{preparation.pending=false;},{once:true});
+      rememberPreparedScene(frame,'field');
       window.ExpeditionPreload?.('dashboard');
     }catch(error){/* Actual selection retains its normal frame path. */}
   }
   function discardFailedInstrument(){
     if(client?.mobile)return;
     const frame=viewQuery('.instrument-stage .field-frame');if(!frame?.hidden)return;
-    const preparation=instrumentPreparations.get(frame);if(!preparation)return;instrumentPreparations.delete(frame);if(preparation.pending)return;
+    if(consumePreparedScene(frame))instrumentSeen=false;
+  }
+  function rememberPreparedScene(frame,kind){
+    if(!frame)return;const preparation={pending:true,kind};scenePreparations.set(frame,preparation);frame.addEventListener('load',()=>{preparation.pending=false;},{once:true});
+  }
+  function consumePreparedScene(frame){
+    const preparation=frame&&scenePreparations.get(frame);if(!preparation)return false;scenePreparations.delete(frame);if(preparation.pending)return false;
     try{
-      const doc=frame.contentDocument;if(doc&&doc.readyState!=='complete')return;
-      const child=frame.contentWindow,host=doc?.getElementById('polarScene');
-      if(host&&host.dataset.readyState!=='unavailable'&&child?.PolarFieldFrame?.version===1&&typeof child.THREE?.WebGLRenderer==='function'&&child.DMSSceneLibraryFailed!==true)return;
+      const doc=frame.contentDocument;if(doc&&doc.readyState!=='complete')return false;
+      const child=frame.contentWindow,host=doc?.getElementById(preparation.kind==='earth'?'earthViewport':'polarScene');
+      const started=preparation.kind==='earth'?child?.DMSSceneExecutionStarted===true:child?.PolarFieldFrame?.version===1;
+      if(host&&host.dataset.readyState!=='unavailable'&&started&&typeof child.THREE?.WebGLRenderer==='function'&&child.DMSSceneLibraryFailed!==true)return false;
     }catch(error){/* A failed speculative page must not consume the real selection. */}
-    frame.remove();instrumentSeen=false;
+    frame.remove();return true;
+  }
+  function prepareRouteIntent(view,node){
+    if(!['dashboard','network'].includes(view)||active===view||typeof window.ExpeditionView?.prepare!=='function'||client?.mobile||node!==station)return;
+    const origin={active,station,lang,generation:sceneIntentGeneration};
+    if(view==='dashboard')window.TerrainPreparation?.begin();
+    try{Promise.resolve(window.ExpeditionPreload?.(view,true)).then(results=>{
+      if(!Array.isArray(results)||results.includes(false)||document.hidden||client?.mobile||active!==origin.active||station!==origin.station||lang!==origin.lang||sceneIntentGeneration!==origin.generation)return;
+      const connection=window.navigator?.connection;if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
+      const page=window.ExpeditionView.prepare($('view'),view);if(!page||page.childNodes.length)return;
+      const draft=document.createElement('div');draft.innerHTML=view==='dashboard'?overview():network('network');
+      if(view==='network'){const atlas=draft.querySelector('.atlas');atlas.classList.add('orbital-atlas');atlas.innerHTML=orbitalNetwork();atlas.insertAdjacentHTML('afterend',networkSummary());}
+      window.ExpeditionView.prepare($('view'),view,draft);
+      rememberPreparedScene(page.querySelector(view==='dashboard'?'.field-frame':'.earth-frame'),view==='dashboard'?'field':'earth');
+    }).catch(()=>{});}catch(error){/* Navigation retains its original construction path. */}
   }
   document.addEventListener('focusin',preloadNetworkIntent);
   document.addEventListener('pointerover',preloadNetworkIntent,{passive:true});
@@ -532,7 +555,7 @@
   });
   window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{renderTable();finishSurfaces();}}});
   window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if((requiresHistory()||viewNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
-  window.addEventListener('pagehide',event=>{if(!event.persisted)presentation?.dispose();});
+  window.addEventListener('pagehide',event=>{sceneIntentGeneration++;if(!event.persisted)presentation?.dispose();});
   window.addEventListener('pageshow',()=>presentation?.resume());
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}
   setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!refreshing)load(true);},60000);

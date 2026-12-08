@@ -174,7 +174,7 @@
     }
     for (const child of Array.from(node.childNodes)) routeState(child, active);
   }
-  function route(container, key) {
+  function pageFor(container, key) {
     if (!container || !container.ownerDocument) throw new TypeError('A route container is required');
     let pages = routes.get(container);
     if (!pages) { pages = new Map(); routes.set(container, pages); }
@@ -184,8 +184,19 @@
     if (!page) {
       page = container.ownerDocument.createElement('div');
       page.setAttribute('class', 'route-page'); page.setAttribute('data-route-page', slot);
+      page.setAttribute('hidden', ''); page.setAttribute('inert', ''); page.setAttribute('aria-hidden', 'true');
       pages.set(slot, page); container.appendChild(page);
     }
+    return {pages,page};
+  }
+  function prepare(container, key, draft) {
+    if (!['dashboard', 'hardware', 'network', 'globe'].includes(key)) return null;
+    const {page}=pageFor(container,key);
+    if(draft&&page.hasAttribute('hidden')&&!page.childNodes.length){renderDraft(page,draft);routeState(page,false);}
+    return page;
+  }
+  function route(container, key) {
+    const {pages,page}=pageFor(container,key);
     for (const current of pages.values()) {
       const active = current === page;
       routeState(current, active);
@@ -194,5 +205,5 @@
     }
     return page;
   }
-  return Object.freeze({ render, renderDraft, route });
+  return Object.freeze({ render, renderDraft, route, prepare });
 });
