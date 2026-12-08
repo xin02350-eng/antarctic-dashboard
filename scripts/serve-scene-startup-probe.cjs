@@ -17,7 +17,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failCo
     if(!match){res.writeHead(404).end();return;}
     const [,mode,source]=match,file=source||'index.html',target=path.resolve(root,file),type=types[path.extname(target)];
     if(cacheWorker&&file==='__cache_requests'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(requests.filter(request=>request.mode===mode)));return;}
-    const record=cacheWorker?{mode,file,start:Date.now(),fetchMode:req.headers['sec-fetch-mode'],destination:req.headers['sec-fetch-dest']}:null;if(record)requests.push(record);
+    const record=cacheWorker?{mode,file,url:req.url,start:Date.now(),fetchMode:req.headers['sec-fetch-mode'],destination:req.headers['sec-fetch-dest']}:null;if(record)requests.push(record);
     const group=file==='assets/three.min.js'?'three':/^assets\/runtime\/field\.[a-f0-9]+\.js$/.test(file)?'field':/^assets\/runtime\/earth\.[a-f0-9]+\.js$/.test(file)?'earth':null;
     const limit=group&&({three:threeFailures,field:fieldFailures,earth:earthFailures})[group];
     if(limit){const key=mode+':'+group,attempts=sceneAttempts.get(key)||0;sceneAttempts.set(key,attempts+1);if(limit<0||attempts<limit){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}}
