@@ -23,4 +23,10 @@ This avoids redundant background traffic when building a fresh presentation cach
 
 ## Release
 
-Pending publication and verification on the original site.
+- Feature commit: `5e8c93b5`; synchronized release: `26c91be19fc547e5c865d69c2db28885d9cd8f42`. Incoming main-branch changes were inspected and contained only observation data (or empty bot commits).
+- [GitHub Pages run 47976101794](https://github.com/xin02350-eng/antarctic-dashboard/actions/runs/47976101794), deploy job `147173723592`: every step completed successfully.
+- Public canonical worker and the root/Field/Earth documents matched the current local normalized bytes. Worker SHA-256: `70d4422bca2c7044998412836d8e865c962ffde555fccfabbc113d639ec5d35d`.
+- Independently parsed before/after worker manifests were deeply equal for all 23 resources, including hashes, byte sizes and admitted queries. Navigation timeout remains 1,000 ms. A Git comparison also confirmed unchanged page documents, CSS, scene source, imagery and runtime manifest.
+- The public original site displayed the complete precompiled Earth and prepared-terrain Field scene, with environment, branding and full quality ready. Earth first-draw marker 427.9 ms was retained after Mission and return; Field first/full-quality markers were 655.7/656.6 ms. Cache status reached `ready`. These are readiness/reuse checks in one browser visit, not first-visit timings or cross-device FPS guarantees.
+- Observation feeds were rebuilt from synchronized source data (A01: 16,682 total records, latest 100), and all seven observation-specific checks passed after synchronization.
+- The tool log included one source-less `MutationObserver.observe` error. This visit did not capture its execution context, so it is neither attributed to application source nor represented as a clean-console proof. Earlier separately attributed isolated-context evidence remains in `observer-attribution-20261207.md`; it does not establish the context of every later message.
