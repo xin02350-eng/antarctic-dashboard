@@ -1,0 +1,71 @@
+{
+  "analysisUtc": "2026-12-08T19:55:12.041633+00:00",
+  "job": "917ba81e-7f6c-4413-8e25-785909c9a4ac",
+  "providerTime": "2026-12-09 03:42:59 +08:00",
+  "reportUrl": "https://www.17ce.com/?url=https%3A%2F%2Fxin02350-eng.github.io%2F&task_id=917ba81e-7f6c-4413-8e25-785909c9a4ac#home-detection",
+  "inputUrl": "https://xin02350-eng.github.io/antarctic-dashboard/network.html",
+  "configuration": {
+    "method": "GET",
+    "carriers": [
+      "电信",
+      "联通",
+      "移动"
+    ],
+    "hongKongMacauTaiwan": false,
+    "overseas": false,
+    "nodeTypes": [
+      "IDC",
+      "household"
+    ],
+    "ipFamily": "automatic",
+    "disableCache": false,
+    "redirects": 3,
+    "customHeadersAndDns": false
+  },
+  "terminalStatus": "检测完成",
+  "expectedNodes": 88,
+  "returned": 86,
+  "success200": 74,
+  "failed": 12,
+  "noReturn": 2,
+  "csvSha256": "b9f8084da4925c14b9018526bc7d9ee21085e46ee51b1124f12ef47990922dff",
+  "groups": {
+    "电信": {
+      "returned": 30,
+      "success200": 24,
+      "failed": 6,
+      "medianMs": 829.476,
+      "minMs": 593.0260000000002,
+      "maxMs": 5958.15,
+      "meanMs": 1101.3843604166666
+    },
+    "联通": {
+      "returned": 28,
+      "success200": 26,
+      "failed": 2,
+      "medianMs": 970.9415,
+      "minMs": 512.899,
+      "maxMs": 6074.494,
+      "meanMs": 1137.8658846153846
+    },
+    "移动": {
+      "returned": 28,
+      "success200": 24,
+      "failed": 4,
+      "medianMs": 677.0210000000001,
+      "minMs": 481.48600000000005,
+      "maxMs": 1496.2089999999998,
+      "meanMs": 758.9105833333334
+    }
+  },
+  "limits": [
+    "Provider carrier labels sometimes disagree with displayed ASN; not independently verified physical ISP coverage.",
+    "IDC/household probes are not campus or mobile-handset browser tests.",
+    "HTTP entry results do not measure JavaScript, 3D rendering or FPS.",
+    "Original CSV redacts target to hostname; full path remains in input. Success header Content-Length 4696 and gzip matches direct path control.",
+    "Single overnight sample does not guarantee future nationwide reachability."
+  ],
+  "errors": {
+    "检测失败": 12
+  }
+}

@@ -11,9 +11,9 @@ function harness(view='dashboard'){
     ObservationLoader:{warm:node=>calls.push('history:'+node)},ExpeditionDependencies:{warm:name=>calls.push(name)},Image:class{set src(value){calls.push('image:'+value);}decode(){return Promise.resolve();}}};
   const p=create(env,()=> 'a01');return {env,p,calls,idle,timers,pending,scene(next,nextState='ready'){current=next;state=nextState;},runIdle(){const next=idle.entries().next().value;assert.ok(next,'scheduled idle callback');idle.delete(next[0]);next[1]();},fire(ms){const next=[...timers].find(([,entry])=>entry.ms===ms);assert.ok(next,'pending timer '+ms);timers.delete(next[0]);next[1].callback();}};
 }
-test('a visible field warms the next earth lane before automatic photos, map and full history',async()=>{
+test('a visible field warms the next earth lane before automatic photos and map without downloading full history',async()=>{
   const h=harness();h.p.ready();h.runIdle();assert.deepEqual(h.calls.slice(0,2),['charts','scene:network:true']);assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,0);assert.equal(h.idle.size,0);
-  h.pending.resolve();await flush();h.runIdle();assert.ok(h.calls.includes('history:a01'));assert.ok(h.calls.includes('map'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);assert.equal(h.timers.size,0);
+  h.pending.resolve();await flush();h.runIdle();assert.ok(!h.calls.includes('history:a01'));assert.ok(h.calls.includes('map'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);assert.equal(h.timers.size,0);
 });
 test('a visible earth starts the field lane first, and explicit mission intent is immediate',()=>{
   const h=harness('network');h.p.ready();h.runIdle();assert.deepEqual(h.calls.slice(0,2),['charts','scene:dashboard:true']);
@@ -29,7 +29,7 @@ test('new visible scene loading suspends automatic work while explicit data inte
 });
 test('a stalled scene preload releases small work after the deadline but defers photos and bulk speculation until completion',async()=>{
   const h=harness('network');h.p.ready();h.runIdle();assert.equal([...h.timers.values()][0].ms,6000);h.fire(6000);h.runIdle();assert.ok(!h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,0);
-  h.pending.resolve();await flush();assert.equal(h.idle.size,1);h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);await flush();assert.equal(h.idle.size,0);
+  h.pending.resolve();await flush();assert.equal(h.idle.size,1);h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);await flush();assert.equal(h.idle.size,0);
 });
 
 test('explicit hardware intent starts both original photos while automatic scene warming is pending',()=>{
@@ -42,13 +42,13 @@ test('explicit map/history intent remains immediate while automatic scene prepar
 });
 
 test('a fully ready foreground scene releases the bulk gate even if its preload event never settles',async()=>{
-  const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.scene('dashboard');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);
+  const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.scene('dashboard');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));assert.equal(h.calls.filter(c=>c.startsWith('image:')).length,2);
   h.pending.resolve();await flush();assert.equal(h.idle.size,0);
 });
 
 test('a visible degraded scene with pending maps keeps automatic bulk downloads deferred',()=>{
   const h=harness('network');h.p.ready();h.runIdle();h.fire(6000);h.runIdle();h.scene('dashboard','degraded');h.p.ready();h.runIdle();assert.ok(!h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));
-  h.scene('dashboard','ready');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(h.calls.includes('history:a01'));
+  h.scene('dashboard','ready');h.p.ready();h.runIdle();assert.ok(h.calls.includes('map'));assert.ok(!h.calls.includes('history:a01'));
 });
 test('hidden, constrained and mobile pages do not start speculative work',()=>{
   for(const configure of [h=>h.env.document.hidden=true,h=>h.env.navigator.connection.saveData=true,h=>h.env.navigator.connection.effectiveType='2g',h=>h.env.ExpeditionClient.mobile=true]){const h=harness();configure(h);h.p.ready();assert.equal(h.idle.size,0);assert.equal(h.calls.length,0);}
