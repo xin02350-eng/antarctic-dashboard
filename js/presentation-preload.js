@@ -47,9 +47,10 @@
     function remaining(){
       const visible=visibleScene();if(visible.complete&&visible.view)inflightScenes.delete(visible.view);
       for(const view of ['sensors','network'])intent(view);
-      // Keep other automatic image/map/history transfers behind the next scene.
+      // Keep other automatic image/map transfers behind the next scene.
       // Explicit hardware intent still starts its original photos immediately.
-      if(!inflightScenes.size){intent('hardware');intent('location');intent('telemetry');}
+      // Full history is optional: reserve its download/parse work for data intent.
+      if(!inflightScenes.size){intent('hardware');intent('location');}
     }
     function primary(view){
       if(primed.has(view)){remaining();return;}

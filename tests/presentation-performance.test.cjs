@@ -55,7 +55,7 @@ test('route warming waits for the visible scene and respects constrained connect
   const calls=[],queue=[];let images=0;
   const env={document:{hidden:false},navigator:{connection:{}},ExpeditionClient:{mobile:false},requestIdleCallback:fn=>{queue.push(fn);return queue.length;},cancelIdleCallback(){},ObservationLoader:{warm:id=>calls.push('history:'+id)},ExpeditionDependencies:{warm:id=>calls.push(id)},ExpeditionPreload:(id,background)=>calls.push(id+':'+background),Image:class{constructor(){images++;}decode(){return Promise.resolve();}}};
   const p=preload.create(env,()=> 'a01');assert.equal(calls.length,0);p.resume();assert.equal(queue.length,0);
-  p.ready();assert.equal(queue.length,1);queue.shift()();assert.ok(calls.includes('network:true'));assert.ok(!calls.includes('history:a01'));await new Promise(setImmediate);queue.shift()();assert.ok(calls.includes('history:a01'));assert.ok(calls.includes('dashboard:true'));assert.equal(images,2);
+  p.ready();assert.equal(queue.length,1);queue.shift()();assert.ok(calls.includes('network:true'));assert.ok(!calls.includes('history:a01'));await new Promise(setImmediate);queue.shift()();assert.ok(!calls.includes('history:a01'));assert.ok(calls.includes('dashboard:true'));assert.equal(images,2);
   p.ready();queue.shift()();assert.equal(images,2);const count=calls.length;env.navigator.connection.saveData=true;p.intent('analysis');assert.equal(calls.length,count);p.dispose();
 });
 
