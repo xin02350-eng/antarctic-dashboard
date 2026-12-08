@@ -31,4 +31,10 @@ Reproduce with `node scripts/serve-scene-startup-probe.cjs --before 8c6975c92380
 
 479 tests passed; existing 26 environment/texture checks passed. Runtime, entry, static cache, terrain and geography verifiers and whitespace checks pass. Field `b3c5b6fb7301` -> `600cf68966e5` retains 95878 raw / 27664 gzip bytes. App `93550b16e7ba` -> `801445d045fb` retains 140724 raw bytes and increases gzip 43998->43999 only for iframe URL `v=20261209b`. Earth `8bfeed8eea31` and terrain `ff8b5ecab457` unchanged. Static worker `007b62196008bb67f8c6`; no new request or runtime loop.
 
-Publication verification pending. The original site remains the sole entry; hosting, domains, mobile packaging, data and interface layout are unchanged.
+## Public verification
+
+Release `9fe5eeb093064d8d1e7a669d36c01714c5c7586f`; [Pages run 48141110007](https://github.com/xin02350-eng/antarctic-dashboard/actions/runs/48141110007), deploy job `147742683489`: all steps succeeded. Public canonical entry, frame HTML, app/field bundles, manifest and worker matched normalized local bytes. Field SHA-256 `600cf68966e592e96ba9b9946857c1a2f1063e79602bfc55bfa817c1e017379a`; app `801445d045fb804511fb075dde59c2c66d680b9b252bc5edec97fd49c16d88ab`; worker `6349b1e416785fd52179de3ec08acfe5c2ccc1c234178beea7f564ef79b91372`.
+
+The public browser selected both new hashes. Environment, branding and quality reached ready; close/top/wide controls updated pressed state. Earth remained precompiled/ready with first-draw marker 309.4 ms, and the returning field retained its original 1640.2 ms marker. These are functional/reuse checks, not comparative startup measurements. This visit's captured warning/error list was empty. Updated-data checks passed after synchronization.
+
+The original site remains the sole entry; hosting, domains, mobile packaging, data and interface layout are unchanged. No overall FPS improvement is claimed.
