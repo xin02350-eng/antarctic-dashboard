@@ -4,8 +4,9 @@
   var host = document.getElementById('polarScene'), fallback = document.getElementById('sceneFallback');
   if (!host) return;
   // A delayed script may arrive after its route was hidden. Keep that route cold
-  // without polling; the ordinary visible path still initializes synchronously.
-  var initialized = false, listening = false, pageActive = true, parentAllowed = true, disposed = false, bootObserver, pendingStation;
+  // without polling. Our preparation parent gets one task before construction;
+  // standalone and unrelated callers retain their synchronous entry path.
+  var initialized = false, listening = false, pageActive = true, parentAllowed = true, disposed = false, bootObserver, bootTimer = 0, pendingStation;
   function canInitialize() {
     if (disposed || !pageActive || document.hidden || !parentAllowed) return false;
     if (window.DMSSceneRecovery && (!window.THREE || typeof window.THREE.WebGLRenderer !== 'function') && window.DMSSceneLibraryFailed !== true) return false;
@@ -17,6 +18,7 @@
     } catch (error) { return true; }
   }
   function stopWaiting() {
+    if (bootTimer) { window.clearTimeout(bootTimer); bootTimer = 0; }
     if (bootObserver) bootObserver.disconnect();
     if (!listening) return;
     listening = false;
@@ -29,7 +31,16 @@
     document.removeEventListener('visibilitychange', startScene);
   }
   function startScene() {
-    if (initialized || !canInitialize()) return;
+    if (initialized || bootTimer || !canInitialize()) return;
+    var cooperative = false;
+    try { cooperative = typeof window.setTimeout === 'function' && typeof window.clearTimeout === 'function' && window.parent !== window && window.parent.location.origin === window.location.origin && window.parent.ExpeditionClient?.mobile !== true && window.parent.TerrainPreparation?.version === 1 && typeof window.parent.ExpeditionView?.render === 'function'; } catch (error) {}
+    if (cooperative) {
+      bootTimer = window.setTimeout(function () { bootTimer = 0; if (initialized || !canInitialize()) return; constructScene(); }, 0);
+      return;
+    }
+    constructScene();
+  }
+  function constructScene() {
     initialized = true;
     stopWaiting();
     initializeScene();

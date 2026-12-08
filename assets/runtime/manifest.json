@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.07fc4a2dcc10.js",
-      "src": "./assets/runtime/app.07fc4a2dcc10.js",
-      "url": "./assets/runtime/app.07fc4a2dcc10.js",
-      "sha256": "07fc4a2dcc107c6b0563c64ac655bb6dd6ba69bede259df6ebc46a46255dab62",
+      "file": "assets/runtime/app.93550b16e7ba.js",
+      "src": "./assets/runtime/app.93550b16e7ba.js",
+      "url": "./assets/runtime/app.93550b16e7ba.js",
+      "sha256": "93550b16e7bad8406f7df3d89c93499f940a68f147ad4b07b7a39e5f87971bc0",
       "bytes": 140724,
-      "gzipBytes": 43999,
+      "gzipBytes": 43998,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "22d4c485ec3a499b0cb9cb305f5e029f6916da354297dab58dc539e7c2916a98",
+          "sha256": "6831fd2edd7cc7b53f2a9a523473c4aee058c049c05a982759ee2d754aa8a0dd",
           "bytes": 61203
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.cf32dddf0ce1.js",
-      "src": "./assets/runtime/field.cf32dddf0ce1.js",
-      "url": "./assets/runtime/field.cf32dddf0ce1.js",
-      "sha256": "cf32dddf0ce10eb715fd892ead69f5d01f573e44338f90560789b7043557ee6e",
-      "bytes": 95257,
-      "gzipBytes": 27521,
+      "file": "assets/runtime/field.b3c5b6fb7301.js",
+      "src": "./assets/runtime/field.b3c5b6fb7301.js",
+      "url": "./assets/runtime/field.b3c5b6fb7301.js",
+      "sha256": "b3c5b6fb7301d7ddff9e8de277f329117eaec0104ef99d287b051b3a027b8913",
+      "bytes": 95878,
+      "gzipBytes": 27664,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -159,8 +159,8 @@
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "53c7342202eea97c29ec53713e2f476286137004868c6730dc7326aa088de8b1",
-          "bytes": 42457
+          "sha256": "cb021a0c212189192c1bc091f89e0d78b80af532908574f583349e8b937e903f",
+          "bytes": 43273
         },
         {
           "file": "js/field-frame.js",
@@ -264,8 +264,8 @@
       "file": "js/scene-preload.js",
       "sourceSha256": "e1eae1bb5a4ef68bf6f819aba3b6d786ccc8c3e97422908af25fed92146d87a4",
       "sourceBytes": 3652,
-      "resolvedSha256": "f00e60523140cf876decb6aa18e08dda768ea450b2afe5dbd80ef5690ea92a45",
-      "outputSha256": "ab6bf899fd53016c2d15528161fc5ebe3b0afda8f9d5f4a0cee75ce46bb4919f",
+      "resolvedSha256": "91a4b3112d45f76a0577f0dc695ff0456465c81a28eb1e14d905bca94814ce0f",
+      "outputSha256": "3895b5bd70184ea77845f5581d346429c5917abc429aa601b9a5d0be96e5d2bd",
       "outputBytes": 2530,
       "classic": false
     },
