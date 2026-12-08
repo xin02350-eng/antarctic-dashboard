@@ -46,4 +46,13 @@ App `07fc4a2dcc10` -> `93550b16e7ba`: unchanged 140724 raw bytes, gzip 43999 -> 
 
 An early parent bitmap preflight and a fixed-PNG capability probe were investigated but not adopted: normal-load timing varied, and heavy-load checks still fell back. Their unpublished source/patches are isolated under the local cleanup directory, not part of the site. Production texture code is unchanged.
 
-Publication verification pending. No server/domain purchase, backup access entry or mobile-client rebuild is introduced. Existing overseas-origin reachability limits still apply.
+## Public verification
+
+- Feature commit `99f8b6f9`; synchronized release `caa75677313655e05e4cc77673e5885b9fd7b889`. Incoming changes were inspected and contained only observation data. [Pages run 48118118615](https://github.com/xin02350-eng/antarctic-dashboard/actions/runs/48118118615), deploy job `147660967447`: every step succeeded.
+- Public entry, frame document, app/field bundles, runtime manifest and static worker matched local normalized bytes. App SHA-256 `93550b16e7bad8406f7df3d89c93499f940a68f147ad4b07b7a39e5f87971bc0`; field `b3c5b6fb7301d7ddff9e8de277f329117eaec0104ef99d287b051b3a027b8913`; worker `176d76f4af340df48f696f81c0e8afeed132355fdbfaf108bbc03c19bc522900`.
+- Public browser selected the new app/field hashes and `v=20261209a`. Hero environment, branding and balanced quality reached ready. Its 1851.9 ms first-draw marker was retained after visiting the precompiled Earth (310.3 ms) and returning. Hardware's instrument-profile 3D view also reached ready and its iframe was not hidden.
+- With static-cache status ready, a subsequent dashboard navigation reached ready/branding/quality at 512.0 ms. Terrain still used the native fallback in these public visits. These are functional/cache observations, not attributed public speedup measurements; optional preparation availability on the hosted site remains worth investigating. The local constrained comparisons above must not be presented as guaranteed public performance.
+- This visit also captured one source-less MutationObserver entry. No execution-context attribution was collected, and no clean-console claim is made.
+- Latest locally synchronized A01 data contained 16725 records; all seven observation checks passed again after synchronization. Unpublished bitmap and preliminary bundle variants were moved to the local recoverable cleanup area; tracked compatibility bundles were preserved. Owned probe servers and temporary QA tabs were closed.
+
+No server/domain purchase, backup access entry or mobile-client rebuild is introduced. Existing overseas-origin reachability limits still apply.
