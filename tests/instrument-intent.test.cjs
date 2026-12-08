@@ -5,7 +5,7 @@ assert.ok(start>0&&end>start);
 function harness(options={}){
  const listeners={},calls=[],renders=[],loadListeners=[];let frame=null;
  const stage={querySelector:()=>frame,insertAdjacentHTML(position,html){if(options.insertError)throw Error('Optional preparation unavailable');calls.push({position,html});frame={hidden:true,contentDocument:{readyState:'loading',getElementById:()=>({dataset:{}})},contentWindow:{PolarFieldFrame:{version:1},THREE:{WebGLRenderer:function(){}}},addEventListener(name,callback){assert.equal(name,'load');loadListeners.push(callback);},remove(){calls.push('removed');frame=null;}};}};
- const context={active:options.active||'hardware',deviceView:options.deviceView||'photos',instrumentSeen:!!options.seen,client:{mobile:!!options.mobile},station:'a01',presentation:null,instrumentPreparations:new WeakMap(),
+ const context={active:options.active||'hardware',deviceView:options.deviceView||'photos',instrumentSeen:!!options.seen,client:{mobile:!!options.mobile},station:'a01',presentation:null,scenePreparations:new WeakMap(),
   window:{PointerEvent:function(){},navigator:{connection:options.connection},ExpeditionPreload:view=>calls.push('warm:'+view)},document:{hidden:!!options.hidden,addEventListener:(name,fn)=>listeners[name]=fn},
   viewQuery:selector=>selector==='.instrument-stage.photo-mode'?options.noStage?null:stage:selector==='.instrument-stage .field-frame'?frame:null,scene:(profile,hidden)=>{assert.equal(profile,'instrument');assert.equal(hidden,true);return 'original-instrument-frame';},render(){renders.push({seen:context.instrumentSeen,frame});}};
  vm.runInNewContext(source.slice(start,end),context);
