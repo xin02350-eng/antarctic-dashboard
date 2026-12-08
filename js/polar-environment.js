@@ -83,7 +83,9 @@
       skyUV.setXY(skyVertex, (0.5 - skyUV.getX(skyVertex)) * 4.5 + 0.5, (skyUV.getY(skyVertex) - 0.472) * 4.7 + 0.5);
     }
     var sky = new T.Mesh(skyGeometry, skyMaterial);
-    sky.name = 'original-polar-panorama'; sky.rotation.y = Math.PI / 2 + 0.65; sky.renderOrder = -10; group.add(sky);
+    // Opaque foreground depth rejects covered panorama samples. Keep the
+    // original depth test/no depth write; transparent storm layers follow.
+    sky.name = 'original-polar-panorama'; sky.rotation.y = Math.PI / 2 + 0.65; sky.renderOrder = 1000; group.add(sky);
     var resources = { panorama: 'loading', snow: 'loading', crust: accumulationMaterial ? 'loading' : 'ready' };
     function status(key, value) { resources[key] = value; if (onStatus) onStatus(Object.assign({}, resources)); }
     function bumpTexture(texture) {
