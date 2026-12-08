@@ -253,11 +253,11 @@
   "inlineScripts": {
     "terrainPreparation": {
       "file": "js/terrain-preparation.js",
-      "sourceSha256": "a006901f1811d8ef7a0ac7aaaa94475b534bee4350bac87fa2ab8909ad17b9f5",
-      "sourceBytes": 4585,
-      "resolvedSha256": "a006901f1811d8ef7a0ac7aaaa94475b534bee4350bac87fa2ab8909ad17b9f5",
-      "outputSha256": "98a837c90bb164f701ffb1c9beff30357d2c3e73b157e90d48b062a01e8b824c",
-      "outputBytes": 4088,
+      "sourceSha256": "b8aade18422426efb1f6df8a8fd9554328c7145a16e3bd5ef837bb7859b78ec4",
+      "sourceBytes": 5240,
+      "resolvedSha256": "b8aade18422426efb1f6df8a8fd9554328c7145a16e3bd5ef837bb7859b78ec4",
+      "outputSha256": "3f83c09954f7e6f4d35dcd70d3251c9ca78025cfb3d3b18fac78054029398066",
+      "outputBytes": 4720,
       "classic": false
     },
     "scenePreload": {
