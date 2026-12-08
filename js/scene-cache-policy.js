@@ -42,7 +42,11 @@
           let response;
           for(const previous of old){response=await previous.match(key);if(response)break;}
           if(!response){
-            const url=new URL(item.url,scope).href;
+            // Reuse the exact versioned URL already requested by the page.
+            // CacheStorage keys remain content hashes, independent of this URL.
+            const address=new URL(item.url,scope);
+            if(item.kind==='asset')address.search=(item.searches||[]).find(Boolean)||'';
+            const url=address.href;
             response=await env.fetch(url,{cache:'force-cache',credentials:'same-origin',priority:'low'});
             if(!await valid(response,item)){
               response=await env.fetch(url,{cache:'reload',credentials:'same-origin',priority:'low'});

@@ -45,6 +45,25 @@ test('integrity validation normalizes text line endings and retries a stale HTTP
   assert.equal(await (await p.respond(new Request(scope+'runtime.js'),h.event)).text(),'one\r\ntwo\r\n');
 });
 
+test('installation reuses the page version URL without changing verified keys or navigation URLs',async()=>{
+  const texture={...item('./scene.webp','pixels'),searches:['','?v=release']},entry={...item('./expedition.html','shell','document'),searches:['','?view=network']};
+  const h=harness([texture,entry]);let transfers=0;
+  // The page has already filled its native HTTP cache under the version URL.
+  h.backend(request=>{if(request===scope+'scene.webp?v=release')return new Response('pixels');transfers++;return new Response(request===scope+'expedition.html'?'shell':'wrong');});
+  const p=h.policy();await p.install();assert.equal(transfers,1);assert.deepEqual(h.calls.map(call=>call.url),[scope+'scene.webp?v=release',scope+'expedition.html']);
+  h.backend(()=>{throw Error('offline');});
+  for(const query of ['', '?v=release'])assert.equal(await(await p.respond(new Request(scope+'scene.webp'+query),h.event)).text(),'pixels');
+  assert.equal(p.resource(new Request(scope+'scene.webp?v=other-release')),null);
+  assert.ok([...h.stores.get(p.name).keys()].some(key=>key===scope+'scene.webp?dms-revision='+texture.sha256));
+});
+
+test('stale versioned HTTP bytes still require a successful integrity reload before activation',async()=>{
+  const texture={...item('./scene.webp','pixels'),searches:['','?v=release']},h=harness([texture]);
+  h.backend((request,options)=>{assert.equal(request,scope+'scene.webp?v=release');return new Response(options.cache==='reload'?'pixels':'stale');});
+  await h.policy().install();assert.deepEqual(h.calls.map(call=>call.options.cache),['force-cache','reload']);assert.equal(h.state().activated,1);
+  h.backend(()=>new Response('corrupted'));await assert.rejects(h.policy('bad',[{...texture,sha256:hash('changed pixels')}]).install(),/integrity/);assert.equal(h.state().activated,1);
+});
+
 test('entry documents prefer new HTML and bound slow/failing navigation with the complete cached shell',async()=>{
   const h=harness([item('./expedition.html','cached shell','document')]),p=h.policy();h.backend(()=>new Response('cached shell'));await p.install();
   const request=new Request(scope+'expedition.html?view=network&station=a01');h.backend(()=>new Response('new deployment'));

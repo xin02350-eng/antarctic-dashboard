@@ -1,0 +1,268 @@
+{
+  "capturedAt": "2026-12-08T03:04:01.334Z",
+  "baseline": "9ce6069fc29f745c88487f1d253b164172ba327a",
+  "configuration": {
+    "origin": "http://127.0.0.1:8781/",
+    "entry": "expedition.html?view=network&station=a01&client=desktop",
+    "cacheWorker": true,
+    "injectAudit": false,
+    "fieldSurfaceDelay": 15000,
+    "networkThrottle": false,
+    "cpuThrottle": false,
+    "scopes": "separate new scopes; both registrations and exact scope caches removed after verification"
+  },
+  "captures": [
+    {
+      "mode": "before120802",
+      "requests": [
+        {
+          "mode": "before120802",
+          "file": "js/expedition-client.js",
+          "url": "/before120802/js/expedition-client.js?v=20261004m",
+          "start": 1796698916208,
+          "fetchMode": "no-cors",
+          "destination": "script",
+          "reply": 1796698916210,
+          "bytes": 2403
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-studio.css",
+          "url": "/before120802/css/expedition-studio.css?v=20261205j",
+          "start": 1796698916211,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698916216,
+          "bytes": 15434
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-actions.css",
+          "url": "/before120802/css/expedition-actions.css?v=20261004g",
+          "start": 1796698916217,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698916218,
+          "bytes": 1614
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-mobile.css",
+          "url": "/before120802/css/expedition-mobile.css?v=20261008t",
+          "start": 1796698916219,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698916221,
+          "bytes": 6596
+        },
+        {
+          "mode": "before120802",
+          "file": "css/earth-frame.css",
+          "url": "/before120802/css/earth-frame.css?v=20261008t",
+          "start": 1796698916229,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698916232,
+          "bytes": 2386
+        },
+        {
+          "mode": "before120802",
+          "file": "assets/geo/earth-surface-v1.webp",
+          "url": "/before120802/assets/geo/earth-surface-v1.webp?v=3568ac12e1d2",
+          "start": 1796698916269,
+          "fetchMode": "no-cors",
+          "destination": "image",
+          "reply": 1796698916269,
+          "bytes": 595394
+        },
+        {
+          "mode": "before120802",
+          "file": "css/field-finish.css",
+          "url": "/before120802/css/field-finish.css?v=20261008t",
+          "start": 1796698916756,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698916758,
+          "bytes": 1573
+        },
+        {
+          "mode": "before120802",
+          "file": "js/expedition-client.js",
+          "url": "/before120802/js/expedition-client.js",
+          "start": 1796698924828,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924830,
+          "bytes": 2403
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-studio.css",
+          "url": "/before120802/css/expedition-studio.css",
+          "start": 1796698924831,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924836,
+          "bytes": 15434
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-actions.css",
+          "url": "/before120802/css/expedition-actions.css",
+          "start": 1796698924839,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924841,
+          "bytes": 1614
+        },
+        {
+          "mode": "before120802",
+          "file": "css/expedition-mobile.css",
+          "url": "/before120802/css/expedition-mobile.css",
+          "start": 1796698924848,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924851,
+          "bytes": 6596
+        },
+        {
+          "mode": "before120802",
+          "file": "css/field-finish.css",
+          "url": "/before120802/css/field-finish.css",
+          "start": 1796698924852,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924853,
+          "bytes": 1573
+        },
+        {
+          "mode": "before120802",
+          "file": "css/earth-frame.css",
+          "url": "/before120802/css/earth-frame.css",
+          "start": 1796698924861,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698924863,
+          "bytes": 2386
+        },
+        {
+          "mode": "before120802",
+          "file": "assets/geo/earth-surface-v1.webp",
+          "url": "/before120802/assets/geo/earth-surface-v1.webp",
+          "start": 1796698931930,
+          "fetchMode": "cors",
+          "destination": "empty",
+          "reply": 1796698931930,
+          "bytes": 595394
+        }
+      ],
+      "count": 14,
+      "bytes": 1250800
+    },
+    {
+      "mode": "after120802",
+      "requests": [
+        {
+          "mode": "after120802",
+          "file": "js/expedition-client.js",
+          "url": "/after120802/js/expedition-client.js?v=20261004m",
+          "start": 1796698961753,
+          "fetchMode": "no-cors",
+          "destination": "script",
+          "reply": 1796698961755,
+          "bytes": 2403
+        },
+        {
+          "mode": "after120802",
+          "file": "css/expedition-actions.css",
+          "url": "/after120802/css/expedition-actions.css?v=20261004g",
+          "start": 1796698961756,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698961758,
+          "bytes": 1614
+        },
+        {
+          "mode": "after120802",
+          "file": "css/expedition-mobile.css",
+          "url": "/after120802/css/expedition-mobile.css?v=20261008t",
+          "start": 1796698961759,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698961761,
+          "bytes": 6596
+        },
+        {
+          "mode": "after120802",
+          "file": "css/expedition-studio.css",
+          "url": "/after120802/css/expedition-studio.css?v=20261205j",
+          "start": 1796698961769,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698961774,
+          "bytes": 15434
+        },
+        {
+          "mode": "after120802",
+          "file": "css/earth-frame.css",
+          "url": "/after120802/css/earth-frame.css?v=20261008t",
+          "start": 1796698961812,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698961814,
+          "bytes": 2386
+        },
+        {
+          "mode": "after120802",
+          "file": "assets/geo/earth-surface-v1.webp",
+          "url": "/after120802/assets/geo/earth-surface-v1.webp?v=3568ac12e1d2",
+          "start": 1796698961818,
+          "fetchMode": "no-cors",
+          "destination": "image",
+          "reply": 1796698961820,
+          "bytes": 595394
+        },
+        {
+          "mode": "after120802",
+          "file": "css/field-finish.css",
+          "url": "/after120802/css/field-finish.css?v=20261008t",
+          "start": 1796698962254,
+          "fetchMode": "no-cors",
+          "destination": "style",
+          "reply": 1796698962258,
+          "bytes": 1573
+        }
+      ],
+      "count": 7,
+      "bytes": 625400
+    }
+  ],
+  "observedBrowser": {
+    "candidateCache": "ready",
+    "earth": {
+      "ready": "ready",
+      "firstDrawMs": 367.5,
+      "surfaceSource": "precompiled",
+      "sphereSource": "buffered",
+      "firstDrawMsAfterReturn": 367.5
+    },
+    "field": {
+      "ready": "ready",
+      "brand": "ready",
+      "environment": "ready",
+      "quality": "ready",
+      "terrain": "prepared",
+      "firstDrawMs": 753.6
+    },
+    "cleanup": {
+      "before": {
+        "registrations": 1,
+        "cachesDeleted": 1
+      },
+      "after": {
+        "registrations": 1,
+        "cachesDeleted": 1
+      }
+    }
+  }
+}
