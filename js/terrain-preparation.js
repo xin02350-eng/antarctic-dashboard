@@ -3,7 +3,9 @@
   'use strict';
   function create(env){
     var cache=new Map(),worker=null,timer=0,started=false,closed=false;
-    function stop(){if(timer)env.clearTimeout(timer);timer=0;if(worker){worker.terminate();worker=null;}}
+    function mark(value,read){try{var root=env.document.documentElement;if(root)root.dataset[read?'terrainPreparationRead':'terrainPreparation']=value;}catch(error){}}
+    function stop(reason){if(reason)mark(reason);if(timer)env.clearTimeout(timer);timer=0;if(worker){worker.terminate();worker=null;}}
+    function failure(error){try{var root=env.document.documentElement;if(root)root.dataset.terrainPreparationError=String(error&&error.message||error||'').slice(0,160);}catch(ignored){}stop('error');}
     function mobile(){
       if(env.ExpeditionClient?.mobile||env.document.documentElement?.dataset.client==='mobile'||/(?:^|[?&])client=mobile(?:&|$)/.test(env.location?.search||''))return true;
       if(/(?:^|[?&])client=desktop(?:&|$)/.test(env.location?.search||''))return false;
@@ -35,15 +37,16 @@
       return true;
     }
     function begin(){
-      if(started||cache.size===3||!eligible())return;
-      var url=env.ExpeditionTerrainWorkerURL;if(typeof url!=='string'||!/^\.\/assets\/runtime\/terrain\.[a-f0-9]{12}\.js$/.test(url))return;
-      started=true;
+      if(started||cache.size===3)return;
+      if(!eligible()){mark('skipped');return;}
+      var url=env.ExpeditionTerrainWorkerURL;if(typeof url!=='string'||!/^\.\/assets\/runtime\/terrain\.[a-f0-9]{12}\.js$/.test(url)){mark('url');return;}
+      started=true;mark('loading');
       try{
-        worker=new env.Worker(url);timer=env.setTimeout(stop,2000);
-        worker.onmessage=function(event){if(!worker||closed)return;if(!valid(event.data)){stop();return;}cache.set(event.data.segments,event.data);if(cache.size===3)stop();};
-        worker.onerror=function(event){event.preventDefault?.();stop();};
+        worker=new env.Worker(url);timer=env.setTimeout(function(){stop('timeout');},2000);
+        worker.onmessage=function(event){if(!worker||closed)return;if(!valid(event.data)){stop('invalid');return;}cache.set(event.data.segments,event.data);mark(cache.size===3?'ready':'partial');if(cache.size===3)stop();};
+        worker.onerror=function(event){event.preventDefault?.();failure(event);};
         var n=env.navigator||{};worker.postMessage({first:Number(n.hardwareConcurrency)<=4||Number(n.deviceMemory)>0&&Number(n.deviceMemory)<=4?128:192});
-      }catch(error){stop();}
+      }catch(error){failure(error);}
     }
     function read(signature,x,z){
       if(!x||!z)return null;
@@ -51,7 +54,7 @@
       for(var i=0;i<x.length;i++)if(!Object.is(x[i],data.x[i])||!Object.is(z[i],data.z[i]))return null;
       return data.heights;
     }
-    function readGeometry(signature,segments){var data=cache.get(segments);return data&&data.signature===signature?data.geometry||null:null;}
+    function readGeometry(signature,segments){var data=cache.get(segments);mark(!data?'missing':data.signature!==signature?'signature':data.geometry?'geometry':'height-only',true);return data&&data.signature===signature?data.geometry||null:null;}
     env.addEventListener?.('pagehide',function(event){stop();if(event.persisted)started=false;else{closed=true;cache.clear();}});
     return{version:1,begin:begin,read:read,readGeometry:readGeometry};
   }

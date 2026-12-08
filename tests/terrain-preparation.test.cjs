@@ -33,6 +33,34 @@ test('only ready data with the exact identity and axes is returned synchronously
   for(const entry of outputs().slice(1))h.workers[0].onmessage({data:entry});assert.equal(h.workers[0].terminated,1);assert.equal(h.timers.size,0);h.api.begin();assert.equal(h.workers.length,1);
   assert.equal(h.api.readGeometry(data.signature,data.segments),data.geometry);assert.equal(h.api.readGeometry('different',data.segments),null);assert.equal(h.api.readGeometry(data.signature,96.5),null);
 });
+
+test('invisible diagnostics distinguish preparation completion and exact geometry lookup outcomes',()=>{
+  const h=helper(),records=outputs(),data=records[0],dataset={};h.env.document.documentElement={dataset};
+  h.api.begin();assert.equal(dataset.terrainPreparation,'loading');
+  assert.equal(h.api.readGeometry(data.signature,192),null);assert.equal(dataset.terrainPreparationRead,'missing');
+  h.workers[0].onmessage({data});assert.equal(dataset.terrainPreparation,'partial');
+  assert.equal(h.api.readGeometry('wrong',192),null);assert.equal(dataset.terrainPreparationRead,'signature');
+  assert.equal(h.api.readGeometry(data.signature,192),data.geometry);assert.equal(dataset.terrainPreparationRead,'geometry');
+  for(const entry of records.slice(1))h.workers[0].onmessage({data:entry});
+  assert.equal(dataset.terrainPreparation,'ready');assert.equal(h.workers[0].terminated,1);
+  assert.equal(h.api.readGeometry(data.signature,96),null);assert.equal(dataset.terrainPreparationRead,'height-only');assert.equal(h.api.read(data.signature,records[2].x,records[2].z),records[2].heights);
+});
+
+test('preparation diagnostics retain the original timeout, invalid-packet and error fallbacks',()=>{
+  for(const reason of ['timeout','invalid','error']){
+    const h=helper(),dataset={};h.env.document.documentElement={dataset};h.api.begin();
+    if(reason==='timeout')[...h.timers.values()][0]();
+    else if(reason==='invalid')h.workers[0].onmessage({data:{}});
+    else h.workers[0].onerror({preventDefault(){},message:'x'.repeat(200)});
+    assert.equal(dataset.terrainPreparation,reason);assert.equal(h.workers[0].terminated,1);assert.equal(h.timers.size,0);assert.equal(h.api.readGeometry('unavailable',192),null);
+    if(reason==='error')assert.equal(dataset.terrainPreparationError,'x'.repeat(160));
+  }
+});
+
+test('missing or readonly diagnostic metadata cannot prevent valid preparation or native fallback',()=>{
+  const h=helper(),data=outputs()[0];h.env.document.documentElement={dataset:Object.freeze({})};assert.doesNotThrow(()=>h.api.begin());h.workers[0].onmessage({data});assert.equal(h.api.readGeometry(data.signature,192),data.geometry);
+  const skipped=helper({noWorker:true});skipped.env.document.documentElement={dataset:{}};skipped.api.begin();assert.equal(skipped.env.document.documentElement.dataset.terrainPreparation,'skipped');assert.equal(skipped.api.readGeometry('unavailable',192),null);
+});
 test('unsupported, constrained, hidden and mobile environments retain immediate native fallback',()=>{
   for(const options of [{noWorker:true},{hidden:true},{mobile:true},{navigator:{hardwareConcurrency:2}},{navigator:{hardwareConcurrency:undefined}},{navigator:{connection:{saveData:true}}},{navigator:{connection:{effectiveType:'2g'}}},{url:'https://other.test/worker.js'}]){const h=helper(options);h.api.begin();assert.equal(h.workers.length,0);assert.equal(h.api.read('',new Float64Array(193),new Float64Array(193)),null);}
   const low=helper({navigator:{hardwareConcurrency:4}});low.api.begin();assert.equal(low.workers[0].input.first,128);
