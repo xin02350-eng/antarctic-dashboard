@@ -1,0 +1,217 @@
+[
+  {
+    "file": "network-034259.csv",
+    "sha256": "b9f8084da4925c14b9018526bc7d9ee21085e46ee51b1124f12ef47990922dff",
+    "returned": 86,
+    "success": 74,
+    "failed": 12,
+    "noReturn": 2,
+    "successFileBytes": [
+      "4696"
+    ],
+    "groups": {
+      "电信": {
+        "returned": 30,
+        "success": 24,
+        "failed": 6,
+        "medianMs": 829.476,
+        "minMs": 593.0260000000002,
+        "maxMs": 5958.15
+      },
+      "联通": {
+        "returned": 28,
+        "success": 26,
+        "failed": 2,
+        "medianMs": 970.9415,
+        "minMs": 512.899,
+        "maxMs": 6074.494
+      },
+      "移动": {
+        "returned": 28,
+        "success": 24,
+        "failed": 4,
+        "medianMs": 677.0210000000001,
+        "minMs": 481.48600000000005,
+        "maxMs": 1496.2089999999998
+      }
+    },
+    "failedNodeNames": [
+      "兴安盟市移动",
+      "重庆市电信",
+      "重庆市联通",
+      "银川市电信",
+      "广州市移动",
+      "河北张家口电信",
+      "莆田市移动",
+      "吉林长春电信",
+      "西藏拉萨移动",
+      "南充市电信",
+      "天津滨海联通",
+      "石河子市电信"
+    ],
+    "successDownloadBytes": [
+      4696
+    ],
+    "http200WithMatchingDeclaredAndDownloadedBytes": 75,
+    "http200WithPartialBody": 0,
+    "measurementLimit": "HTTP 200 means response, not complete body. Images sampled only 262144 bytes; some script responses also partial. Timing is provider sample only; no WebGL/FPS or full image download measurement.",
+    "http200IncludingErrorRows": 75,
+    "http200WithProviderErrors": 1
+  },
+  {
+    "file": "earth-035903.csv",
+    "sha256": "635680a1c26e68262533ec0e50a5d12c5633372eb53264161e5e7dd54f67e84b",
+    "returned": 84,
+    "success": 74,
+    "failed": 10,
+    "noReturn": 4,
+    "successFileBytes": [
+      "595394"
+    ],
+    "groups": {
+      "电信": {
+        "returned": 29,
+        "success": 23,
+        "failed": 6,
+        "medianMs": 1600.55,
+        "minMs": 1212.278,
+        "maxMs": 5865.615
+      },
+      "联通": {
+        "returned": 28,
+        "success": 25,
+        "failed": 3,
+        "medianMs": 1535.152,
+        "minMs": 854.1659999999999,
+        "maxMs": 7988.176
+      },
+      "移动": {
+        "returned": 27,
+        "success": 26,
+        "failed": 1,
+        "medianMs": 1278.8835,
+        "minMs": 834.3249999999999,
+        "maxMs": 8295.716
+      }
+    },
+    "failedNodeNames": [
+      "鹤岗市联通",
+      "银川市电信",
+      "吉林长春电信",
+      "西藏拉萨移动",
+      "山东德州电信",
+      "贵州黔南布依族苗族自治州电信",
+      "石河子市电信",
+      "山西临汾联通",
+      "天津滨海联通",
+      "六安市电信"
+    ],
+    "job": "ede053f9-faa8-4584-8a53-ae405945d54e",
+    "providerTime": "2026-12-09 03:59:03 +08:00",
+    "inputUrl": "https://xin02350-eng.github.io/antarctic-dashboard/assets/geo/earth-surface-v1.webp?v=3568ac12e1d2",
+    "successDownloadBytes": [
+      262144
+    ],
+    "http200WithMatchingDeclaredAndDownloadedBytes": 0,
+    "http200WithPartialBody": 74,
+    "measurementLimit": "HTTP 200 means response, not complete body. Images sampled only 262144 bytes; some script responses also partial. Timing is provider sample only; no WebGL/FPS or full image download measurement.",
+    "http200IncludingErrorRows": 74,
+    "http200WithProviderErrors": 0
+  },
+  {
+    "file": "three-040032.csv",
+    "job": "af7e0217-de35-40de-8e43-41d5e1ad0e50",
+    "providerTime": "2026-12-09 04:00:32 +08:00",
+    "inputUrl": "https://xin02350-eng.github.io/antarctic-dashboard/assets/three.min.js",
+    "sha256": "a0ee515d5b6c28be479bbbaa59cdc24351f0bcfbf6956b7a3b3d9da05a92752e",
+    "returned": 87,
+    "success": 76,
+    "failed": 11,
+    "noReturn": 1,
+    "successFileBytes": [
+      "150927"
+    ],
+    "groups": {
+      "电信": {
+        "returned": 30,
+        "success": 25,
+        "failed": 5,
+        "medianMs": 1061.545,
+        "minMs": 728.687,
+        "maxMs": 3452.685
+      },
+      "联通": {
+        "returned": 28,
+        "success": 23,
+        "failed": 5,
+        "medianMs": 1405.915,
+        "minMs": 696.153,
+        "maxMs": 1991.787
+      },
+      "移动": {
+        "returned": 29,
+        "success": 28,
+        "failed": 1,
+        "medianMs": 890.6185,
+        "minMs": 602.004,
+        "maxMs": 4368.95
+      }
+    },
+    "successDownloadBytes": [
+      150927
+    ],
+    "http200WithMatchingDeclaredAndDownloadedBytes": 76,
+    "http200WithPartialBody": 2,
+    "measurementLimit": "HTTP 200 means response, not complete body. Images sampled only 262144 bytes; some script responses also partial. Timing is provider sample only; no WebGL/FPS or full image download measurement.",
+    "http200IncludingErrorRows": 78,
+    "http200WithProviderErrors": 2
+  },
+  {
+    "file": "snow-040254.csv",
+    "job": "b51e8458-5299-40fc-ba79-fe09fb0bce55",
+    "providerTime": "2026-12-09 04:02:54 +08:00",
+    "inputUrl": "https://xin02350-eng.github.io/antarctic-dashboard/assets/polar/wind-carved-snow-v1.webp",
+    "sha256": "a7f41dfd20eea595d3c4e610eba5735f30553e64aa11bee13566cd7ee85bc3c2",
+    "returned": 86,
+    "success": 77,
+    "failed": 9,
+    "noReturn": 2,
+    "successFileBytes": [
+      "2149220"
+    ],
+    "successDownloadBytes": [
+      262144
+    ],
+    "groups": {
+      "电信": {
+        "returned": 30,
+        "success": 25,
+        "failed": 5,
+        "medianMs": 1368.752,
+        "minMs": 863.5939999999999,
+        "maxMs": 8613.643
+      },
+      "联通": {
+        "returned": 28,
+        "success": 25,
+        "failed": 3,
+        "medianMs": 1557.215,
+        "minMs": 1184.1200000000001,
+        "maxMs": 2901.442
+      },
+      "移动": {
+        "returned": 28,
+        "success": 27,
+        "failed": 1,
+        "medianMs": 1474.242,
+        "minMs": 836.3249999999999,
+        "maxMs": 3353.041
+      }
+    },
+    "http200WithMatchingDeclaredAndDownloadedBytes": 0,
+    "http200WithPartialBody": 78,
+    "measurementLimit": "HTTP 200 means response, not complete body. Images sampled only 262144 bytes; some script responses also partial. Timing is provider sample only; no WebGL/FPS or full image download measurement.",
+    "http200IncludingErrorRows": 78,
+    "http200WithProviderErrors": 1
+  }
+]
