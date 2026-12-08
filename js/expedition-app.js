@@ -16,6 +16,7 @@
   let tableRenderJob=null,tableRenderGeneration=0;
   let renderedView=null,chartRenderJob=null,chartRenderGeneration=0;
   const chartStates=new WeakMap();
+  const instrumentPreparations=new WeakMap();
   const trendSlices=new WeakMap(),chartTimelines=new WeakMap();
   const presentation=window.PresentationPreload?.create(window,()=>station);
   const t=(zh,en)=>lang==='zh'?zh:en;
@@ -465,8 +466,8 @@
     else{render();if(['network','location'].includes(view))load(true);}
     $('content').focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});
   }
-  // Download only after a visitor points to a globe route. This shares the
-  // normal preload/cache lane; no hidden iframe, renderer or animation starts.
+  // Prepare an explicitly requested scene through its normal preload/cache lane.
+  // A hidden instrument can parse its page while its GPU bootstrap stays inert.
   function preloadNetworkIntent(e){
     const connection=window.navigator?.connection;
     if(document.hidden||connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
@@ -477,6 +478,28 @@
     if(a&&['network','globe'].includes(a.dataset.route))window.ExpeditionPreload?.(a.dataset.route);
     if(a)presentation?.intent(a.dataset.route,a.dataset.node||station);
     const b=e.target?.closest?.('button');if(b?.dataset.range&&b.dataset.range!=='100')presentation?.intent('telemetry');
+    if(b?.dataset.device==='concept')prepareInstrumentIntent();
+  }
+  function prepareInstrumentIntent(){
+    if(active!=='hardware'||deviceView!=='photos'||instrumentSeen||client?.mobile)return;
+    const stage=viewQuery('.instrument-stage.photo-mode');if(!stage)return;
+    if(stage.querySelector('.field-frame'))return;
+    try{
+      stage.insertAdjacentHTML('afterbegin',scene('instrument',true));const frame=stage.querySelector('.field-frame');if(!frame)return;
+      const preparation={pending:true};instrumentPreparations.set(frame,preparation);frame.addEventListener('load',()=>{preparation.pending=false;},{once:true});
+      window.ExpeditionPreload?.('dashboard');
+    }catch(error){/* Actual selection retains its normal frame path. */}
+  }
+  function discardFailedInstrument(){
+    if(client?.mobile)return;
+    const frame=viewQuery('.instrument-stage .field-frame');if(!frame?.hidden)return;
+    const preparation=instrumentPreparations.get(frame);if(!preparation)return;instrumentPreparations.delete(frame);if(preparation.pending)return;
+    try{
+      const doc=frame.contentDocument;if(doc&&doc.readyState!=='complete')return;
+      const child=frame.contentWindow,host=doc?.getElementById('polarScene');
+      if(host&&host.dataset.readyState!=='unavailable'&&child?.PolarFieldFrame?.version===1&&typeof child.THREE?.WebGLRenderer==='function'&&child.DMSSceneLibraryFailed!==true)return;
+    }catch(error){/* A failed speculative page must not consume the real selection. */}
+    frame.remove();instrumentSeen=false;
   }
   document.addEventListener('focusin',preloadNetworkIntent);
   document.addEventListener('pointerover',preloadNetworkIntent,{passive:true});
@@ -487,7 +510,7 @@
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.channel&&b.dataset.channel!==channel){channel=b.dataset.channel;render();window.scrollTo({top:0,behavior:'smooth'});}
     if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else render();}
-    if(b.dataset.device){deviceView=b.dataset.device;render();}
+    if(b.dataset.device){if(b.dataset.device==='concept')discardFailedInstrument();deviceView=b.dataset.device;render();}
     if(b.dataset.photo!==undefined){photo=Number(b.dataset.photo)===1?1:0;render();viewQuery('.photo-original')?.focus({preventScroll:true});}
     if(b.dataset.action==='language'){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('anx-lang',lang);}catch(e){}document.documentElement.dataset.lang=lang;window.dispatchEvent(new Event('anx:langchange'));render();}
     if(b.dataset.action==='refresh')load(true);

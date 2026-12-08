@@ -30,6 +30,7 @@ on:
       - 'tests/header-reuse.test.cjs'
       - 'tests/field-station-reuse.test.cjs'
       - 'tests/presentation-scheduling.test.cjs'
+      - 'tests/instrument-intent.test.cjs'
       - 'tests/model-program-preparation.test.cjs'
       - 'tests/scene-preupload-visibility.test.cjs'
       - 'tests/earth-sphere.test.cjs'
@@ -98,6 +99,7 @@ jobs:
           node --test tests/runtime-bundles.test.cjs tests/head-inline.test.cjs tests/home-entry.test.cjs tests/legacy-local-dependencies.test.cjs tests/legacy-local-fonts.test.cjs tests/scene-cache.test.cjs tests/scene-cache-scheduling.test.cjs tests/scene-surface.test.cjs tests/earth-delivery.test.cjs tests/earth-sphere.test.cjs tests/snow-shader-equivalence.test.cjs tests/polar-texture-sharing.test.cjs tests/snow-construction.test.cjs tests/atmosphere-culling.test.cjs tests/scene-preupload-visibility.test.cjs tests/earth-preparation-visibility.test.cjs tests/frame-visibility-fallback.test.cjs tests/observation-performance.test.cjs tests/presentation-performance.test.cjs tests/static-transforms.test.cjs tests/terrain-hash-cache.test.cjs tests/terrain-blend-bounds.test.cjs tests/terrain-partition.test.cjs tests/chart-maintenance.test.cjs
           node --test tests/png-recovery-delivery.test.cjs
           node --test tests/earth-geography.test.cjs
+          node --test tests/instrument-intent.test.cjs
 
       - name: Build latest-observation feeds
         # Feeds are regenerated from this checkout, including data-only releases.
