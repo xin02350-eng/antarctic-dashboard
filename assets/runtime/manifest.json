@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.1a3698f3c291.js",
-      "src": "./assets/runtime/app.1a3698f3c291.js",
-      "url": "./assets/runtime/app.1a3698f3c291.js",
-      "sha256": "1a3698f3c291d0c59da2a2d6e3d23a24cf048327b21b708e586829556155f026",
-      "bytes": 140417,
-      "gzipBytes": 43906,
+      "file": "assets/runtime/app.07fc4a2dcc10.js",
+      "src": "./assets/runtime/app.07fc4a2dcc10.js",
+      "url": "./assets/runtime/app.07fc4a2dcc10.js",
+      "sha256": "07fc4a2dcc107c6b0563c64ac655bb6dd6ba69bede259df6ebc46a46255dab62",
+      "bytes": 140724,
+      "gzipBytes": 43999,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -64,8 +64,8 @@
         },
         {
           "file": "js/expedition-atmosphere.js",
-          "sha256": "c1fd9b8299b22f74d1a9e3ef39092accb7a5b550d3138f53a710b3d0632e3ffe",
-          "bytes": 17644
+          "sha256": "b448e1491161539fbb2ac315b8d3815abfe6ac41b357da3d82b955c95293d01c",
+          "bytes": 18178
         },
         {
           "file": "js/expedition-specular.js",

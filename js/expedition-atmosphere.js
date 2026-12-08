@@ -94,11 +94,16 @@
     return delta;
   }
   function tick(previous, now) {
-    if (!Number.isFinite(now)) return { draw: false, delta: 0, last: previous };
-    if (!Number.isFinite(previous)) return { draw: true, delta: 0, last: now };
-    var elapsed = Math.max(0, now - previous);
-    if (elapsed < FRAME_INTERVAL) return { draw: false, delta: 0, last: previous };
-    return { draw: true, delta: Math.min(MAX_DELTA, elapsed / 1000), last: now };
+    var state = previous && typeof previous === 'object', last = state ? previous.last : previous;
+    var phase = state && Number.isFinite(previous.phase) ? previous.phase : last;
+    if (!Number.isFinite(now)) return { draw: false, delta: 0, last: last, phase: phase };
+    if (!Number.isFinite(last)) return { draw: true, delta: 0, last: now, phase: now };
+    var elapsed = Math.max(0, now - last), phaseElapsed = Math.max(0, now - phase);
+    // Keep the refresh-grid remainder; a slightly early rounded timestamp must
+    // not discard a whole frame. Motion still integrates actual accepted time.
+    if (now < last || phaseElapsed < FRAME_INTERVAL - 0.5) return { draw: false, delta: 0, last: last, phase: phase };
+    phase += Math.max(1, Math.floor((phaseElapsed + 0.5) / FRAME_INTERVAL)) * FRAME_INTERVAL;
+    return { draw: true, delta: Math.min(MAX_DELTA, elapsed / 1000), last: now, phase: phase };
   }
   function listen(target, name, callback, options) {
     if (target.addEventListener) {
@@ -252,7 +257,7 @@
       if (destroyed || suspended || doc.hidden || !enabled() || reduced.matches || mode !== 'animated') return;
       var clock = tick(lastFrame, timestamp);
       if (clock.draw) {
-        lastFrame = clock.last; time += stepField(field, clock.delta, time); draw(false);
+        lastFrame = clock; time += stepField(field, clock.delta, time); draw(false);
       }
       animationFrame = win.requestAnimationFrame(animate);
     }
