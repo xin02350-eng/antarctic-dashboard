@@ -3,7 +3,7 @@
   const q=new URLSearchParams(location.search),width=Number(q.get('w'))||1440,height=Number(q.get('h'))||900,dpr=Number(q.get('dpr'))||1.5,still=q.has('still'),counting=q.has('count'),view=q.get('view')||'network';
   document.body.dataset.view=view;
   document.getElementById('run').onclick=async function(){
-    this.disabled=true;const canvas=document.getElementById('surface'),ctx=canvas.getContext('2d'),queue=new Map(),calls={drawImage:0,arc:0,save:0,restore:0,translate:0,rotate:0};let id=0,paints=0;
+    this.disabled=true;const canvas=document.getElementById('surface'),ctx=canvas.getContext('2d'),queue=new Map(),calls={drawImage:0,arc:0,save:0,restore:0,translate:0,rotate:0,setTransform:0};let id=0,paints=0;
     for(const key of Object.keys(calls))if(counting){const native=ctx[key];ctx[key]=function(...args){calls[key]++;return native.apply(this,args);};}
     const clear=ctx.clearRect;ctx.clearRect=function(...args){paints++;return clear.apply(this,args);};
     const media={desktop:{matches:true,addEventListener(){},removeEventListener(){}},reduced:{matches:still,addEventListener(){},removeEventListener(){}}};

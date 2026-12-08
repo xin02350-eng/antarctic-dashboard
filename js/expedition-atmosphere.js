@@ -217,6 +217,8 @@
         context.drawImage(powderVeil, x - veil.width / 2, veil.y - veil.height / 2, veil.width, veil.height);
       });
       context.fillStyle = '#d5e6ef';
+      // Retain native rotation precision without copying the whole paint state.
+      var transformed = false;
       field.particles.forEach(function (p, index) {
         if (still && p.layer !== 'streak' && index % 2 !== 0) return;
         // Rotated sprites fit inside this conservative radius. Retain two
@@ -228,15 +230,17 @@
         if (p.layer !== 'powder') {
           var tumble = still ? 1 : 0.82 + Math.sin(time * 0.8 + p.phase) * 0.18;
           var thickness = p.length * p.aspect * tumble;
-          context.save(); context.translate(p.x, p.y);
+          context.setTransform(dpr, 0, 0, dpr, 0, 0); context.translate(p.x, p.y);
+          transformed = true;
           context.rotate(p.rotation + (still ? 0 : time * p.spin));
           context.drawImage(p.layer === 'near' ? nearSnow[p.variant] : crystals[p.variant],
             -p.length / 2, -thickness / 2, p.length, thickness);
-          context.restore();
         } else {
+          if (transformed) { context.setTransform(dpr, 0, 0, dpr, 0, 0); transformed = false; }
           context.beginPath(); context.arc(p.x, p.y, p.radius, 0, Math.PI * 2); context.fill();
         }
       });
+      if (transformed) context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.globalAlpha = 1;
     }
     function stop() {
