@@ -30,12 +30,30 @@ test('normal network/location rendering is byte-identical and preparing Network 
 const helpers=source.slice(source.indexOf('  function preloadNetworkIntent(e){'),source.indexOf("  document.addEventListener('click'",source.indexOf('  function preloadNetworkIntent(e){')));
 function intent(options={}){
  let resolve;const work=new Promise(r=>resolve=r),calls=[],frame={addEventListener(){},remove(){calls.push('remove');}},page={childNodes:options.cached?[frame]:[],querySelector:()=>frame},atlas={classList:{add:n=>calls.push(n)},insertAdjacentHTML:()=>calls.push('summary')};
- const ctx={active:options.active||'sensors',station:'a01',lang:'zh',sceneIntentGeneration:0,client:{mobile:!!options.mobile},scenePreparations:new WeakMap(),presentation:null,document:{hidden:false,addEventListener(){},createElement:()=>({querySelector:()=>atlas})},window:{PointerEvent:function(){},navigator:{connection:{}},TerrainPreparation:{begin:()=>calls.push('worker')},ExpeditionPreload:()=>work,ExpeditionView:{prepare(_root,_view,draft){calls.push(draft?'fill':'peek');if(draft)page.childNodes=[frame];return page;}}},$:()=>({}),overview:()=>'<original-hero>',network:view=>'<original-'+view+'>',orbitalNetwork:()=>'<original-orbit>',networkSummary:()=>'<original-summary>',viewQuery:()=>null};vm.createContext(ctx);vm.runInContext(helpers,ctx);return {ctx,calls,page,frame,resolve,run(view='network'){ctx.prepareRouteIntent(view,'a01');}};
+ const ctx={active:options.active||'sensors',station:'a01',lang:'zh',sceneIntentGeneration:0,client:{mobile:!!options.mobile},scenePreparations:new WeakMap(),presentation:null,document:{hidden:false,addEventListener(){},createElement:()=>({querySelector:()=>atlas})},window:{PointerEvent:function(){},navigator:{connection:{}},TerrainPreparation:{begin:()=>calls.push('worker')},ExpeditionPreload:()=>work,ExpeditionView:{prepare(_root,_view,draft){calls.push(draft?'fill':'peek');if(draft)page.childNodes=[frame];return page;}}},$:()=>({}),overview:()=>'<original-hero>',network:view=>'<original-'+view+'>',orbitalNetwork:()=>'<original-orbit>',networkSummary:()=>'<original-summary>',viewQuery:()=>null};vm.createContext(ctx);vm.runInContext(helpers,ctx);return {ctx,calls,page,frame,resolve,run(view='network',explicit=false){ctx.prepareRouteIntent(view,'a01',explicit);}};
 }
 const flush=()=>new Promise(setImmediate);
 test('scene peer preparation waits for completed original assets and deduplicates an already populated peer',async()=>{
  const h=intent();h.run();assert.deepEqual(h.calls,[]);h.resolve([true,true]);await flush();assert.deepEqual(h.calls,['peek','orbital-atlas','summary','fill']);assert.ok(h.ctx.scenePreparations.has(h.frame));h.run();await flush();assert.equal(h.calls.filter(s=>s==='fill').length,1);
  const field=intent();field.run('dashboard');assert.deepEqual(field.calls,['worker']);field.resolve([true]);await flush();assert.equal(field.calls.filter(s=>s==='fill').length,1);
+});
+
+test('explicit desktop selection admits original scene recovery after a failed hint, without repeating frames',async()=>{
+ const h=intent();h.run();h.resolve([true,false,true,true]);await flush();assert.deepEqual(h.calls,[],'hover alone must not start failed-scene recovery');
+ h.run('network',true);await flush();assert.deepEqual(h.calls,['peek','orbital-atlas','summary','fill']);assert.ok(h.ctx.scenePreparations.has(h.frame));
+ for(let i=0;i<5;i++)h.run('network',true);await flush();assert.equal(h.calls.filter(s=>s==='fill').length,1,'one prepared frame retains the existing bounded script recovery');
+ const invalid=intent();invalid.run('network',true);invalid.resolve(undefined);await flush();assert.deepEqual(invalid.calls,[],'unavailable preload API retains ordinary navigation');
+ const mobile=intent({mobile:true});mobile.run('network',true);mobile.resolve([false]);await flush();assert.deepEqual(mobile.calls,[]);
+});
+
+test('focus and primary press permit scene recovery while hover retains successful-hint policy',async()=>{
+ for(const type of ['focusin','pointerdown','pointerover']){
+  const h=intent(),event={type,button:0,pointerType:'mouse',target:{closest:selector=>selector==='a[data-route]'?{dataset:{route:'network'}}:null}};
+  h.ctx.preloadNetworkIntent(event);h.resolve([false]);await flush();assert.equal(h.calls.includes('fill'),type!=='pointerover',type);
+ }
+ for(const change of [h=>h.ctx.document.hidden=true,h=>h.ctx.client.mobile=true,h=>h.ctx.window.navigator.connection.saveData=true,h=>h.ctx.window.navigator.connection.effectiveType='2g']){
+  const h=intent();h.run('network',true);change(h);h.resolve([false]);await flush();assert.deepEqual(h.calls,[]);
+ }
 });
 test('stale navigation, locale, station, visibility, page lifetime and changed connection cancel deferred preparation',async()=>{
  for(const change of [h=>h.ctx.active='download',h=>h.ctx.station='a02',h=>h.ctx.lang='en',h=>h.ctx.sceneIntentGeneration++,h=>h.ctx.document.hidden=true,h=>h.ctx.client.mobile=true,h=>h.ctx.window.navigator.connection.saveData=true,h=>h.ctx.window.navigator.connection.effectiveType='2g']){const h=intent();h.run();change(h);h.resolve([true]);await flush();assert.deepEqual(h.calls,[]);}
