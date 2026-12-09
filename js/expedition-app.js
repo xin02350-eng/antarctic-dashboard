@@ -478,7 +478,7 @@
     const a=e.target?.closest?.('a[data-route]');
     if(a&&['network','globe'].includes(a.dataset.route))window.ExpeditionPreload?.(a.dataset.route);
     if(a)presentation?.intent(a.dataset.route,a.dataset.node||station);
-    if(a)prepareRouteIntent(a.dataset.route,a.dataset.node||station);
+    if(a)prepareRouteIntent(a.dataset.route,a.dataset.node||station,['focusin','pointerdown'].includes(e.type));
     const b=e.target?.closest?.('button');if(b?.dataset.range&&b.dataset.range!=='100')presentation?.intent('telemetry');
     if(b?.dataset.device==='concept')prepareInstrumentIntent();
   }
@@ -510,12 +510,15 @@
     }catch(error){/* A failed speculative page must not consume the real selection. */}
     frame.remove();return true;
   }
-  function prepareRouteIntent(view,node){
+  function prepareRouteIntent(view,node,explicit=false){
     if(!['dashboard','network'].includes(view)||active===view||typeof window.ExpeditionView?.prepare!=='function'||client?.mobile||node!==station)return;
     const origin={active,station,lang,generation:sceneIntentGeneration};
     if(view==='dashboard')window.TerrainPreparation?.begin();
     try{Promise.resolve(window.ExpeditionPreload?.(view,true)).then(results=>{
-      if(!Array.isArray(results)||results.includes(false)||document.hidden||client?.mobile||active!==origin.active||station!==origin.station||lang!==origin.lang||sceneIntentGeneration!==origin.generation)return;
+      // A failed preload is not a failed scene. Explicit intent may prepare the
+      // original frame, whose ordered script recovery can retry transient errors.
+      // Hover alone still requires successful hints and never starts recovery.
+      if(!Array.isArray(results)||results.includes(false)&&!explicit||document.hidden||client?.mobile||active!==origin.active||station!==origin.station||lang!==origin.lang||sceneIntentGeneration!==origin.generation)return;
       const connection=window.navigator?.connection;if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))return;
       const page=window.ExpeditionView.prepare($('view'),view);if(!page||page.childNodes.length)return;
       const draft=document.createElement('div');draft.innerHTML=view==='dashboard'?overview():network('network');
