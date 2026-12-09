@@ -47,3 +47,11 @@ The earlier carrier-labelled HTTP probes and their incomplete-body limitations r
 493 automated tests pass, including explicit-intent failure recovery, hover behavior, mobile/save-data/2G/hidden gates, single peer reuse, source/output fingerprints and unchanged UI rendering. Geography, terrain source, runtime, home entry, local fonts and static-cache build checks pass.
 
 The original GitHub Pages origin remains the only entry. Application code can improve loading after delivery; it cannot repair a failed first-ever HTML connection before the code has arrived. No guarantee of every carrier, campus, computer or future visit is asserted. No server/domain purchase, network setting change, native user-browser interaction or replacement hosting entry was made in this round.
+
+## Published acceptance
+
+Feature commit `163b942b253aa1a23e46961dd3bdd2d25e5a3156` deployed successfully in Pages run `48299250030`, job `148286817960`; all workflow steps succeeded. Twelve public entry/runtime/manifest/cache-worker files matched their release counterparts after CRLF normalization. The published app URL is `assets/runtime/app.3f4bb211aa2f.js`; cache version is `034c99b4d30276ed2a0f`.
+
+A fresh isolated in-app browser visit to the original public URL loaded Mission with scene, full quality and branding all `ready`, displayed current latest-feed values and 16,780 records, switched to Network with Earth `ready` and `surfaceSource=precompiled`, and returned to Mission with full quality still `ready`. The Earth screenshot retained Nanjing and Northeast/Harbin geography. No console errors were collected in this final public visit. The temporary tab was closed; no native user-browser window was touched. This public acceptance is separate from, and does not override, the requested-CN attempt's limitations above.
+
+Additional same-computer complete GET checks returned HTTP 200 for Three (603,445 bytes), Earth WebP (595,394 bytes) and wind-carved snow WebP (2,149,220 bytes). These were full bodies, unlike the earlier independent image probes' 262,144-byte sampling; they remain single-computer observations rather than carrier coverage evidence.
