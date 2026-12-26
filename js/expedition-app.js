@@ -32,17 +32,18 @@
   const url=(view,node=station)=>'./expedition.html?view='+view+'&station='+node+clientQuery;
   const link=(view,text,cls='')=>`<a class="${cls}" href="${url(view)}" data-route="${view}">${text}</a>`;
   const pageNames={calendar:['观测日历','Observation calendar'],evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
-  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'||active==='sensors'&&fieldPause()?phaseStatus():''}</header>`;
+  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'||active==='sensors'&&range!=='all'&&fieldPause()?phaseStatus():''}</header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
   function fieldPause(){
     const phase=historyBook.currentTrial(station);
     return !!(phase&&status==='ready'&&rows.length&&rows[0].time.slice(0,10)==='2026-12-26'&&!client?.offline(station));
   }
+  function phaseCaption(phase){return localize(phase.label)+' · '+localize(phase.title);}
   function phaseStatus(){
     const phase=historyBook.currentTrial(station);
     if(!phase)return '';
     const paused=fieldPause()&&(['sensors','telemetry'].includes(active)||active==='dashboard'&&client?.mobile);
-    const text=localize(phase.label)+' · '+localize(phase.title)+(paused?t('，数据暂停更新',', updates paused'):'');
+    const text=phaseCaption(phase)+(paused?t('，数据暂停更新',', updates paused'):'');
     return `<a class="data-badge field-status" href="${url('evolution')}&amp;phase=${phase.id}" data-route="evolution" data-phase="${phase.id}"><i></i>${esc(text)}</a>`;
   }
   const badge=()=>status==='ready'&&rows.length&&!client?.offline(station)&&phaseStatus()||`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
@@ -357,8 +358,10 @@
     const extent=interval.length?date(interval[interval.length-1].time)+' — '+date(interval[0].time):'—';
     const periods=!client?.mobile&&interval.length?
       (window.ExpeditionCharts?.gapIntervals(prepareTimeline(interval).ordered)||[]).filter(gap=>gap.to||!fieldPause()):[];
-    const compactNotes=periods.length?`<aside id="signalGaps" class="period-notes"><strong>${t('缺测时段','Observation gaps')}</strong>
-      ${periods.map(gap=>`<time>${date(gap.from).slice(0,10)} — ${gap.to?date(gap.to).slice(0,10):t('至今','present')} · ${historyBook.gapReason(station,gap.from,gap.to,lang)}</time>`).join('')}</aside>`:'';
+    const pause=range==='all'&&fieldPause()?historyBook.currentTrial(station):null;
+    const pausedNote=pause?trialLink(pause,phaseCaption(pause)+t('，数据暂停更新',' · Updates paused')+' →'):'';
+    const compactNotes=periods.length||pause?`<aside id="signalGaps" class="period-notes"><strong>${t('缺测时段','Observation gaps')}</strong>
+      ${periods.map(gap=>`<time>${date(gap.from).slice(0,10)} — ${gap.to?date(gap.to).slice(0,10):t('至今','present')} · ${historyBook.gapReason(station,gap.from,gap.to,lang)}</time>`).join('')}${pausedNote}</aside>`:'';
     const compactChannels=client?.mobile?'':`<label class="variable-picker"><span>${t('观测变量','Variable')}</span>
       <select data-variable aria-label="${t('选择观测变量','Select observation variable')}">${defs.map(c=>`<option value="${c.key}" ${channel===c.key?'selected':''}>${c[lang]} · ${c.unit}</option>`).join('')}</select>
     </label>`;
@@ -914,6 +917,8 @@
         from:D.time(p.start+' 00:00:00'),to:p.end?D.time(p.end+' 00:00:00'):D.time(ordered[ordered.length-1].time),label:trialLabel(p),short:localize(p.label)
       }));
       config.options.plugins.polarOptics.station=station;
+      // Keep the milestone outside the time scale: it follows the last sample.
+      if(fieldPause())config.options.plugins.polarOptics.nextPhase=phaseCaption(historyBook.currentTrial(station));
     }
     if(pair){
       const samples=ordered.map(r=>D.valid(r[pair.key])?Number(r[pair.key]):null);
@@ -926,7 +931,7 @@
       label:item=>Number.isFinite(item.raw)?c[lang]+'   '+(c.key==='soc'?n(item.raw,2):item.raw)+(c.unit?' '+c.unit:''):''
     };
     if(timeAxis){
-      Object.assign(config.options.scales.x,{type:'linear',min:series.times[0],max:gaps.some(gap=>gap.to===null)?Date.now():series.times[series.times.length-1]});
+      Object.assign(config.options.scales.x,{type:'linear',min:series.times[0],max:!config.options.plugins.polarOptics.nextPhase&&gaps.some(gap=>gap.to===null)?Date.now():series.times[series.times.length-1]});
       const shortWindow=config.options.scales.x.max-series.times[0]<3*86400000;
       config.options.scales.x.ticks.callback=value=>shortWindow?timeLabel(value,true).slice(5):timeLabel(value);
       // Anchor ticks to the displayed time interval. Default epoch steps otherwise

@@ -2244,6 +2244,10 @@ html[data-paper=true] .range-control button[aria-pressed=true]:hover { backgroun
 }
 
 .period-notes { display:none; }
+.period-notes .revision-link { min-height:24px; font-size:inherit; color:inherit; font-weight:550; gap:6px; }
+.period-notes .revision-link .icon { width:16px; height:16px; }
+html[data-client=mobile] .period-notes:has(.revision-link) { display:flex; flex-wrap:wrap; gap:5px 14px; color:#d1defc; font-size:13px; }
+html[data-client=mobile] .period-notes strong { display:none; }
 @media (max-width:768px) {
   html[data-paper=true] .featured-chart.has-periods .chart-maintenance { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
   html[data-paper=true] .period-notes {
