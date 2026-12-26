@@ -161,7 +161,7 @@
       <a href="${chartUrl}" data-route="sensors" data-sensor="power" data-range="all" class="revision-link">${t('查看功率曲线','View power series')} →</a></header>
       <div class="trial-compose">
         <div class="trial-ledger">
-          <div class="trial-head"><span>${t('月份','Month')}</span><span>${t('同期试验','Trial')}</span><span>${t('有效样本','Samples')}</span><span>${t('功率中位数','Median power')}</span></div>
+          <div class="trial-head"><span>${t('时段','Period')}</span><span>${t('同期试验','Trial')}</span><span>${t('有效样本','Samples')}</span><span>${t('功率中位数','Median power')}</span></div>
           ${historyBook.periods.map(p=>{
             const summary=byPeriod.find(d=>d.id===p.id);
             return `<button type="button" class="trial-row" data-trial="${p.id}" aria-pressed="${highlight.id===p.id}">
@@ -300,7 +300,7 @@
   function periodRibbon(interval){
     if(station!=='a01'||client?.mobile||!interval.length)return '';
     const first=interval[interval.length-1].time,last=interval[0].time;
-    const shown=historyBook.periods.filter(p=>p.start<=last&&p.end>first);
+    const shown=historyBook.periods.filter(p=>p.start<=last&&(!p.end||p.end>first));
     if(!shown.length)return '';
     const compact=range==='all'&&shown.length>1;
     return `<div class="phase-guide"><span>${t('同期试验','Lab activity')}</span>${shown.map(p=>`<a class="period-anchor" aria-label="${localize(p.label)} · ${trialLabel(p)}" data-route="evolution" data-phase="${p.id}" href="${url('evolution')}&amp;phase=${p.id}"><time>${localize(p.label)}</time>${compact?'':trialLabel(p)}</a>`).join('')}</div>`;
@@ -523,27 +523,36 @@
     const from=start>windowStart?start:windowStart;
     const firstKey=from.toISOString().slice(0,10);
     const peak=Math.max(...days.filter(([day])=>day>=firstKey).map(([,count])=>count));
-    const activeDay=selectedDay&&selectedDay>=firstKey&&selectedDay<=last?selectedDay:last;
+    // Show a newly announced trial on the day after the last sample without
+    // creating a record, a full-day outage or a longer observation span.
+    const nextKey=new Date(+end+oneDay).toISOString().slice(0,10);
+    const nextTrial=historyBook.period(station,nextKey);
+    const showStart=nextTrial?.start===nextKey&&!nextTrial.end;
+    const calendarEnd=showStart?nextKey:last;
+    const lastCursor=+end+(showStart?oneDay:0);
+    const activeDay=selectedDay&&selectedDay>=firstKey&&selectedDay<=calendarEnd?selectedDay:calendarEnd;
     const short=iso=>iso.slice(5).replace('-','.');
     const gaps=[];
     let available=0,activeLabel='';
-    for(let cursor=+from;cursor<=+end;cursor+=oneDay){
+    for(let cursor=+from;cursor<=lastCursor;cursor+=oneDay){
       const day=new Date(cursor),iso=day.toISOString().slice(0,10),count=counts.get(iso)||0;
       const monthKey=iso.slice(0,7);
       if(!months.length||months[months.length-1].key!==monthKey){
         const mondayIndex=(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),1)).getUTCDay()+6)%7;
         const events=historyBook.milestones.filter(e=>e.station===station&&e.day.startsWith(monthKey)&&e.day<=last);
-        months.push({key:monthKey,cells:[],events,offset:mondayIndex+day.getUTCDate()-1});
+        months.push({key:monthKey,cells:[],phases:new Set(),events,offset:mondayIndex+day.getUTCDate()-1});
       }
       const group=months[months.length-1],bin=count?Math.ceil(4*count/peak):0;
       const phase=historyBook.period(station,iso),version=historyBook.lookup(station,iso);
       const event=group.events.find(e=>e.day===iso);
       const maintenance=!count&&historyBook.maintenanceDay(station,iso);
-      const kind=count?'':maintenance?'service':'interruption';
-      if(phase)group.phase=phase;
-      const notes=[iso,count+t(' 条记录',count===1?' record':' records')];
+      const pending=iso>last;
+      const kind=pending?'trial-start':count?'':maintenance?'service':'interruption';
+      if(phase)group.phases.add(phase);
+      const notes=[iso];
+      if(!pending)notes.push(count+t(' 条记录',count===1?' record':' records'));
       if(count)available++;
-      else{
+      else if(!pending){
         const reason=maintenance?localize(maintenance.reason):t('采集间断','Observation gap');
         const prev=gaps[gaps.length-1];
         if(prev&&prev.kind===kind&&prev.reason===reason&&prev.until===cursor){
@@ -556,19 +565,22 @@
       if(event)notes.push(localize(event.label),event.detail?localize(event.detail):'');
       const label=notes.filter(Boolean).join(' · ');
       if(iso===activeDay)activeLabel=label;
-      group.cells.push(`<button type="button" data-day="${iso}" class="day-count level-${bin}${kind?' '+kind:''}${event?' milestone':''}" aria-pressed="${iso===activeDay}" aria-label="${esc(label)}" title="${esc(label)}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
+      group.cells.push(`<button type="button" data-day="${iso}" class="day-count level-${bin}${kind?' '+kind:''}${event||phase?.start===iso&&phase.id==='field'?' milestone':''}" aria-pressed="${iso===activeDay}" aria-label="${esc(label)}" title="${esc(label)}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
     }
     const weekdays=lang==='zh'?['一','二','三','四','五','六','日']:['M','T','W','T','F','S','S'];
     const totalDays=1+Math.round((end-from)/oneDay);
     const monthCard=group=>{
-      const phase=group.phase;
-      const stage=phase?trialLink(phase,esc(trialLabel(phase))+' →'):'';
+      const phases=[...group.phases];
+      const stage=phases.map((p,i)=>{
+        const prefix=p.start.startsWith(group.key)&&(i>0||p.id==='field')?short(p.start)+' ':'';
+        return trialLink(p,prefix+esc(trialLabel(p))+' →');
+      });
       const entries=group.events.map(e=>`<div><time datetime="${e.day}">${short(e.day)}</time>${esc(localize(e.label))}</div>`).join('');
       const notes=historyBook.monthlyNotes.filter(e=>e.station===station&&e.month===group.key)
         .map(e=>`<div><span>${esc(localize(e.when))}</span>${esc(localize(e.label))}</div>`).join('');
       return `<div class="calendar-month"><h3>${group.key}</h3><div class="calendar-grid">
         ${weekdays.map(day=>`<span aria-hidden="true">${day}</span>`).join('')}${'<i aria-hidden="true"></i>'.repeat(group.offset)}${group.cells.join('')}
-      </div>${stage||entries||notes?`<div class="calendar-phase">${stage}${entries}${notes}</div>`:''}</div>`;
+      </div>${stage.length||entries||notes?`<div class="calendar-phase">${stage[0]||''}${entries}${notes}${stage.slice(1).join('')}</div>`:''}</div>`;
     };
     const gapList=gaps.map(gap=>{
       const span=short(gap.start)+(gap.end===gap.start?'':' – '+short(gap.end));
@@ -805,7 +817,7 @@
     }
     if(id==='signalChart'&&timeAxis&&range==='all'&&window.InstrumentHistory&&station==='a01'){
       config.options.plugins.polarOptics.periods=window.InstrumentHistory.periods.map(p=>({
-        from:D.time(p.start+' 00:00:00'),to:D.time(p.end+' 00:00:00'),label:trialLabel(p),short:localize(p.label)
+        from:D.time(p.start+' 00:00:00'),to:p.end?D.time(p.end+' 00:00:00'):D.time(ordered[ordered.length-1].time),label:trialLabel(p),short:localize(p.label)
       }));
       config.options.plugins.polarOptics.station=station;
     }

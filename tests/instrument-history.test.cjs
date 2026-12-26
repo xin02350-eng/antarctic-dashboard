@@ -42,9 +42,12 @@ test('station calendar partitions include the start, exclude the end and preserv
   ].map(([time,a])=>({time,v:10,a})).reverse();
   assert.deepEqual(book.summarize(rows,'a01').map(x=>[x.id,x.total,x.n,x.median,x.version]),[
     ['assembly',2,2,.2,null],['endurance',3,2,.06,null],
-    ['revision',0,0,null,null],['cycle',1,1,-.25,null]
+    ['revision',0,0,null,null],['cycle',1,1,-.25,null],['field',1,1,.1,null]
   ]);
   assert.equal(book.period('a01','2026-11-01').id,'revision');
+  assert.equal(book.period('a01','2026-12-26 23:59:59').id,'cycle');
+  assert.equal(book.period('a01','2026-12-27 00:00:00').id,'field');
+  assert.equal(book.period('a01','2026-12-27').prototype,undefined);
   assert.equal(book.period('a02','2026-11-01'),undefined);
   assert.deepEqual(book.summarize(rows,'a02'),[]);
 });

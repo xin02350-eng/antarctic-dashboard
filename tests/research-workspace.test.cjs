@@ -38,6 +38,19 @@ test('calendar explains every missing day without replacing the samples on eithe
   assert.equal((other.match(/day-count level-0 interruption/g)||[]).length,41);
   assert.match(other,/3 days/);assert.match(other,/38 days/);
 });
+test('field start appears before telemetry arrives without changing the sampling window',()=>{
+  const rows=D.normalize([record('2026-12-26 21:03:52',-30,1)]);
+  const html=calendar(rows,null);
+  assert.match(html,/1 \/ 1 天/);
+  assert.match(html,/2026-12-27 · 野外测试与硬件升级<\/output>/);
+  assert.match(html,/data-phase="field">12\.27 野外测试与硬件升级/);
+  assert.doesNotMatch(html,/采集间断|2026-12-27 · 0 条记录/);
+  assert.doesNotMatch(calendar(rows,null,'a02'),/野外测试/);
+  const updated=calendar(D.normalize([...rows,record('2026-12-27 10:00:00',0,1)]),null);
+  assert.match(updated,/2 \/ 2 天/);
+  assert.match(updated,/2026-12-27 · 1 条记录 · 野外测试与硬件升级/);
+  assert.doesNotMatch(updated,/trial-start/);
+});
 test('a backfill inside maintenance wins over an annotation and splits the displayed range',()=>{
   const rows=D.normalize(['2026-11-13','2026-11-16','2026-11-19'].map(day=>record(day+' 01:00:00',2,1)));
   const html=calendar(rows,'2026-11-16','a01','en');

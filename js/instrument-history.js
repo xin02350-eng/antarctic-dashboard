@@ -36,8 +36,10 @@
       detail:['9 月底至 10 月初测试光伏板。10 月 27 日的 163 条记录缺少电流读数，无法计算功率。','Solar panel tests ran from late September to early October. All 163 samples from 27 October lack current readings, so no power can be calculated for that day.']},
     {id:'revision',start:'2026-11-01',end:'2026-12-01',label:['11 月','Nov'],title:['电路修订','Circuit revision'],
       detail:['重新布置电路板上的元件。A01 本月没有观测记录。','The board layout changed. A01 recorded no observations this month.']},
-    {id:'cycle',prototype:'V0.3',start:'2026-12-01',end:'2027-01-01',label:['12 月','Dec'],title:['温度循环','Thermal cycling'],
-      detail:['12 月 5 日，A01 恢复采集。','A01 resumed sampling on 5 December.']}
+    {id:'cycle',prototype:'V0.3',start:'2026-12-01',end:'2026-12-27',label:['12.01–26','1–26 Dec'],title:['温度循环','Thermal cycling'],
+      detail:['12 月 5 日，A01 恢复采集。','A01 resumed sampling on 5 December.']},
+    {id:'field',start:'2026-12-27',end:null,label:['12.27 起','From 27 Dec'],title:['野外测试与硬件升级','Field testing and hardware upgrades'],
+      detail:['12 月 27 日起，监测装置进入野外测试阶段，同步开展硬件升级。','Field testing of the monitoring station began on 27 December, alongside hardware upgrades.']}
   ];
   // Only add a per-station attribution when the acquisition log identifies the
   // hardware and its actual effective dates. Test dates alone are insufficient.
