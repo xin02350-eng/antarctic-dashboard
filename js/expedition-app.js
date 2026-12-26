@@ -70,7 +70,7 @@
   }
   function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226zc" loading="eager"></iframe>`;}
   function earthScene(){return `<iframe class="earth-frame" title="${t('三维地球，可旋转与缩放','Interactive globe, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261226zf" loading="eager"></iframe>`;}
-  function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('测站地图','Station map')+' →','solid-link')}</div><small>${t('南京 → 哈尔滨 → 南极<br>路线示意，非实际部署','Nanjing → Harbin → Antarctica<br>Illustrative route, not deployment sites.')}</small></div>`;}
+  function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('测站地图','Station map')+' →','solid-link')}</div><small>${t('南京 → 哈尔滨 → 南极','Nanjing → Harbin → Antarctica')}</small></div>`;}
   // A compact trace of recent measured values. Missing observations and time
   // gaps break the line. The chart workspace owns the full interactive series.
   function trace(key){
