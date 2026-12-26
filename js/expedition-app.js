@@ -239,9 +239,11 @@
   function seriesChannels(){
     const defs=D.channels(station);
     defs.push({key:'power',zh:'估算功率',en:'Derived power',unit:'W',color:'#23586e'});
+    if(station==='a01'||rows.some(row=>D.valid(row.soc)))defs.push({key:'soc',zh:'电池电量',en:'Battery SOC',unit:'%',color:'#177e83'});
     return defs;
   }
   function sampleValue(row,key){
+    if(key==='soc')return D.chargeAt(rows,station,row);
     return key==='power'?historyBook.power(row):row?.[key];
   }
   function trialLabel(p){
@@ -271,8 +273,8 @@
   }
   function sensors() {
     const defs=seriesChannels();if(!defs.some(c=>c.key===channel))channel=defs[2].key;
-    const selected=defs.find(c=>c.key===channel),interval=visibleTrend(),stats=D.valueRange(channel==='power'?interval.map(r=>({power:historyBook.power(r)})):interval,channel);
-    const precision=key=>['v','power'].includes(key)?3:['wind','t','j','k','h'].includes(key)?2:1;
+    const selected=defs.find(c=>c.key===channel),interval=visibleTrend(),stats=D.valueRange(['soc','power'].includes(channel)?interval.map(r=>({[channel]:sampleValue(r,channel)})):interval,channel);
+    const precision=key=>['v','power'].includes(key)?3:['wind','t','j','k','h','soc'].includes(key)?2:1;
     const other=referenceFor(selected,defs);
     if(!other||other.key!==compareKey||status==='ready'&&!D.valueRange(interval,other.key).count)compareKey=null;
     const extent=interval.length?date(interval[interval.length-1].time)+' — '+date(interval[0].time):'—';
@@ -503,10 +505,10 @@
       <p class="method-note">${t('每组至少一项有读数，即计入该组。','A record counts toward a group if it contains at least one reading in that group.')}</p>
     </div>
     <aside class="energy-panel">
-      <div class="energy-ring" style="--charge:${s.soc??0}%"><div><strong>${s.soc??'—'}</strong><span>% SOC</span></div></div>
-      <h3>${s.soc===null?t('暂无电量数据','No battery data'):s.soc>=60?t('电量正常','Battery normal'):t('低电量','Low battery')}</h3>
+      ${s.soc==null?`<div class="energy-ring" style="--charge:0%"><div><strong>—</strong><span>% SOC</span></div></div>`:`<a class="energy-ring" style="--charge:${s.soc??0}%" href="${url('sensors')}&amp;sensor=soc&amp;range=all" data-route="sensors" data-sensor="soc" data-range="all" aria-label="${t('电池电量曲线','Battery SOC trend')} ${n(s.soc,2)}%">
+        <div><strong>${n(s.soc,2)}</strong><span>% SOC</span></div>
+      </a>`}
       ${s.voltage!=null?`<p>${n(s.voltage,3)} V</p>`:''}
-      ${s.soc!=null&&!D.valid(s.latest.soc)?`<small>${t('根据电压估算','Estimated from voltage')}</small>`:''}
     </aside></section>
     ${samplingCalendar(s)}
     <section class="chronology">
@@ -591,7 +593,7 @@
   function networkSummary(){
     const s=D.summary(rows,station),r=s.latest,c=D.channels(station);
     if(!s.total)return '';
-    return `<section class="network-summary">${metric(t('舱内温度','Cabin temperature'),n(r[c[0].key]),'°C')}${metric(t('系统电压','System voltage'),n(r.v,3),'V')}${metric(t('电量估算','Charge estimate'),s.soc??'—','%')}${metric(t('观测跨度','Observation span'),s.days??'—',t('天','days'))}<div class="network-trend"><span>${t('舱内温度 · 近 48 次','Cabin temperature · Last 48')}</span><div><canvas id="networkTrend" role="img" aria-label="${t('舱内温度趋势','Cabin temperature trend')}"></canvas></div></div></section>`;
+    return `<section class="network-summary">${metric(t('舱内温度','Cabin temperature'),n(r[c[0].key]),'°C')}${metric(t('系统电压','System voltage'),n(r.v,3),'V')}${metric('SOC',n(s.soc,2),'%')}${metric(t('观测跨度','Observation span'),s.days??'—',t('天','days'))}<div class="network-trend"><span>${t('舱内温度 · 近 48 次','Cabin temperature · Last 48')}</span><div><canvas id="networkTrend" role="img" aria-label="${t('舱内温度趋势','Cabin temperature trend')}"></canvas></div></div></section>`;
   }
   function render() {
     if(['dashboard','network','globe'].includes(active)||active==='hardware'&&deviceView==='concept')window.TerrainPreparation?.begin();
@@ -682,7 +684,7 @@
       if(previous.gapKey!==gapKey){existing.draw?.();previous.gapKey=gapKey;}
       return;
     }
-    const rawValues=ordered.map(r=>c.key==='power'?historyBook.power(r):D.valid(r[c.key])?Number(r[c.key]):null),rawLabels=preparedLabels||ordered.map(r=>String(r.time).slice(0,16));
+    const rawValues=ordered.map(r=>c.key==='soc'?D.chargeAt(rows,station,r):c.key==='power'?historyBook.power(r):D.valid(r[c.key])?Number(r[c.key]):null),rawLabels=preparedLabels||ordered.map(r=>String(r.time).slice(0,16));
     const series=maintenanceEnabled&&window.ExpeditionCharts?.gapSeries?window.ExpeditionCharts.gapSeries(ordered,rawValues,rawLabels):{data:rawValues,labels:rawLabels,spans:[]};
     const config={type:'line',plugins:window.ExpeditionCharts?[window.ExpeditionCharts.finish(mini)]:[],
       data:{labels:timeAxis?series.times:series.labels,datasets:[{
@@ -697,6 +699,11 @@
           y:{display:!mini,title:{display:!mini,text:axisValue},grid:{color:'#bbd4e610'},border:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:5}}}
       }
     };
+    if(c.key==='soc'){
+      config.data.datasets[0].spanGaps=false;
+      config.data.datasets[0].tension=0;
+      if(range==='all')Object.assign(config.options.scales.y,{min:0,max:100});
+    }
     if(id==='signalChart'&&timeAxis&&range==='all'&&window.InstrumentHistory&&station==='a01'){
       config.options.plugins.polarOptics.periods=window.InstrumentHistory.periods.map(p=>({
         from:D.time(p.start+' 00:00:00'),to:D.time(p.end+' 00:00:00'),label:trialLabel(p),short:localize(p.label)
@@ -711,7 +718,7 @@
     // Read the original numeric sample so tooltips retain precision and pair each
     // reading with its unit, including after switching to a linear time axis.
     config.options.plugins.tooltip.callbacks={
-      label:item=>Number.isFinite(item.raw)?c[lang]+'   '+item.raw+(c.unit?' '+c.unit:''):''
+      label:item=>Number.isFinite(item.raw)?c[lang]+'   '+(c.key==='soc'?n(item.raw,2):item.raw)+(c.unit?' '+c.unit:''):''
     };
     if(timeAxis){
       Object.assign(config.options.scales.x,{type:'linear',min:series.times[0],max:gaps.some(gap=>gap.to===null)?Date.now():series.times[series.times.length-1]});
@@ -819,7 +826,7 @@
       }
     }catch(e){if(request!==generation)return;localController?.abort();rows=[];status='error';refreshing=false;render();}
   }
-  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';if(active==='sensors'&&p.has('sensor')&&(D.channels(station).some(c=>c.key===p.get('sensor'))||p.get('sensor')==='power')){channel=p.get('sensor');range=['all','24h'].includes(p.get('range'))?p.get('range'):'100';}if(active==='evolution'&&p.has('phase')&&historyBook.periods.some(p1=>p1.id===p.get('phase')))activeTrial=p.get('phase');}
+  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';if(active==='sensors'&&p.has('sensor')&&(D.channels(station).some(c=>c.key===p.get('sensor'))||['power','soc'].includes(p.get('sensor')))){channel=p.get('sensor');range=['all','24h'].includes(p.get('range'))?p.get('range'):'100';}if(active==='evolution'&&p.has('phase')&&historyBook.periods.some(p1=>p1.id===p.get('phase')))activeTrial=p.get('phase');}
   function navigate(view,node=station,sensor,phase){
     if(view==='hardware'&&active!=='hardware')deviceView='photos';
     if(view!==active||node!==station)stationExpanded=false;

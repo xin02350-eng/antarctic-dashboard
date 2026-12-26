@@ -1609,7 +1609,13 @@ html[data-paper=true] .energy-ring>div {
   background:linear-gradient(150deg,#174560,#0a2438); border:3px solid #e8f2f5; box-shadow:none;
 }
 html[data-paper=true] .energy-ring:after { background:repeating-conic-gradient(#839bb0ab 0deg 1deg,transparent 1deg 6deg); }
-html[data-paper=true] .energy-ring strong { color:#fff; font:400 clamp(40px,3.8vw,67px)/1 var(--type); }
+html[data-paper=true] .energy-ring strong { color:#fff; font:450 clamp(32px,2.65vw,48px)/1.12 var(--type); }
+.energy-panel a.energy-ring { display:block; font-variant-numeric:tabular-nums; }
+.energy-panel a.energy-ring strong { white-space:nowrap; }
+html[data-client=mobile] .energy-panel a.energy-ring strong { font-size:28px; }
+html[data-paper=true] .energy-panel a.energy-ring:focus-visible { outline-offset:16px; }
+html[data-paper=true] .energy-panel a.energy-ring:hover { box-shadow:0 9px 25px -10px #0d637d85; }
+html[data-paper=true] .energy-panel .energy-ring+p { margin-top:0; font-size:16px; }
 html[data-paper=true] .energy-ring span { color:var(--ice); }
 html[data-paper=true] .energy-panel :is(p,small) { color:#425e70; }
 html[data-paper=true] .energy-panel h3,html[data-paper=true] .timeline h3 { color:#223f56; }

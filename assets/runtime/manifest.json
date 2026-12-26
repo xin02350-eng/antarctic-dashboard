@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.a33f451c9bb2.js",
-      "src": "./assets/runtime/app.a33f451c9bb2.js",
-      "url": "./assets/runtime/app.a33f451c9bb2.js",
-      "sha256": "a33f451c9bb2604fe3328e009cd0b80411278deb5490b2f0121bc94835db7b66",
-      "bytes": 181663,
-      "gzipBytes": 57983,
+      "file": "assets/runtime/app.172cf9b53c47.js",
+      "src": "./assets/runtime/app.172cf9b53c47.js",
+      "url": "./assets/runtime/app.172cf9b53c47.js",
+      "sha256": "172cf9b53c47093023944298f8abb8bf20b24ce8a45e0aa95d70edc481b9a739",
+      "bytes": 184972,
+      "gzipBytes": 58990,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -29,8 +29,8 @@
         },
         {
           "file": "js/expedition-data.js",
-          "sha256": "300788f3ed868b2795ecb0f760dd8be47415e1443b51085f2f77b5cbebeced78",
-          "bytes": 8361
+          "sha256": "3ca52ce8adfb235a900d66d4bc885a8ca0666353480b140905e74bfbc6ee38e5",
+          "bytes": 11975
         },
         {
           "file": "js/telemetry-access.js",
@@ -44,8 +44,8 @@
         },
         {
           "file": "js/observation-loader.js",
-          "sha256": "fed923b1da0a75374713ba5134a6f4b61b33154fc43aaad7c487367fe4c53ec3",
-          "bytes": 7069
+          "sha256": "bc2c7236df3fa4f43dc149fe106418e060e4a0444385ae450192b777ff301910",
+          "bytes": 7257
         },
         {
           "file": "js/scene-cache-registration.js",
@@ -64,8 +64,8 @@
         },
         {
           "file": "js/expedition-charts.js",
-          "sha256": "a777d741b4590c6016cedab0cef33f23944b0fdcf9d323a023d56c7ca7e5c263",
-          "bytes": 20879
+          "sha256": "142d5c34aae05e691caaf175824466a48b55215c4d9ca9e44a11211d9ff9fb31",
+          "bytes": 20907
         },
         {
           "file": "js/expedition-atmosphere.js",
@@ -94,8 +94,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "aeb9a3db6bff84503aac4d7fc409efe68c3952dfc762adad173956cda5e2a2e3",
-          "bytes": 93930
+          "sha256": "7440e95100b3eb71169171eed82f84439e3dc6cd7ad885414bb35740f9f8f3ae",
+          "bytes": 94456
         }
       ]
     },

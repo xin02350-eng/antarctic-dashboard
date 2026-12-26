@@ -2,8 +2,8 @@
 (function(root,factory){const api=factory(root.ExpeditionData);if(typeof module==='object'&&module.exports)module.exports=api;else root.ExpeditionCharts=api;})(typeof window==='undefined'?globalThis:window,function(D){
   'use strict';
   // Field screens and compact context charts sit on dark scene backgrounds.
-  const palette=Object.freeze({t:'#add9eb',j:'#add9eb',k:'#a4c6e0',h:'#a4c6e0',s:'#d6efff',l:'#d6efff',a:'#b6c9dd',v:'#aedacc',wind:'#9fcbe1',b:'#a5ccff',d:'#c3dbe8'});
-  const printInk=Object.freeze({t:'#116e80',j:'#156477',k:'#315d8c',h:'#315d8c',s:'#815628',l:'#815628',a:'#45568a',v:'#24618e',wind:'#526493',b:'#365574',d:'#475e73',power:'#146e62'});
+  const palette=Object.freeze({t:'#add9eb',j:'#add9eb',k:'#a4c6e0',h:'#a4c6e0',s:'#d6efff',l:'#d6efff',a:'#b6c9dd',v:'#aedacc',wind:'#9fcbe1',b:'#a5ccff',d:'#c3dbe8',soc:'#96dfdc'});
+  const printInk=Object.freeze({t:'#116e80',j:'#156477',k:'#315d8c',h:'#315d8c',s:'#815628',l:'#815628',a:'#45568a',v:'#24618e',wind:'#526493',b:'#365574',d:'#475e73',power:'#146e62',soc:'#177e83'});
   const typeface='"Polar Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   const gradients=new WeakMap(),resizeJobs=new WeakMap();
   const color=value=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:'#b8d2df';

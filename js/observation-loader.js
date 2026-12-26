@@ -45,6 +45,8 @@
       rows=D.normalize(payload.records);
       if(rows.length!==payload.records.length||String(rows[0]?.time||'')!==String(payload.summary.latest?.time||''))throw Error('Inconsistent observation feed');
       if(rows.length&&!Number.isFinite(D.time(payload.summary.first?.time)))throw Error('Invalid observation span');
+      // A short feed from before charge integration has no cumulative state.
+      if(station==='a01'&&D.needsChargeHistory?.(rows,payload.summary))throw Error('Missing charge history');
       D.attachSummary(rows,station,payload.summary);
     }else {await yieldWork();if(signal?.aborted)throw abortError();rows=D.normalize(payload);}
     const sourceRevision=snapshot?payload.sourceRevision:await revision;if(signal?.aborted)throw abortError();

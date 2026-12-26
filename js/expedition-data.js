@@ -21,7 +21,7 @@
     }
     return prepared.sort((a,b)=>b.timestamp-a.timestamp||b.row._order-a.row._order).map(item=>item.row);
   }
-  function attachSummary(rows,station,summary){snapshotSummaries.set(rows,{station,summary});return rows;}
+  function attachSummary(rows,station,summary){chargeCache.delete(rows);snapshotSummaries.set(rows,{station,summary});return rows;}
   function isSnapshot(rows){return snapshotSummaries.has(rows);}
   function channels(station) {
     const other = station !== 'a01';
@@ -38,14 +38,88 @@
       ['d', '风向', 'Wind direction', '°', '#d9c6a0']
     ].map(([key,zh,en,unit,color]) => ({key,zh,en,unit,color}));
   }
-  function voltageToSoc(value) {
-    if (!valid(value)) return null;
-    const thresholds = [[13.5,100],[13.4,99],[13.3,98],[13.1,97],[13,96],[12.9,95],[12.8,93],[12.7,91],[12.6,89],[12.5,87],[12.4,85],[12.3,83],[12.2,81],[12.1,79],[12,76],[11.9,74],[11.8,70],[11.7,68],[11.6,64],[11.5,60],[11.4,55],[11.3,49],[11.2,42],[11.1,33],[11,25],[10.9,17],[10.8,11],[10.7,6],[10.6,3],[10.5,2]];
-    return (thresholds.find(([v]) => Number(value) >= v) || [0,0])[1];
+  // A01, task-end alignment. 34.920402556944445 Ah is the integrated usable
+  // charge of the completed Aug–Oct run (not the 40 Ah nameplate rating).
+  // These windows select exactly its 15,079 samples; later backfills outside
+  // the reference run stay in the archive but are not additional tasks here.
+  const referenceWindows=[
+    ['2026-08-25 10:34:55','2026-09-01 21:14:37'],
+    ['2026-09-01 21:55:14','2026-09-02 10:35:53'],
+    ['2026-09-02 13:16:52','2026-09-21 22:30:47'],
+    ['2026-09-21 22:44:07','2026-10-08 21:55:26'],
+    ['2026-10-10 22:23:15','2026-10-21 04:31:24']
+  ];
+  const chargeModel='a01-ah-v1',capacity=34.920402556944445,sleepMA=18.005;
+  // December is a separate estimate, assuming full charge before the first
+  // logged task and no replenishment. Never integrate across the service gap.
+  const restart='2026-12-05 21:47:10';
+  const chargeCache=new WeakMap();
+  function reportedSoc(row){
+    const value=row?.soc;
+    return (typeof value==='number'||typeof value==='string'&&value.trim())&&
+      Number.isFinite(+value)&&+value>=0&&+value<=100?+value:null;
+  }
+  function taskSeconds(g){
+    if(g==='N')return 146;
+    if(g==null||g===''||g==='O'||g==='0'||g===0)return 26;
+    return null;
+  }
+  function integrate(rows,values,reference){
+    const first=reference?referenceWindows[0][0]:restart;
+    const last=reference?referenceWindows[referenceWindows.length-1][1]:null;
+    let previous=null,used=0,count=0;
+    for(let i=rows.length-1;i>=0;i--){
+      const row=rows[i],stamp=row.time.replace('T',' ');
+      if(stamp<first)continue;
+      if(last&&stamp>last)break;
+      if(reference&&!referenceWindows.some(([start,end])=>stamp>=start&&stamp<=end))continue;
+      if(previous===null&&stamp!==first)break;
+      // Wall-clock differences are independent of the viewer's time zone/DST.
+      const ms=Date.parse(stamp.replace(' ','T')+'Z');
+      const work=taskSeconds(row.g),ma=row.a;
+      if(!Number.isFinite(ms)||work===null||!valid(ma)||typeof ma==='boolean'||!String(ma).trim()||Number(ma)<0)break;
+      const elapsed=previous===null?work:(ms-previous)/1000;
+      if(elapsed<work||elapsed>4*86400)break;
+      used+=(Number(ma)*work+sleepMA*(elapsed-work))/3600000;
+      values[i]=Math.max(0,Math.min(100,100*(1-used/capacity)));
+      previous=ms;count++;
+    }
+    // Do not publish a different discharge as the validated historical run.
+    if(reference&&(count!==15079||Math.abs(used-capacity)>1e-7))values.fill(null);
+  }
+  function chargeSeries(rows,station){
+    const cached=chargeCache.get(rows);
+    if(cached?.station===station&&cached.length===rows.length)return cached;
+    const snapshot=snapshotSummaries.get(rows),values=new Array(rows.length).fill(null);
+    if(snapshot){
+      const feed=snapshot.summary;
+      if(snapshot.station===station&&station==='a01'&&feed.chargeModel===chargeModel&&
+         Array.isArray(feed.recentSoc)&&feed.recentSoc.length===rows.length){
+        feed.recentSoc.forEach((v,i)=>{if(Number.isFinite(v)&&v>=0&&v<=100)values[i]=v;});
+      }
+    }else if(station==='a01'&&rows.length){
+      if(rows[rows.length-1].time<=referenceWindows[0][0])integrate(rows,values,true);
+      if(rows[0].time>=restart)integrate(rows,values,false);
+    }
+    const byRow=new WeakMap();
+    rows.forEach((row,i)=>byRow.set(row,reportedSoc(row)??values[i]));
+    const result={station,length:rows.length,byRow};
+    chargeCache.set(rows,result);return result;
+  }
+  function chargeAt(rows,station,row){
+    return row?chargeSeries(rows,station).byRow.get(row)??null:null;
+  }
+  function needsChargeHistory(rows,summary){
+    return rows.length>0&&rows[0].time>=restart&&reportedSoc(rows[0])===null&&
+      (summary.chargeModel!==chargeModel||!Array.isArray(summary.recentSoc)||
+      summary.recentSoc.length!==rows.length||summary.recentSoc.some(x=>x!==null&&(!Number.isFinite(x)||x<0||x>100)));
+  }
+  function chargeFeed(rows,station){
+    return {chargeModel,recentSoc:rows.slice(0,100).map(row=>chargeAt(rows,station,row))};
   }
   function summary(rows, station, now = Date.now()) {
     const snapshot=snapshotSummaries.get(rows);
-    if(snapshot&&snapshot.station===station)return {...snapshot.summary,latest:rows[0]||{},days:rows.length?Math.max(1,Math.round((time(rows[0].time)-time(snapshot.summary.first.time))/86400000)):null,state:!rows.length?'empty':now-time(rows[0].time)>86400000?'historical':'updated'};
+    if(snapshot&&snapshot.station===station)return {...snapshot.summary,soc:chargeAt(rows,station,rows[0]),latest:rows[0]||{},days:rows.length?Math.max(1,Math.round((time(rows[0].time)-time(snapshot.summary.first.time))/86400000)):null,state:!rows.length?'empty':now-time(rows[0].time)>86400000?'historical':'updated'};
     const cached=summaryCache.get(rows)?.get(station);
     if(cached&&cached.total===rows.length)return {...cached,state:!rows.length?'empty':now-timestamp(rows[0])>86400000?'historical':'updated'};
     const latest = rows[0] || {}, first = rows[rows.length-1] || {};
@@ -54,7 +128,7 @@
     const voltageKey = ['v','voltage','batt','battery'].find(k => valid(battery[k]));
     const voltage = voltageKey ? Number(battery[voltageKey]) : null;
     const coverage = channels(station).map(c => ({...c, count:rows.filter(r=>valid(r[c.key])).length}));
-    const result={ latest, first, gps, voltage, soc:valid(battery.soc) ? Number(battery.soc) : voltageToSoc(voltage),
+    const result={ latest, first, gps, voltage, soc:chargeAt(rows,station,latest),
       total:rows.length, days:rows.length ? Math.max(1,Math.round((time(latest.time)-time(first.time))/86400000)) : null,
       state:!rows.length ? 'empty' : now-time(latest.time)>86400000 ? 'historical' : 'updated', coverage,
       channels:coverage.filter(c=>c.count).length+(gps?1:0),
@@ -105,5 +179,5 @@
     if (!['dashboard','location','network','sensors','telemetry','hardware','analysis','download','globe'].includes(view)) return null;
     return {view,station:/a02/.test(file)?'a02':/a03/.test(file)?'a03':'a01'};
   }
-  return {sources,valid,time,normalize,channels,summary,dailyCounts,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange,analysisGroups,groupCoverage};
+  return {sources,valid,time,normalize,channels,summary,dailyCounts,chargeAt,chargeFeed,needsChargeHistory,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange,analysisGroups,groupCoverage};
 });
