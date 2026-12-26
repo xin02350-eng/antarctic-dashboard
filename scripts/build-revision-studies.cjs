@@ -3,9 +3,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const file=path.resolve(__dirname,'../assets/hardware/revision-studies.svg');
 const original=fs.readFileSync(path.join(__dirname,'revision-pcb.svg'),'utf8').replace(/\r\n/g,'\n');
-const pcb=original.match(/<g id="pcb" class="diagram">[\s\S]*?\n<\/g>/)[0];
 const head=original.slice(0,original.indexOf('  <g id="via">'));
-const keep=original.slice(original.indexOf('  <g id="via"'),original.indexOf('</defs>'));
+const keep=original.slice(original.indexOf('  <g id="via"'),original.indexOf('  <g id="plate"'))+original.slice(original.indexOf('  <g id="sink"'),original.indexOf('</defs>'));
 const white='#c5ecfc', ice='#87c9e0',teal='#7be1ed',gold='#f8c177',dark='#061726';
 let Y=207, defs='',art='';
 const fmt=n=>+n.toFixed(2);
@@ -103,73 +102,130 @@ radio+=chip(93,2,22,35)+pole(119,-16,22,7.6,12)+pole(119,-16,34,4.6,73,'@alloy')
 radio+=jumper([-100,32,22],[-100,70,0],28,gold)+jumper([-80,32,22],[-80,70,0],25,'#306d8b');
 radio+=jumper([30,-32,22],[70,-32,22],28,teal)+jumper([10,-32,22],[90,-32,22],49,gold);
 radio+=jumper([100,32,22],[100,70,0],33,gold)+jumper([120,32,22],[120,70,0],38,'#347c9a');
-radio+=leader(249,164,-99,-99,-89)+leader(385,222,48,48,48);
+
+// V0.1: the wiring photograph shows a bench setup, not a single dev kit.
+// Fan out the probes in front of the breadboard so their connectors are visible.
+symbol('socket',rect(-6,-6,12,12,'#265e6a','#b2eff5',1)+dot(0,0,4.5,'@steel')+line('M-2 2L2-2',dark,1.3));
+function terminals(x,y,z,n){
+ return block(x,y,z+13,15,n*13,13,'base',1)+plane(x,y,z+13,repeat(n,i=>use('socket',0,(i-(n-1)/2)*13)));
+}
+function cable(d,color,w=2.8){
+ return line(d,'#021321',w+2)+line(d,color,w)+line(d,'#fff',.6,'opacity=".48" transform="translate(0 -.7)"');
+}
+const harness=['#71c6d1','#df9553','#8eabd9','#f7cc85'];
+radio+=terminals(-134,-17,0,4)+terminals(-135,42,0,2);
+radio+=plane(72,-53,1,repeat(5,i=>use('contact',i*10,0)));
+radio+=block(-58,-62,14,54,26,8,'base',2)+chip(-58,-62,14,16);
+radio+=plane(-58,-62,14,repeat(3,i=>use('smd',15,i*7-7)));
+radio+=jumper([-32,-32,22],[-42,-62,14],36,'#ffbd6a')+jumper([-60,-32,22],[-69,-62,14],42,'#82d2df');
+radio+=jumper([-134,-35,13],[-90,-32,22],34,'#6ad0de')+jumper([-134,-23,13],[-80,-32,22],49,'#fcaf67');
+radio+=jumper([40,32,22],[90,32,22],36,'#97b8de')+jumper([20,32,22],[80,32,22],46,'#e49e61');
+radio+=jumper([-40,32,22],[-50,70,0],32,teal)+jumper([-30,32,22],[-30,70,0],29,gold);
+radio='<g transform="translate(11 -19) scale(.94 .87)">'+radio+'</g>';
+Y=0;
+function benchItem(x,y,draw){return '<g transform="translate('+(x-260)+' '+y+')">'+draw+'</g>'}
+radio+=repeat(4,i=>cable('M'+(131+i*9)+' '+(156+i*3)+'C'+(69-i*6)+' '+(143+i*3)+' '+(19-i*5)+' '+(227+i*6)+' '+(92-i*3)+' '+(243+i*5)+'L'+(127+i*5)+' '+(252+i*3),harness[i]));
+radio+=cable('M356 188C446 245 499 171 466 115S370 72 394 54','#669cb9',4);
+radio+=benchItem(396,62,block(0,0,0,65,55,9,'black',6)+block(0,0,5,58,48,5,'pale',5)+plane(0,0,5,rect(-24,-19,48,38,'none','#33546b',4)+dot(0,0,10,'none','#254b64',1.6)+line('M0-15V15M-15 0H15','#254b64',1.5)));
+radio+=repeat(4,i=>cable('M'+(180+i*9)+' '+(174+i*4)+'C'+(138+i*6)+' 246 '+(250+i*4)+' '+(220+i*5)+' '+(254+i*3)+' '+(265+i*3),harness[3-i]));
+radio+=cable('M302 208C364 216 383 244 413 233Q482 211 407 269','#87aabf',4.5);
+radio+=benchItem(125,267,board(0,0,0,84,53)+chip(-8,-2,1,26)+terminals(25,0,1,3)+plane(-29,-10,0,use('passives'),.7));
+radio+=benchItem(250,290,block(0,0,0,79,56,8,'black',3)+block(0,0,21,77,55,20,'pale',3)+
+ plane(0,0,21,repeat(12,i=>rect(-33+i*5.6,-22,3,44,'#13364d','none',1))+rect(-35,-3,70,6,'@steel'))+
+ repeat(12,i=>stroke([[-32+i*5.5,27.5,4],[-32+i*5.5,27.5,17]],'#164058',2.5)));
+radio+=benchItem(396,279,block(0,0,0,77,65,6,'metal',10)+
+ plane(0,0,0,[-1,1].map(i=>[-1,1].map(j=>use('bolt',i*30,j*24)).join('')).join(''),.92)+
+ pole(0,0,0,32,14,'@alloy')+pole(0,0,14,29,7,'@whiteBody')+
+ pole(0,0,21,25,4,'@steel')+pole(0,0,25,19,4,'@glass')+
+ plane(0,0,29,dot(0,0,14,'#173d58',white)+dot(0,0,9,'#0c2139',ice)+dot(-3,-3,3.5,white),1.12));
+radio+=leader(263,115,-68,-68,-81)+leader(405,248,43,-43,42);
 study('radio',radio);
 
-// V0.2: a single module, exploded along the normal of the photovoltaic laminate.
-Y=246;
-let solar=block(0,0,0,300,176,16,'metal',4)+plane(0,0,0,
- rect(-145,-83,290,166,'@board','#173b53',3,2)+rect(-138,-76,276,152,'@plateau',ice,2)+
- repeat(6,i=>line('M-130 '+(-60+i*23)+'h260','#7099b6',1.5))+
- line('M-90-67V60H87V-67M-84-67V54H81V-67',gold,2.2));
-for(let x of [-140,140])for(let y of [-78,78])solar+=plane(x,y,0,use('bolt'),.7)+guides(x,y,116,0);
-solar+=block(0,0,58,290,166,5,'base',3);
-symbol('wafer',line('M-17-18H17L21-14V14L17 18H-17L-21 14V-14Z',ice,.9,'fill="url(#pvBlue)"')+
- line(repeat(10,i=>'M-19 '+(-13.5+3*i)+'h38'),'#769ebf',.65)+line('M-11-18v36M0-18v36M11-18v36','#add7f1',1.15));
-symbol('solarRow',repeat(6,i=>use('wafer',-115+i*46,0)));
-solar+=plane(0,0,58,repeat(4,i=>use('solarRow',0,-58.5+i*39))+
- line(repeat(6,i=>'M'+(-115+46*i)+'-76v152'),gold,1.35)+line('M-115-78h46m46 0h46m46 0h46M-69 78h46m46 0h46',gold,2));
-solar+=poly([[-150,88,115],[150,88,115],[150,88,111],[-150,88,111]],'#84cbdd','#c5f3ff',.9);
-solar+=poly([[150,88,115],[150,-88,115],[150,-88,111],[150,88,111]],'#497c93',ice,.9);
-solar+=plane(0,0,115,rect(-150,-88,300,176,'@glass','#e0faff',3,2)+rect(-145,-83,290,166,'none',ice,2,.8)+
- line('M-86-82l-50 110M-77-82l-62 134M88 82l53-117','#defaff',1.4,'opacity=".5"'));
-solar+=leader(136,97,-39,-39,-60)+leader(420,189,48,-48,28)+leader(175,283,-27,27,-81);
-study('solar','<g transform="translate(8 -4) scale(.97 .95)">'+solar+'</g>');
+// V0.2: one inclined, framed panel. All cell artwork lies on the same surface.
+symbol('wafer',line('M-16-19H16L20-15V15L16 19H-16L-20 15V-15Z','#a9c8e4',.9,'fill="url(#pvBlue)"')+
+ line(repeat(11,i=>'M-18 '+(-15+3*i)+'h36'),'#749fc1',.6)+
+ line('M-11-19v38M0-19v38M11-19v38','#c5ddef',1.15));
+symbol('solarRow',repeat(8,i=>use('wafer',-147+i*42,0)));
+const solar='<g transform="matrix(1.01 .32 -.45 .85 260 174)">'+
+ line('M-177 110H177L183 123H-171Z','#cbf0fc',1,'fill="url(#whiteSide)"')+
+ line('M177-110L183-97V123L177 110Z',ice,1,'fill="url(#front)"')+
+ rect(-177,-110,354,220,'@steel',white,1.5,2)+rect(-172,-105,344,210,'#0e2335','#4a728c',1,1.7)+
+ rect(-169,-101,338,202,'#82a0bd',white)+repeat(5,i=>use('solarRow',0,-80+40*i))+
+ line(repeat(8,i=>'M'+(-147+42*i)+'-99v198'),'#cfdeef',1.2)+
+ rect(-169,-101,338,202,'@glass','#8dbece',0,1.1)+
+ line('M-176-109l6 7M176-109l-6 7M-176 109l6-7M176 109l-6-7','#25405a',1.4)+
+ line('M-173 114h350','#abd4e6',1.4)+line('M-171 121h350','#35516a',2)+'</g>';
+study('solar',solar);
 
-// V0.4: a sectional battery cassette. One power-control board shares four standoffs.
-Y=241;
-let power=block(0,0,0,294,166,12,'metal',9)+block(0,0,3,282,154,3,'base',7);
-power+=block(0,-72,42,274,10,39,'base',2)+block(-134,0,42,10,145,39,'base',2);
-const cellAngle=Math.atan2(.39,.94),angle=fmt(cellAngle*180/Math.PI);
-// Cross-section normal to the long axis, projected end caps and rolled seams.
-function tubeEnd(x,cap){
- const ellipse=(a,b,f,s)=>'<ellipse rx="'+a+'" ry="'+b+'" fill="'+paint(f)+'" stroke="'+s+'" stroke-width="1"/>';
- return '<g transform="translate('+x+' 0)">'+ellipse(11,21,'@alloy',white)+ellipse(9.2,19,'#10293b','#315771')+ellipse(8,16,'@steel',ice)+
- (cap?ellipse(6,11,'#1c3548','#0a2234')+ellipse(3.8,7.5,'@brass',gold):ellipse(5,10,'@steel','#47657e'))+'</g>';
+// V0.3: March 2026 EasyEDA design, reduced to a unitless display grid.
+// Artwork and approximate component envelopes, not fabrication data.
+const layout=require('./revision-layout.json');
+Y=209;
+const traces=(pts,colour,width)=>line(pts.map(([x,y])=>'M'+x+' '+y+'h.1').join(''),colour,width);
+const holeCentres=layout.through.filter(([x,y])=>Math.abs(x)<109||Math.abs(y)<109);
+const screwHoles=repeat(4,i=>use('via',i%2?112:-112,i>1?112:-112));
+let pcb=block(0,0,-24,250,250,6,'base',12)+
+ plane(0,0,-24,line(layout.bottom,ice,1.25)+traces(holeCentres,gold,3)+screwHoles)+
+ repeat(4,i=>guides(i%2?112:-112,i>1?112:-112,7,-24))+
+ block(0,0,7,250,250,6,'pcb',12)+
+ plane(0,0,7,rect(-121,-121,242,242,'none','#79b6c9',10,.9)+line(layout.bottom,'#44708a',1.4)+
+ line(layout.top,'#8bd2de',1.15)+traces(layout.smd,'#e1a75e',2.35)+traces(layout.via,'#99dbeb',2.6)+
+ traces(holeCentres,gold,4.1)+traces(holeCentres,dark,1.8)+screwHoles);
+const socketStrip=(x,y,count,dir=1)=>block(x,y,14,dir===1?count*6.65:7,dir===1?7:count*6.65,7,'black')+
+ plane(x,y,14,'<g transform="rotate('+(dir===1?0:90)+')">'+repeat(count,i=>'<g transform="translate('+fmt((i-(count-1)/2)*6.65)+' 0) scale(.68)">'+use('contact')+'</g>')+'</g>');
+pcb+=terminals(-110,-69,7,2)+terminals(92,-4,7,10)+socketStrip(74,-103,6)+socketStrip(-50,1,4,0);
+for(const y of [-102,-58]){
+ pcb+=chip(-73,y,7,11)+block(-51,y,15,17,15,8,'black',2)+plane(-51,y,15,dot(0,0,5,'@brass',ice));
+ pcb+=plane(-69,y+12,7,use('passives')+use('passives',24,0),.62);
 }
-symbol('can',tubeEnd(0,false)+rect(0,-21,216,42,'@cellWall',white,0,.9)+
- line('M5-16H212M5 18H212','#5ca2c0',.9)+
- repeat(2,i=>'<g transform="translate('+(i?190:12)+' 0)">'+line('M0-21C14-20 14 20 0 21M4-21C18-20 18 20 4 21',ice,1.5)+'</g>')+
- line('M55-7h76m-76 4h50M55 6h32','#c8e8ed',1.1,'opacity=".75"')+line('M163-6v12m-6-6h12',white,2.2)+tubeEnd(216,true));
-for(let i=-1;i<=1;i++){
- power+=at(-108,i*49,28,'<g transform="rotate('+angle+') scale(.90 1)">'+use('can')+'</g>');
-}
-power+=block(0,72,17,272,8,14,'base',1);
-power+=plane(0,72,17,rect(-109,-1,218,2,'@brass'));
-for(let x of [-60,48]){
- power+=poly([[x-6,-68,47],[x+6,-68,47],[x+6,64,47],[x+6,69,41],[x+6,69,17],[x-6,69,17],[x-6,69,41],[x-6,64,47]],'@alloy',white,.9);
- power+=stroke([[x,-65,47],[x,65,47],[x,69,41],[x,69,17]],'#3e6a81',2);
-}
-for(let x of [-130,130])for(let y of [-70,70]){
- power+=pole(x,y,6,6,42,'@alloy')+pole(x,y,48,3.2,9)+guides(x,y,111,58);
-}
-power+=board(0,0,119,280,160);
-power+=plane(0,0,119,
- line('M-119-47h79l32 32h120M-117-41h74l33 32h122M-118-35h71l33 32h126M-118 49h57l34-34h136M-118 55h60l34-34h133M-118 61h64l34-34h129','#7ebed3',1.5)+
- use('vias',-107,-65)+use('vias',31,66)+repeat(9,i=>use('contact',18+i*10,-65))+
- use('passives',-70,2)+use('passives',57,30)+use('passives',-45,-51));
-power+=chip(-5,-1,119,60)+chip(-99,18,119,32)+chip(87,-27,119,31);
-for(let x of [-105,-79]){
- power+=pole(x,-32,119,10,24,'@alloy')+plane(x,-32,143,line('M-6 0H6M0-6V6','#2c4a61',1.6));
-}
-power+=block(92,26,135,52,43,16,'metal',3)+plane(92,26,135,use('sink'),.84);
-for(let x of [-93,-72,-51]){
- power+=block(x,58,134,20,22,15,'base',1)+plane(x,58,134,use('bolt'));
-}
-power+=leader(204,95,-50,-50,-91)+leader(348,159,57,-57,77)+leader(318,260,40,40,112);
-study('power',power);
+pcb+=plane(-87,10,7,rect(-12,-18,24,36,'none',white,2,.95)+repeat(4,i=>line('M-6 '+(i*6-9)+'h12',gold,2)));
+pcb+=chip(59,-59,7,13)+chip(49,7,7,18)+socketStrip(58,102,5,0)+socketStrip(98,102,5,0);
+pcb+=socketStrip(-36,114,15)+socketStrip(-36,56,15);
+pcb+=block(-36,85,22,97,63,6,'base',3)+plane(-36,85,22,
+ repeat(15,i=>dot(-46+i*6.62,-28,1.8,gold)+dot(-46+i*6.62,28,1.8,gold))+
+ line('M-42-19h15l6 6h25M-42-14h12l7 7H6M-42 16h15l7-7H6',ice));
+pcb+=chip(-32,84,22,31)+plane(-68,73,22,use('passives'),.8)+pole(1,85,22,5,9);
+pcb+=socketStrip(-28,-40,22,0)+socketStrip(32,-40,22,0);
+for(const x of [-28,32])for(const y of [-110,30])pcb+=guides(x,y,61,14);
+pcb+=block(2,-40,68,68,147,6,'base',3)+plane(2,-40,68,
+ repeat(22,i=>dot(-30,-70+i*6.66,2,gold)+dot(30,-70+i*6.66,2,gold))+
+ line('M-19-12v22l7 7v29M-15-12V7l8 8v33M18-11v22l-8 8v28M14-12V9l-8 8v30',teal,1.3)+
+ line('M-20-54H20V-59H-14V-64H18V-69H-19',gold,2.5)+use('passives',-17,18)+use('passives',19,18));
+pcb+=block(2,-71,76,43,42,8,'metal',3)+plane(2,-71,76,rect(-18,-17,36,34,'none','#496a84',3)+
+ line('M-13-7H9M-13-3H14M-13 7H6','#21425c',1.9))+chip(2,-38,68,16)+
+ block(2,26,77,23,17,9,'metal',2)+plane(2,26,77,line('M-8 5H8',dark,2));
+pcb+=leader(177,118,-62,-62,-60)+leader(372,228,74,-74,40)+leader(158,214,-62,62,-45);
+study('pcb',pcb);
 
-const result=head+keep+defs+'</defs>\n<use xlink:href="#frame"/>\n'+art+pcb+'\n</svg>\n';
+// V0.4: exploratory common backplane. Only the middle cartridge is withdrawn.
+Y=222;
+let power=block(0,0,-5,326,154,12,'metal',8)+board(0,0,0,319,147);
+power+=plane(0,0,0,repeat(4,i=>line('M-143 '+(i*5+39)+'h286',i===0?gold:ice,1.3)));
+for(const x of [-100,0,100]){
+ power+=block(x,0,3,92,117,3,'black',4)+plane(x,0,3,rect(-42,-54,84,108,'@plateau',ice,3)+
+ repeat(5,i=>line('M'+(-16+i*8)+'-40v81l8 8',ice,1)));
+ for(const y of [-38,38]){
+   power+=block(x,y,16,67,10,13,'black',1)+plane(x,y,16,repeat(10,i=>dot(-27+i*6,0,2.1,gold)+dot(-27+i*6,0,1,dark)));
+ }
+}
+function modulePlate(x,z){
+ let module=block(x,0,z-3,86,110,9,'metal',5)+board(x,0,z,84,108);
+ module+=plane(x,0,z,repeat(2,j=>use('vias',-32,j?44:-44))+
+ line('M-34-32h13l7 7v48l-8 8H-35M-33-27h10l5 5V20l-7 7h-9M34-22H22L14-14V18L26 30H34M34-16H23L18-11V15L25 23H35',ice,1.3));
+ return module;
+}
+power+=modulePlate(-100,32)+chip(-100,-2,32,38)+plane(-132,-17,32,use('passives'),.9);
+power+=block(-100,31,39,41,11,7,'metal',2);
+power+=modulePlate(100,32)+block(100,-6,43,48,48,11,'metal',3)+plane(100,-6,43,use('sink'),.82);
+power+=plane(100,29,32,line('M-26 7V-7h9V4h9V-7h9V4h9V-7h9V4h9',gold,2.6));
+for(const x of [-33,33])for(const y of [-44,44])power+=guides(x,y,115,5);
+for(const y of [-38,38])for(let i=0;i<10;i++)power+=pole(-27+i*6,y,98,1.4,18);
+power+=modulePlate(0,128)+chip(0,0,128,33);
+power+=terminals(-30,0,128,3)+plane(30,-16,128,use('passives'),.88);
+power+=plane(0,34,128,repeat(6,i=>dot(-20+i*8,0,2.4,gold)));
+power+=line('M356 127V50M348 59l8-9 8 9',teal,2.4)+line('M377 50V127M369 118l8 9 8-9',gold,2.4);
+study('modular',power);
+const result=head+keep+defs+'</defs>\n<use xlink:href="#frame"/>\n'+art+'\n</svg>\n';
 if(process.argv.includes('--check')){
  if(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')!==result)throw Error('Prototype diagrams are out of date');
 }else fs.writeFileSync(file,result);

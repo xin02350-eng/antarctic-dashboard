@@ -115,13 +115,23 @@
     return link('evolution',label+' →','revision-link '+cls);
   }
   function revisionDetail(version){
-    const drawings=['radio','solar','pcb','power'];
-    const events=version.events.length?`<ol class="revision-notes">${version.events.map(([stamp,title,detail])=>`
+    const drawings=['radio','solar','pcb','modular'];
+    const illustration=[
+      t('面包板与外接传感器','Breadboard and sensors'),
+      t('光伏板','Solar panel'),
+      t('PCB 布局示意','PCB layout'),
+      t('模块更换构想','Module exchange concept')
+    ][activeVersion];
+    const features=version.events.filter(([stamp])=>stamp.length===2);
+    const timeline=version.events.filter(([stamp])=>stamp.length!==2);
+    const overview=features.length?`<div class="revision-features">${features.map(([num,name,description])=>
+      `<div><strong><span>${num}</span>${localize(name)}</strong><p>${localize(description)}</p></div>`).join('')}</div>`:'';
+    const events=timeline.length?`<ol class="revision-notes">${timeline.map(([stamp,title,detail])=>`
       <li><div><span>${stamp}</span><strong>${localize(title)}</strong></div><p>${localize(detail)}</p></li>`).join('')}</ol>`:'';
-    return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${events}</div>
+    return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${overview}${events}</div>
       <figure class="revision-study">
-        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=3#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
-        <figcaption>${version.id} &nbsp; / &nbsp; ${t('原理示意','Concept illustration')}</figcaption>
+        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=5#${drawings[activeVersion]}" alt="${localize(version.name)} · ${illustration}">
+        <figcaption>${version.id} &nbsp; / &nbsp; ${illustration}</figcaption>
       </figure>`;
   }
   function versionRail(){

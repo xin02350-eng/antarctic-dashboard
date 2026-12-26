@@ -12,7 +12,7 @@ function generate(directory=root,{navigationTimeout=1000}={}){
       if(!searches.has(file))searches.set(file,new Set(['']));searches.get(file).add(url.search);
     }
   }
-  searches.set('assets/hardware/revision-studies.svg',new Set(['','?v=3']));
+  searches.set('assets/hardware/revision-studies.svg',new Set(['','?v=5']));
   const files=['index.html','dashboard.html','network.html','expedition.html','field-frame.html','globe-frame.html',
     'js/expedition-client.js','css/expedition-studio.css','css/expedition-actions.css','css/expedition-mobile.css',
     'css/field-finish.css','css/earth-frame.css','assets/three.min.js','assets/chart.umd.min.js',

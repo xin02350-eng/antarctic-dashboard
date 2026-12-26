@@ -9,11 +9,10 @@
 })(typeof window==='undefined'?globalThis:window,function(){
   'use strict';
   // The project chronology dates development work, not station deployments.
-  // July's photos are explicitly captioned V0.3. The V0.4 design brief also
-  // discusses radio sleep and fault isolation, but gives no changeover date.
+  // V0.4 is an exploratory concept, not a deployed revision.
   const versions=[
-    {id:'V0.1',date:['原理验证','Proof of concept'],name:['基础原型','First prototype'],
-      text:['在面包板上搭建采集与通信电路，验证传感器读数能否通过 LoRa 发回接收端。','The breadboard prototype tested sensor acquisition and LoRa transmission to a receiver.'],
+    {id:'V0.1',date:['原理验证','Proof of concept'],name:['面包板原型','Breadboard'],
+      text:['将温湿度、太阳辐射和电源监测接入面包板，由主控采集数据，通过 LoRa 回传。','The breadboard combined temperature, humidity, solar irradiance and power measurements with LoRa transmission.'],
       events:[['01',['采集','Acquisition'],['逐路检查传感器供电、接线与读数。','Check power, wiring and readings for each sensor.']],
               ['02',['回传','Radio link'],['对照发送与接收的数据包，核对各通道读数。','Compare transmitted and received packets for each channel.']]]},
     {id:'V0.2',date:['2025.12.19','19 Dec 2025'],name:['光伏自供电','Solar supply'],
@@ -21,15 +20,17 @@
       events:[['2025.12.19',['实验室测试','Lab test'],['实验室内连续运行 72 小时，检查供电和数据回传。','A 72-hour laboratory run checked power delivery and data transmission.']],
               ['2026.02.05',['定位与休眠','GPS and sleep'],['加装 GPS，每 20 分钟采样一次，其余时间休眠。','The GPS-equipped unit slept between samples taken every 20 minutes.']]]},
     {id:'V0.3',date:['2026.03.26','26 Mar 2026'],name:['PCB 集成','PCB integration'],
-      text:['用印制电路板替代面包板。LoRa 无线模块与主控分开供电，加装稳压电容。整机在实验室连续测试 72 小时。','A printed circuit board replaced the breadboard. The LoRa radio and controller used separate power supplies with stabilizing capacitors. The system ran for 72 hours in the laboratory.'],
-      events:[['2026.07.12',['电路改进','Circuit update'],['加装耐低温电池与外壳。无线模块随主控休眠，各路传感器可独立隔离故障。','Cold-rated cells and housing were added. The RA-08 sleeps with the controller. A sensor fault can be isolated.']],
+      text:['PCB 取代面包板，LoRa 与主控独立供电。整机在实验室连续测试 72 小时。','The PCB replaced the breadboard and separated the LoRa and controller power supplies. The system ran for 72 hours in the laboratory.'],
+      events:[['01',['低温供电','Cold operation'],['选用钛酸锂电池，支持低温充电。','Lithium titanate cells support charging at low temperatures.']],
+              ['02',['数据补发','Retransmission'],['断联时保存数据，恢复通信后补发。','The station stores readings during outages and resends them when the link returns.']],
+              ['2026.07.12',['电路改进','Circuit update'],['加装外壳和稳压电容，无线模块随主控休眠，传感器故障可独立隔离。','Added a housing and stabilizing capacitors, coordinated radio sleep and isolated sensor faults.']],
               ['2026.07.20',['低温试验','Cold testing'],['主控、通信模块与传感器在 −30 °C 下连续测试一周。','Controller, radio and sensors were tested at −30 °C for one week.']],
               ['2026.08–10',['整机长测','Endurance'],['PCB 原型运行跨度 56.75 天，定期检查电池、传感器和接收日志。','The PCB run spanned 56.75 days, with regular checks of the battery, sensors and receiver logs.']],
               ['2026.12',['温度循环','Thermal cycling'],['反复降温、回温，观察材料的变化。','The team cooled and warmed the prototype repeatedly to check for changes in its materials.']]]},
-    {id:'V0.4',date:['设计方案','Design stage'],name:['低功耗协同','Power management'],
-      text:['计划让主控按采集任务切换外设供电，降低休眠期间的耗电。','The proposed controller switches peripheral power by task to reduce sleep current.'],
-      events:[['01',['低温供电','Cold operation'],['选用钛酸锂电池，支持低温充电。','The design specifies lithium titanate cells for charging in the cold.']],
-              ['02',['数据补发','Retransmission'],['断联时保存数据，恢复通信后补发。','Store unsent observations locally and retry when the link recovers.']]]}
+    {id:'V0.4',date:['探索中','Exploratory'],name:['模块化设计','Modular design'],
+      text:['探索将供电、采集、通信等功能分别做成独立模块，便于单独更换和升级。','We are exploring separate, replaceable modules for power, sensing and communications.'],
+      events:[['01',['功能拆分','Function split'],['一个模块承担一项功能，分别调试和验证。','Each module would handle one function and could be tested independently.']],
+              ['02',['独立更换','Replacement'],['目标是只更换需要维修的模块，保留其余部件。','The goal is to replace only the affected module and keep the rest of the system in place.']]]}
   ];
   // e5b1462ef:data.json, archived j (outside temperature). Day, packets, valid readings, min, max.
   const benchDays=[

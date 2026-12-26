@@ -15,6 +15,19 @@ test('archived breadboard temperatures and PCB discharge use separate intervals'
   assert.equal(((ms(run[0])-ms(run.at(-1)))/86400000).toFixed(2),'56.75');
   assert.equal(Math.min(...run.map(r=>r.t).filter(Number.isFinite)),-31.3);
 });
+test('V0.3 has cold charging and store-and-forward, V0.4 remains a modular concept',()=>{
+  const [,,pcb,modular]=book.versions;
+  assert.deepEqual(pcb.events.slice(0,2).map(e=>e[1][0]),['低温供电','数据补发']);
+  assert.match(pcb.events[0][2][0],/钛酸锂/);
+  assert.match(pcb.events[1][2][0],/恢复通信后补发/);
+  assert.equal(modular.date[0],'探索中');
+  assert.equal(modular.name[0],'模块化设计');
+  assert.doesNotMatch(JSON.stringify(modular),/钛酸锂|数据补发/);
+  assert.equal(book.periods.some(p=>p.prototype==='V0.4'),false);
+});
+test('the four prototype studies rebuild from the illustration sources',()=>{
+  require('node:child_process').execFileSync(process.execPath,[require.resolve('../scripts/build-revision-studies.cjs'),'--check']);
+});
 test('daily low trace skips missing days and preserves zeroes and isolated points',()=>{
   const vm=require('node:vm'),source=require('node:fs').readFileSync(require.resolve('../js/expedition-app.js'),'utf8');
   const ctx=vm.createContext({date:String,n:(x,d)=>x.toFixed(d),t:zh=>zh});
