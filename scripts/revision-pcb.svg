@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="360" viewBox="0 0 520 360" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<style>
+  .diagram {display:none}
+  .diagram:target {display:inline}
+</style>
+<defs>
+  <linearGradient id="board" x2=".9" y2=".8"><stop stop-color="#275570"/><stop offset=".52" stop-color="#153c57"/><stop offset="1" stop-color="#0a253b"/></linearGradient>
+  <linearGradient id="titanium" x2="1" y2=".45"><stop stop-color="#688fa7"/><stop offset=".24" stop-color="#e0f7ff"/><stop offset=".58" stop-color="#87abbf"/><stop offset="1" stop-color="#3d667e"/></linearGradient>
+  <linearGradient id="silicon" x2=".5" y2="1"><stop stop-color="#254259"/><stop offset=".63" stop-color="#0c2435"/><stop offset="1" stop-color="#071626"/></linearGradient>
+  <linearGradient id="glass" x2=".65" y2="1"><stop stop-color="#90e7ff" stop-opacity=".48"/><stop offset=".45" stop-color="#57bce4" stop-opacity=".08"/><stop offset=".453" stop-color="#18354d" stop-opacity=".32"/><stop offset="1" stop-color="#52d6f0" stop-opacity=".19"/></linearGradient>
+  <g id="via"><circle r="5.5" fill="#081e2c" stroke="#e3b478" stroke-width="3"/><circle r="9" stroke="#c0dfeb" stroke-width=".6"/></g>
+  <g id="plate">
+    <path d="M-140-90H140L150-80V80L140 90H-140L-150 80V-80Z" fill="url(#board)" stroke="#bce8f5" stroke-width="1.5"/>
+    <path d="M-137-84H137L144-77V77L137 84H-137L-144 77V-77Z" stroke="#6ba9c1"/>
+    <use xlink:href="#via" x="-130" y="-70"/><use xlink:href="#via" x="130" y="-70"/><use xlink:href="#via" x="-130" y="70"/><use xlink:href="#via" x="130" y="70"/>
+    <path d="M-118-54H-88L-76-42H-20M-118-49H-90L-78-37H-20M-110 12H-86L-60 38H-12M-106 9H-83L-59 33H-10M126-42H68L58-32H40M126-37H70L60-27H40M100 23H83L66 6H35M108 28H80L63 11H38M-96-8H-76L-47 21H0M-97-14H-73L-45 14H7M-99-20H-71L-43 8H0M96-29V-4L123 23V51M102-29V-6L129 21V51" stroke="#8ac4d3" stroke-width="1.4"/>
+    <path d="M-95 -72v.5M-95 72v.5M-85 -72v.5M-85 72v.5M-75 -72v.5M-75 72v.5M-65 -72v.5M-65 72v.5M-55 -72v.5M-55 72v.5M-45 -72v.5M-45 72v.5M-35 -72v.5M-35 72v.5M-25 -72v.5M-25 72v.5M-15 -72v.5M-15 72v.5M-5 -72v.5M-5 72v.5M5 -72v.5M5 72v.5M15 -72v.5M15 72v.5M25 -72v.5M25 72v.5M35 -72v.5M35 72v.5M45 -72v.5M45 72v.5M55 -72v.5M55 72v.5M65 -72v.5M65 72v.5M75 -72v.5M75 72v.5M85 -72v.5M85 72v.5M95 -72v.5M95 72v.5" stroke="#edc28b" stroke-width="4"/>
+  </g>
+  <g id="stack">
+    <use xlink:href="#plate" transform="translate(260 243) matrix(.94 .39 -.84 .5 0 0)"/>
+    <use xlink:href="#plate" transform="translate(260 235) matrix(.94 .39 -.84 .5 0 0)"/>
+  </g>
+  <g id="ic">
+    <path d="M-49-49H49V49H-49Z" stroke="#aecddb" fill="#0c2131"/>
+    <path d="M-42 -49v-10M-42 49v10M-49 -42h-10M49 -42h10M-35 -49v-10M-35 49v10M-49 -35h-10M49 -35h10M-28 -49v-10M-28 49v10M-49 -28h-10M49 -28h10M-21 -49v-10M-21 49v10M-49 -21h-10M49 -21h10M-14 -49v-10M-14 49v10M-49 -14h-10M49 -14h10M-7 -49v-10M-7 49v10M-49 -7h-10M49 -7h10M0 -49v-10M0 49v10M-49 0h-10M49 0h10M7 -49v-10M7 49v10M-49 7h-10M49 7h10M14 -49v-10M14 49v10M-49 14h-10M49 14h10M21 -49v-10M21 49v10M-49 21h-10M49 21h10M28 -49v-10M28 49v10M-49 28h-10M49 28h10M35 -49v-10M35 49v10M-49 35h-10M49 35h10M42 -49v-10M42 49v10M-49 42h-10M49 42h10" stroke="#e7b678" stroke-width="3.6"/>
+    <rect x="-46" y="-46" width="92" height="92" rx="3" fill="url(#silicon)" stroke="#b7dfea" stroke-width="1.2"/>
+    <path d="M-36-36H36V36H-36Z" stroke="#5a8799"/>
+    <circle cx="-39" cy="-39" r="2" fill="#c0e8ed"/>
+    <path d="M-19 10V-5L-12-12H20M-19 17H5L18 4V-5M-11 7L-3-3H11" stroke="#95dbe4" stroke-width="2.3"/>
+  </g>
+  <g id="sink">
+    <rect x="-29" y="-26" width="58" height="52" rx="3" fill="url(#titanium)" stroke="#e2f9ff"/>
+    <path d="M-24 -21v42M-18 -21v42M-12 -21v42M-6 -21v42M0 -21v42M6 -21v42M12 -21v42M18 -21v42M24 -21v42" stroke="#1c475f" stroke-width="2.5"/>
+  </g>
+  <g id="frame">
+    <path d="M20 34H500M20 324H500M60 10V350M460 10V350" stroke="#92c2d6" opacity=".27" stroke-width=".7" stroke-dasharray="3 5"/>
+    <path d="M53 34H67M60 27V41M453 34H467M460 27V41M53 324H67M60 317V331M453 324H467M460 317V331" stroke="#abcad9"/>
+  </g>
+</defs>
+<use xlink:href="#frame"/>
+<g id="pcb" class="diagram">
+  <use xlink:href="#stack"/>
+  <g stroke="#9be3ec" opacity=".7" stroke-dasharray="4 5">
+    <path d="M79 219V159M323 149V89M197 321V261M441 251V191M260 238V88"/>
+  </g>
+  <use xlink:href="#plate" transform="translate(260 181) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#plate" transform="translate(260 175) matrix(.94 .39 -.84 .5 0 0)"/>
+  <g stroke="#d8b380" stroke-dasharray="3 4"><path d="M168 180V99M351 170V89M266 219V138M254 131V50"/></g>
+  <use xlink:href="#sink" transform="translate(169 132) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#sink" transform="translate(346 209) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#ic" transform="translate(260 107) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#ic" transform="translate(260 95) matrix(.94 .39 -.84 .5 0 0)"/>
+  <path d="M306 89H349L388 50H444M419 237H479" stroke="#9acbdf"/>
+  <g fill="#efbb75"><circle cx="306" cy="89" r="3"/><circle cx="444" cy="50" r="2"/><circle cx="419" cy="237" r="3"/><circle cx="479" cy="237" r="2"/></g>
+</g>
+</svg>

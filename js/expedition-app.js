@@ -120,7 +120,7 @@
       <li><div><span>${stamp}</span><strong>${localize(title)}</strong></div><p>${localize(detail)}</p></li>`).join('')}</ol>`:'';
     return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${events}</div>
       <figure class="revision-study">
-        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=2#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
+        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=3#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
         <figcaption>${version.id} &nbsp; / &nbsp; ${t('原理示意','Concept illustration')}</figcaption>
       </figure>`;
   }
