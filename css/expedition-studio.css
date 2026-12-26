@@ -2622,6 +2622,18 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
     --deep-shadow:0 1px 0 #224a62c4,0 5px 8px -4px #183d5a61,0 22px 32px -20px #0c3b5c73;
     --polar-shine:linear-gradient(122deg,#ecffff29 0%,#d6fbff08 17%,transparent 28% 60%,#d4fdff0f 70%,transparent 76%),
       radial-gradient(ellipse at 87% -20%,#99efff30,transparent 55%);
+    --satin:url("../assets/polar/brushed-alloy.svg") 0 0/205px 115px;
+    --lacquer:linear-gradient(126deg,#fff9,transparent 25% 54%,#ffffff80 54.3%,#fff1 72%,transparent 82%),
+      linear-gradient(173deg,#fbfdff,#ebf4f8 53%,#d5e6ef);
+    --alloy:linear-gradient(#edf6fbe8,#dfedf4ed),var(--satin),#b6cddc;
+    --facet:inset 0 1px 0 #fff,inset 1px 0 0 #ffffffdb,inset -1px 0 0 #f9feff9c,
+      inset 0 -1px 0 #a0bac9,inset 0 -3px 0 #f4fcffba,inset 0 -6px 10px -5px #4d7b9a42;
+    --lift:0 1px 0 #f3fbff,0 2px 0 #8ca9ba,0 4px 5px -2px #1e445c38,0 14px 23px -13px #16446561;
+    --key-edge:inset 0 1px 0 #fff,inset 0 -1px 0 #b0c6d2,0 1px 0 #f4fcff,0 2px 0 #829fae,0 4px 7px -3px #163d5559;
+    --recess:inset 0 1px 0 #54748870,inset 0 3px 6px -3px #1a425866,0 1px 0 #fff;
+    --etch:linear-gradient(90deg,#7395a65e 1px,#ffffffc2 1px 2px,transparent 2px) left center/100% 75% no-repeat;
+    --polar-grid:linear-gradient(#6495af12 1px,transparent 1px) 0 0/18px 18px,
+      linear-gradient(90deg,#6495af12 1px,transparent 1px) 0 0/18px 18px;
     --rime:url("../assets/polar/rime-edge.svg");
   }
   html[data-paper=true] body:not([data-view=dashboard]) {
@@ -2710,14 +2722,11 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
     background:linear-gradient(115deg,#94d9df,#c0f3f1 55%,#84cbd5);
     box-shadow:inset 3px 0 0 #4aaeb8,inset 0 1px 0 #ecffff,0 2px 5px #00182e4a;
   }
-  html[data-paper=true] .table-scroll,html[data-paper=true] .power-comparison table {
-    box-shadow:var(--ice-lip),var(--ice-shadow); border-radius:10px;
-  }
-  html[data-paper=true] .table-scroll table thead th,html[data-paper=true] .trial-head {
+  html[data-paper=true] .trial-head {
     background:linear-gradient(175deg,#204b64,#0e3048); box-shadow:inset 0 1px 0 #c4f6ffad;
   }
   html[data-paper=true] body[data-view=dashboard] .hero-field-notes {
-    background:linear-gradient(116deg,#d9edf6,#ffffff 50%,#e6f6fc 80%,#c7e3ef);
+    background:linear-gradient(116deg,#c4deea,#d8e7ef 50%,#e5f2f8 80%,#adc9d7);
     box-shadow:var(--ice-lip),var(--ice-shadow); border-radius:var(--ice-radius);
   }
   html[data-paper=true] .field-strip .strip-header {
@@ -2777,7 +2786,6 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
   html[data-paper=true] .energy-panel .energy-ring:before { transition:opacity .3s; opacity:.82; }
   html[data-paper=true] .energy-panel .energy-ring:hover:before { opacity:1; }
   html[data-paper=true] .trial-row:hover:not([aria-pressed=true]) { background:#daeff788; }
-  html[data-paper=true] .signal-stage .featured-chart { background:#ffffff61; }
   html[data-paper=true] .node-entry,html[data-paper=true] .strip-reading { transition:transform .26s var(--ease),background-color .2s; }
   @media(prefers-reduced-motion:no-preference) {
     html[data-paper=true] .analysis-body .energy-panel:after { animation:ice-drift 9s linear infinite; }
@@ -2795,14 +2803,35 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
     html[data-paper=true] .energy-panel a.energy-ring:hover:before { transform:rotate(-12deg); }
     html[data-paper=true] .energy-panel a.energy-ring:before { transition:transform .55s var(--ease),opacity .3s; }
   }
-  @media(min-width:769px) {
-    html[data-paper=true] body[data-view=dashboard] .hero-field-notes .strip-reading:first-child { padding-left:clamp(15px,2.25vw,48px); }
-  }
   @media(max-width:900px) {
     html[data-paper=true] .analysis-body .coverage-row { column-gap:6px; }
   }
   @media(max-width:440px) {
     html[data-paper=true] .route-page .analysis-summary:after { opacity:.22; }
+  }
+  /* Landscape web client uses the same edge lighting on darker surfaces. */
+  html[data-client=mobile] :is(.hero-field-notes,.mission-ribbon,.overview-lower,.detail-strip,.network-summary,
+    .chronology,.analysis-summary,.telemetry-access,.hardware-file,.instrument-channels>div,.download-story dl,
+    .download-help,.empty-state,.lab-index button,.trial-ledger,.node-entry,.atlas-dossier) {
+    border-radius:8px;
+    background:linear-gradient(121deg,#b0e4f61a,transparent 37%,#b4eaff06 76%,transparent),
+      linear-gradient(165deg,#163749,#0c2232 65%,#123244);
+    box-shadow:inset 0 1px 0 #d1f2ff70,inset 0 -2px 0 #5c91a94a,0 2px 0 #03121e,0 9px 15px -8px #0008;
+  }
+  html[data-client=mobile] #content :is(.hero-field-notes,.mission-ribbon,.overview-lower,.detail-strip,
+    .network-summary,.chronology,.analysis-summary,.telemetry-access,.download-story dl,.hardware-telemetry) {
+    padding-inline:clamp(10px,1.75vw,18px);
+  }
+  html[data-client=mobile] #content .hardware-file { padding:12px; }
+  html[data-client=mobile] #content .telemetry-access { margin-top:12px; padding-block:10px; }
+  html[data-client=mobile] #stationDetails :is(.mission-ribbon,.overview-lower) { margin-bottom:12px; }
+  html[data-client=mobile] :is(.node-entry.selected,.lab-index button[aria-pressed=true]) {
+    background:url("../assets/polar/rime-edge.svg") right top/155px auto no-repeat,linear-gradient(113deg,#185262,#15384c);
+    box-shadow:inset 0 2px 0 #72cbd3,0 4px 9px #0004;
+  }
+  html[data-client=mobile] :is(.signal-stats .metric,.instrument-channels>div,.download-help) {
+    padding:9px; border-radius:6px; background:linear-gradient(132deg,#ffffff0e,#071d2edb);
+    box-shadow:inset 0 1px 0 #bee9fd45,inset 0 -1px 0 #051625,0 2px 3px #0002;
   }
   html[data-client=mobile] :is(.coverage,.signal-stage,.energy-panel,.hardware-telemetry,.trial-note) {
     box-shadow:inset 0 1px 0 #dcfaff61,inset 0 -2px 1px #97d3f32b,0 10px 18px -12px #00132480;
@@ -2899,40 +2928,230 @@ html[data-paper=true] .trial-plot>div:last-child span { color:#85491f; }
     border-color:#00172591; box-shadow:0 1px 0 #d1edfc29;
   }
   html[data-paper=true] .hardware-showcase.photo-layout .hardware-file dl>div:last-child { box-shadow:none; }
-  html[data-paper=true] .hardware-showcase.has-photos .assembly-plate img { border-radius:2px; box-shadow:none; }
-  html[data-paper=true] .hardware-showcase .hardware-telemetry {
-    background:linear-gradient(90deg,#f5fafc,#e9f2f6); border-top:2px solid #759aaa;
-    border-bottom:1px solid #b1c8d4; border-radius:0; box-shadow:none;
+  html[data-paper=true] .hardware-showcase.has-photos .assembly-plate img {
+    border-radius:5px; box-shadow:0 0 0 1px #91adbf,0 0 0 3px #f5fcff,var(--lift);
   }
+  html[data-paper=true] .hardware-showcase .hardware-telemetry,
+  html[data-paper=true] .network-summary {
+    background:linear-gradient(112deg,#fff7,transparent 26%,#fff9 51%,transparent 66%,#94b3c331),var(--alloy);
+    border:0; border-radius:8px; box-shadow:var(--facet),var(--lift);
+  }
+  html[data-paper=true] .network-summary { border-radius:0 0 9px 9px; }
+  html[data-paper=true] .instrument-channels>div {
+    display:flex; flex-direction:column; align-items:flex-start;
+    padding:clamp(18px,2vw,34px); border-radius:10px;
+    background:linear-gradient(102deg,#f6fcff 22%,transparent),var(--polar-grid),var(--frosted);
+    box-shadow:var(--ice-lip),var(--ice-shadow);
+  }
+  html[data-paper=true] body[data-view=hardware] .instrument-channels { border:0; gap:clamp(16px,1.8vw,32px); }
+  html[data-paper=true] body[data-view=hardware] .instrument-channels a { margin-top:auto; color:#135e72; }
+  html[data-paper=true] .instrument-channels>div:last-child {
+    --rings:repeating-radial-gradient(circle at 100% 50%,#9ad7ee29 0 1px,transparent 1px 29px);
+    background:linear-gradient(90deg,#112f44 12%,transparent 92%),var(--rings),
+      var(--polar-shine),var(--contour-panel);
+    box-shadow:var(--deep-edge),var(--deep-shadow);
+  }
+  html[data-paper=true] body[data-view=hardware] .instrument-channels>div:last-child :is(h2,p) { color:#e2f3ff; }
+  html[data-paper=true] body[data-view=hardware] .instrument-channels>div:last-child a { color:#99eeeb; }
+  html[data-paper=true] body[data-view=hardware] .instrument-channels .gps-reading {
+    font-size:clamp(16px,1.54vw,26px); font-variant-numeric:tabular-nums; margin:0;
+  }
+
+  /* The plot stays flat and white, with the channel selector and readings on separate planes. */
   html[data-paper=true] .trend-workspace .signal-stage {
-    background:linear-gradient(180deg,#f5fcff,#fff 21%,white 77%,#f4f8fb); border-radius:5px;
-    border-top:2px solid #366780; box-shadow:0 1px 0 #7a99a859,0 13px 26px -22px #22486699;
+    background:radial-gradient(ellipse at top right,#b5d6e77d,transparent 33%),
+      linear-gradient(180deg,#f3faff,#fff 23%,#fff 76%,#deedf5);
+    border-radius:10px; box-shadow:var(--facet),var(--lift);
   }
-  html[data-paper=true] .trend-workspace .channel-list { border-radius:6px; }
-  html[data-paper=true] .channel-list button[aria-pressed=true] { background:#b6e8ec; box-shadow:inset 4px 0 #28949f; }
+  html[data-paper=true] .signal-stage .featured-chart {
+    background:#ffffffeb; border-radius:5px; box-shadow:var(--recess);
+  }
+  html[data-paper=true] .signal-stage .signal-stats { border:0; padding-top:0; }
+  html[data-paper=true] .signal-stats .metric {
+    align-self:stretch; padding:10px clamp(8px,1vw,18px) 12px; border:0; border-radius:6px;
+    background:linear-gradient(165deg,#fff,#e6f1f7); box-shadow:var(--key-edge);
+  }
+  html[data-paper=true] .trend-workspace .channel-list { border-radius:8px; }
+  html[data-paper=true] .channel-list button[aria-pressed=false] {
+    background:linear-gradient(#ffffff08,transparent 56%,#00152921);
+    box-shadow:inset 0 1px 0 #d9f3ff13,inset 0 -1px 0 #04182661;
+  }
+  html[data-paper=true] .channel-list button[aria-pressed=false]:hover { background-color:#c9fdff14; }
   html[data-paper=true] .table-scroll,html[data-paper=true] .power-comparison table {
-    border-radius:3px; box-shadow:0 1px 0 #9eb3c1,0 9px 16px -16px #16375199;
+    border-radius:7px; box-shadow:0 0 0 1px #aabecb,0 0 0 3px #f4fbff,var(--lift);
   }
+  html[data-paper=true] .table-scroll table thead th {
+    background:linear-gradient(#31556be8,#102e43eb),var(--satin),#183b50;
+    box-shadow:inset 0 1px 0 #c4f6ffad,inset 0 -1px 0 #0c253a,0 2px 5px #0727371f;
+  }
+  html[data-paper=true] .telemetry-access,html[data-paper=true] .chronology {
+    padding:14px clamp(14px,1.6vw,26px); border:0; border-radius:7px;
+    background:var(--alloy); box-shadow:var(--facet),var(--lift);
+  }
+  html[data-paper=true] .telemetry-access input { box-shadow:var(--recess); border-radius:5px; }
+
+  /* Calendar leaves sit above a blue-grey backplate. Keep the original data colours. */
   html[data-paper=true] .route-page .sampling {
-    background:#f9fbfc; box-shadow:0 1px 2px #1c4b6121; border-radius:3px; border-top:2px solid #7c9db0;
+    background:linear-gradient(112deg,#ffffff7a,transparent 50%),var(--rime) top right/310px auto no-repeat,
+      linear-gradient(160deg,#e3eff5,#c6dce8 64%,#dfedf4);
+    box-shadow:var(--facet),var(--ice-shadow); border-radius:11px; border:0;
   }
-  html[data-paper=true] .sampling .day-count { border-radius:2px; }
+  html[data-paper=true] .sampling .calendar-months { gap:18px clamp(12px,1.3vw,25px); }
+  html[data-paper=true] .calendar-month {
+    --rim:clamp(8px,.9vw,17px);
+    border-radius:7px; padding:0 var(--rim) calc(var(--rim) + 3px);
+    background:linear-gradient(137deg,#fff,#f8fcfe 56%,#e7f1f6);
+    box-shadow:0 1px 0 #afc6d4,0 3px 0 #f8fcfd,0 4px 0 #90aebf,0 9px 13px -6px #143f6057;
+  }
+  html[data-paper=true] .calendar-month h3 {
+    display:flex; align-items:center; gap:10px; padding:10px var(--rim);
+    margin:0 calc(-1 * var(--rim)) 10px; border-radius:7px 7px 0 0;
+    color:#eafdff; font-size:14px; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.04em;
+    background:var(--satin),linear-gradient(120deg,#17394e,#326078 67%,#20435b);
+    box-shadow:inset 0 1px 0 #e2f7ff,inset 0 -1px 0 #10273a,0 2px 3px #16314a3d;
+  }
+  html[data-paper=true] .calendar-month h3:after {
+    content:""; flex:1; height:6px;
+    background:repeating-linear-gradient(90deg,#d3eafa88 0 1px,transparent 1px 6px);
+    mask-image:linear-gradient(90deg,transparent,#000);
+  }
+  html[data-paper=true] .sampling .day-count,html[data-paper=true] .calendar-key i {
+    border-radius:3px; background-image:linear-gradient(#ffffff16,transparent 64%,#1533440d);
+    box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #0b31452e,0 1px 0 #fff;
+  }
+  html[data-paper=true] .sampling .day-count:is(:hover,[aria-pressed=true]) {
+    outline-offset:0; position:relative; z-index:1; box-shadow:0 2px 6px #673e235c;
+  }
+  html[data-paper=true] .calendar-key { color:#345166; }
+
   html[data-paper=true] .node-roster {
-    background:#fff; border-top:1px solid #d1dee4; border-radius:0 0 9px 9px;
-    gap:0; padding:0; margin-bottom:32px; box-shadow:0 13px 21px -18px #0a2e4385;
+    gap:clamp(12px,1.4vw,26px); padding:0; margin-block:20px 32px;
   }
   html[data-paper=true] .node-roster .node-entry {
-    box-shadow:none; border-radius:0; border-left:1px solid #c6d9df; background:transparent;
+    border:0; border-radius:9px; box-shadow:var(--facet),var(--lift);
   }
-  html[data-paper=true] .node-roster .node-entry:first-child { border-left:0; }
+  html[data-paper=true] .node-roster .node-entry:not(.selected) {
+    background:linear-gradient(105deg,#fff 18%,#f5fcff66),var(--polar-grid),linear-gradient(163deg,#eaf5fb,#a9cbdc);
+  }
   html[data-paper=true] .node-roster .node-entry.selected {
-    background:linear-gradient(120deg,#11364d,#174c5e); border:0; box-shadow:inset 0 2px #74cace;
+    background:var(--rime) top right/min(52%,215px) auto no-repeat,var(--polar-shine),var(--contour-panel);
+    box-shadow:var(--deep-edge),var(--deep-shadow);
   }
   html[data-paper=true] .node-roster .node-entry.selected :is(h3,b,span,small,p) { color:#e9faff; }
   html[data-paper=true] .node-roster .node-entry.selected b { color:#a6eeeb; }
-  html[data-paper=true] .node-roster .node-entry:not(.selected):hover { background:#eaf4f6; }
-  html[data-paper=true] .network-summary { border-radius:0; box-shadow:none; background:#eef5f8; }
-  html[data-paper=true] .analysis-body .coverage { border-radius:7px; }
+  html[data-paper=true] .node-roster .node-entry:not(.selected):is(:hover,:focus-visible) {
+    background:var(--frosted); box-shadow:var(--facet),0 0 0 1px #608b9c,var(--lift);
+  }
+
+  /* Independent optical faces resting on the same instrument base. */
+  html[data-paper=true] .field-strip .strip-readings {
+    gap:clamp(7px,.85vw,16px); margin-inline:clamp(8px,1vw,18px) calc(-.6 * var(--readout-inset));
+  }
+  html[data-paper=true] .hero-field-notes .field-strip .strip-reading {
+    border:0; padding-inline:clamp(10px,1.3vw,27px); border-radius:8px;
+    background:radial-gradient(ellipse at right bottom,var(--trace-tint,#78c9cd50),transparent 63%),linear-gradient(112deg,#ffffffed,transparent 78%),var(--polar-grid),var(--lacquer);
+    box-shadow:var(--facet),0 0 0 1px #a0bfce78,0 2px 0 #a6bfcb,0 6px 12px -6px #17364962;
+  }
+  html[data-paper=true] .strip-reading:nth-child(2) { --trace-tint:#95a8d450; }
+  html[data-paper=true] .strip-reading:nth-child(3) { --trace-tint:#6fb2e656; }
+  html[data-paper=true] .field-strip .strip-reading:is(:hover,:focus-visible) {
+    --trace-tint:#8cd6df82; box-shadow:var(--facet),0 0 0 1px #6c9eb3,var(--lift);
+  }
+  html[data-paper=true] .field-strip .strip-reading:hover>span { text-decoration:none; }
+  html[data-paper=true] #stationDetails .record-summary {
+    padding:14px clamp(14px,2vw,32px); margin-top:21px;
+    border-radius:9px 9px 0 0; box-shadow:var(--deep-edge); color:#c6e1ed;
+    background:var(--polar-shine),var(--contour-panel);
+  }
+  html[data-paper=true] #stationDetails .record-summary dd { color:#fff; }
+  html[data-paper=true] #stationDetails .mission-ribbon {
+    border:0; border-radius:0 0 9px 9px; gap:16px; padding-inline:clamp(12px,2vw,32px);
+    background:var(--alloy); box-shadow:var(--facet),var(--lift);
+  }
+  html[data-paper=true] #stationDetails .overview-lower { margin-block:20px; }
+  html[data-paper=true] #stationDetails .detail-strip {
+    border:0; border-radius:9px; background:var(--lacquer); box-shadow:var(--facet),var(--lift);
+    margin-bottom:24px;
+  }
+  @media(min-width:769px) {
+    html[data-paper=true] :is(.detail-strip,.network-summary,.hardware-metrics) .metric+.metric {
+      padding-left:clamp(12px,1.45vw,25px); border:0; background:var(--etch);
+    }
+    html[data-paper=true] #stationDetails .mission-ribbon .metric { border:0; background:var(--etch); }
+    html[data-paper=true] .field-strip .strip-readings { align-self:stretch; padding-block:clamp(10px,1.55vh,18px); }
+    html[data-paper=true] .field-strip .strip-reading { display:flex; flex-direction:column; justify-content:center; }
+  }
+  @media(max-width:768px) {
+    html[data-paper=true] .field-strip .strip-readings { margin-inline:0; padding-block:9px; }
+    html[data-paper=true] #stationDetails :is(.mission-ribbon,.detail-strip) .metric strong { overflow-wrap:anywhere; }
+  }
+
+  /* Enamel keys, brass highlights and a darkroom mat for research images. */
+  html[data-paper=true] :is(.range-control,.view-tabs,.device-tabs),
+  html[data-paper=true] .archive-actions .outline-button {
+    background:var(--lacquer); border-radius:6px; box-shadow:var(--key-edge);
+  }
+  html[data-paper=true] :is(.range-control,.view-tabs,.device-tabs)>:first-child { border-radius:5px 0 0 5px; }
+  html[data-paper=true] :is(.range-control,.view-tabs,.device-tabs)>:last-child { border-radius:0 5px 5px 0; }
+  html[data-paper=true] :is(.range-control,.view-tabs)>:is(.selected,[aria-pressed=true]),
+  html[data-paper=true] body[data-view=hardware] .device-tabs button[aria-pressed=true] {
+    background:var(--polar-shine),linear-gradient(160deg,#264e68,#0d293f);
+    box-shadow:inset 0 2px 4px #000d215c,inset 0 -2px 0 #66b8c2;
+  }
+  html[data-paper=true] .archive-actions .outline-button:hover { background:#fff; color:#0b5067; }
+  html[data-paper=true] .archive-actions .export-records {
+    color:#fff; border-radius:6px; background:var(--polar-shine),linear-gradient(162deg,#24536b,#0b293f);
+    box-shadow:inset 0 1px 0 #d6ffff52,0 2px 0 #082335,0 5px 8px -4px #153c5480;
+  }
+  html[data-paper=true] .archive-actions .export-records:hover { background:#215571; }
+  html[data-paper=true] .telemetry-access { margin-top:16px; }
+  html[data-paper=true] .revision-steps button {
+    padding-inline:clamp(8px,1vw,18px) 4px;
+    background:linear-gradient(115deg,#a4d9fa12,transparent 65%),linear-gradient(#031b2a2e,#aacde009);
+    box-shadow:inset 1px 0 0 #e0f7ff21,inset 0 -1px 0 #000d1a57;
+  }
+  html[data-paper=true] .revision-steps button:is(:hover,[aria-pressed=true]) {
+    background:var(--polar-shine),linear-gradient(155deg,#49849b5c,#143e5680);
+    box-shadow:inset 1px 0 0 #c4f7ff4d,inset 0 -1px 0 #c4f7ff30,0 9px 14px -9px #00101db8;
+  }
+  html[data-paper=true] .board-study img {
+    border-radius:6px;
+    background:linear-gradient(125deg,#8fc6e218,transparent 38%),var(--polar-grid),#0a2134b8;
+    box-shadow:inset 0 2px 6px #000f2080,0 1px 0 #a7d3ea5c,0 -1px 0 #020f1e;
+  }
+  html[data-paper=true] .board-study figcaption { border:0; }
+  html[data-paper=true] .lab-original {
+    background:var(--satin),linear-gradient(105deg,#29485b,#071723 68%,#132f43);
+    box-shadow:var(--deep-edge),var(--deep-shadow);
+  }
+  html[data-paper=true] .lab-index { border:0; gap:10px; }
+  html[data-paper=true] .lab-index button {
+    border:0; border-radius:6px; padding-inline:clamp(8px,1vw,16px);
+    background:linear-gradient(104deg,#fff9,transparent 80%),var(--alloy); box-shadow:var(--key-edge);
+  }
+  html[data-paper=true] .lab-index button[aria-pressed=true] {
+    background:var(--polar-shine),var(--contour-panel); box-shadow:var(--deep-edge),var(--deep-shadow);
+  }
+  html[data-paper=true] .lab-index button[aria-pressed=true] strong { color:#f4fbff; font-weight:500; }
+  html[data-paper=true] .lab-index button[aria-pressed=true] span { color:#ffda9e; }
+  html[data-paper=true] .lab-index button[aria-pressed=false]:hover { background:var(--frosted); }
+  html[data-paper=true] .lab-index button[aria-pressed=true] img { outline:0; border-color:#d7f6ff; }
+  html[data-paper=true] .download-help,html[data-paper=true] .map-empty-note,
+  html[data-paper=true] .empty-state {
+    border-radius:8px; background:var(--lacquer); color:var(--ink); box-shadow:var(--facet),var(--lift);
+  }
+  html[data-paper=true] .download-help { padding:13px 16px; }
+  html[data-paper=true] .empty-state p { color:var(--muted); }
+  html[data-paper=true] :is(.lab-index button,.strip-reading,.node-entry,.archive-actions button):active {
+    transform:none; box-shadow:var(--recess);
+  }
+  @media(max-width:768px) {
+    html[data-paper=true] .lab-index { gap:6px; }
+    html[data-paper=true] .lab-index button { padding:6px; }
+  }
+  html[data-paper=true] .analysis-body .coverage {
+    border-radius:9px; background:radial-gradient(ellipse at top right,#9ac9de70,transparent 35%),var(--frosted);
+  }
   html[data-paper=true] .analysis-summary { border-radius:8px; }
   html[data-paper=true] .analysis-summary:after { opacity:.42; }
   html[data-paper=true] .analysis-summary:before {
@@ -2944,7 +3163,7 @@ html[data-paper=true] .trial-plot>div:last-child span { color:#85491f; }
     html[data-paper=true] .hardware-showcase.photo-layout .hardware-file { padding:26px 12px 22px; }
     html[data-paper=true] .hardware-showcase.photo-layout .hardware-file h2 { padding-left:0; }
     html[data-paper=true] .hardware-showcase.photo-layout .hardware-file h2:before { display:none; }
-    html[data-paper=true] .node-roster .node-entry { border-left:0; border-top:1px solid #cadde4; }
+    html[data-paper=true] .signal-stage .signal-stats .metric { padding:9px; }
   }
 }
 @media screen and (prefers-reduced-motion:no-preference){
