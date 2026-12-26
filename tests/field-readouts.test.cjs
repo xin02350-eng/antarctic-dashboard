@@ -7,13 +7,34 @@ const source=fs.readFileSync(path.join(__dirname,'../js/expedition-app.js'),'utf
 const helpers=source.slice(source.indexOf('  function trace('),source.indexOf('  function overview()'));
 const routing=source.slice(source.indexOf('  function readRoute()'),source.indexOf('  function navigate('));
 function dashboard(rows=[]){
-  const context=vm.createContext({D,rows,URLSearchParams,window:{},lang:'zh',active:'dashboard',station:'a01',channel:null,range:'all',
+  const context=vm.createContext({D,rows,stationExpanded:false,URLSearchParams,window:{},lang:'zh',active:'dashboard',station:'a01',channel:null,range:'all',
     views:['dashboard','sensors'],location:{search:'',pathname:'/expedition.html'},badge:()=>'',date:s=>s||'—',
     n:(v,d)=>D.valid(v)?Number(v).toFixed(d):'—',url:view=>'./expedition.html?view='+view+'&station=a01'});
   vm.runInContext(helpers+'\n'+routing,context);
   return context;
 }
 const point=(day,t)=>({time:'2026-01-'+String(day).padStart(2,'0')+' 12:00:00',t});
+test('home keeps one introduction and builds the detailed chart only on request',()=>{
+  const page=dashboard([point(1,0)]);
+  Object.assign(page,{client:{mobile:false},t:zh=>zh,scene:()=>'<iframe></iframe>',
+    status:'ready',link:(view,label)=>'<a data-route="'+view+'">'+label+'</a>',metric:label=>label});
+  vm.runInContext(source.slice(source.indexOf('  function overview()'),source.indexOf('  function referenceFor(')),page);
+  for(const mobile of [true,false]){
+    page.client.mobile=mobile;
+    page.stationExpanded=false;
+    const closed=page.overview();
+    assert.match(closed,/始于监测，<br><em>走向未知/);
+    assert.equal(closed.split('未知之境').length,2);
+    assert.match(closed,/aria-expanded="false" aria-controls="stationDetails"/);
+    assert.doesNotMatch(closed,/overviewChart|revision-rail|mission-ribbon|field-colophon/);
+    page.stationExpanded=true;
+    const expanded=page.overview();
+    assert.match(expanded,/aria-expanded="true"/);
+    assert.match(expanded,/id="overviewChart"/);
+    assert.match(expanded,/data-route="location"/);
+    assert.match(expanded,/运行模式/);
+  }
+});
 test('home trends keep zero, break at missing samples and never mark a stale endpoint',()=>{
   const page=dashboard([point(16,null),point(15,5),point(14,1),point(8,0),point(7,4),point(6,null),point(5,2)]);
   const svg=page.trace('t');
