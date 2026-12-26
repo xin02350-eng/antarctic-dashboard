@@ -15,7 +15,7 @@ function generate(directory=root,{navigationTimeout=1000}={}){
   const files=['index.html','dashboard.html','network.html','expedition.html','field-frame.html','globe-frame.html',
     'js/expedition-client.js','css/expedition-studio.css','css/expedition-actions.css','css/expedition-mobile.css',
     'css/field-finish.css','css/earth-frame.css','assets/three.min.js','assets/chart.umd.min.js',
-    'assets/fonts/polar-sans-v1.woff2','assets/polar/ice-grains-v1.svg','assets/polar/rime-edge.svg','assets/polar/contour-lines.svg','assets/polar/antarctic-ridge-v1.webp','assets/polar/compacted-snow-crust-v2.webp',
+    'assets/fonts/polar-sans-v1.woff2','assets/polar/ice-grains-v1.svg','assets/polar/rime-edge.svg','assets/hardware/revision-studies.svg','assets/polar/brushed-alloy.svg','assets/polar/contour-lines.svg','assets/polar/antarctic-ridge-v1.webp','assets/polar/compacted-snow-crust-v2.webp',
     'assets/polar/wind-carved-snow-v1.webp','assets/geo/earth-surface-v1.webp',
     ...Object.values(runtime.bundles).map(bundle=>bundle.file)];
   const resources=files.map(file=>{

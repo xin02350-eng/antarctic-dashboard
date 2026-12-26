@@ -99,13 +99,17 @@
       // A01's ambient temperature channel is t. Include the date of its low
       // so the trial notes need no hard-coded temperature or full archive fetch.
       let low=null;
+      const minima=new Map();
       for(const row of subset){
         if(row.t==null||typeof row.t==='boolean'||String(row.t).trim()==='')continue;
         const value=Number(row.t);
-        if(Number.isFinite(value)&&(!low||value<low.value||value===low.value&&row.time<low.time))low={value,time:row.time};
+        if(!Number.isFinite(value))continue;
+        if(!low||value<low.value||value===low.value&&row.time<low.time)low={value,time:row.time};
+        const day=row.time.slice(0,10);
+        if(!minima.has(day)||value<minima.get(day))minima.set(day,value);
       }
       const assigned=new Set(subset.map(row=>lookup(station,row.time)));
-      return {id:entry.id,total:subset.length,n,median:median(watts),low,version:assigned.size===1?[...assigned][0]:null};
+      return {id:entry.id,total:subset.length,n,median:median(watts),low,dailyLows:[...minima].sort(([a],[b])=>a.localeCompare(b)),version:assigned.size===1?[...assigned][0]:null};
     });
     memo.set(rows,groups);return groups;
   }

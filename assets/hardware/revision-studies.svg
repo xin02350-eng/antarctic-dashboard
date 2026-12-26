@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="520" height="360" viewBox="0 0 520 360" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<style>
+  .diagram {display:none}
+  .diagram:target {display:inline}
+</style>
+<defs>
+  <linearGradient id="board" x2=".9" y2=".8"><stop stop-color="#275570"/><stop offset=".52" stop-color="#153c57"/><stop offset="1" stop-color="#0a253b"/></linearGradient>
+  <linearGradient id="titanium" x2="1" y2=".45"><stop stop-color="#688fa7"/><stop offset=".24" stop-color="#e0f7ff"/><stop offset=".58" stop-color="#87abbf"/><stop offset="1" stop-color="#3d667e"/></linearGradient>
+  <linearGradient id="silicon" x2=".5" y2="1"><stop stop-color="#254259"/><stop offset=".63" stop-color="#0c2435"/><stop offset="1" stop-color="#071626"/></linearGradient>
+  <linearGradient id="glass" x2=".65" y2="1"><stop stop-color="#90e7ff" stop-opacity=".48"/><stop offset=".45" stop-color="#57bce4" stop-opacity=".08"/><stop offset=".453" stop-color="#18354d" stop-opacity=".32"/><stop offset="1" stop-color="#52d6f0" stop-opacity=".19"/></linearGradient>
+  <pattern id="mesh" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" stroke="#aacbde" stroke-width=".6" opacity=".25"/></pattern>
+  <pattern id="pv" width="40" height="46" patternUnits="userSpaceOnUse">
+    <path d="M5 1H35L39 5V41L35 45H5L1 41V5Z" fill="#0b2f4d" stroke="#a6d6ea" stroke-width="1.2"/>
+    <path d="M10 1V45M20 1V45M30 1V45" stroke="#b1cedc" stroke-width=".8"/>
+    <path d="M2 7H38M2 11H38M2 15H38M2 19H38M2 23H38M2 27H38M2 31H38M2 35H38M2 39H38" stroke="#72acc6" stroke-width=".6"/>
+  </pattern>
+  <g id="via"><circle r="5.5" fill="#081e2c" stroke="#e3b478" stroke-width="3"/><circle r="9" stroke="#c0dfeb" stroke-width=".6"/></g>
+  <g id="plate">
+    <path d="M-140-90H140L150-80V80L140 90H-140L-150 80V-80Z" fill="url(#board)" stroke="#bce8f5" stroke-width="1.5"/>
+    <path d="M-137-84H137L144-77V77L137 84H-137L-144 77V-77Z" stroke="#6ba9c1"/>
+    <use xlink:href="#via" x="-130" y="-70"/><use xlink:href="#via" x="130" y="-70"/><use xlink:href="#via" x="-130" y="70"/><use xlink:href="#via" x="130" y="70"/>
+    <path d="M-118-54H-88L-76-42H-20M-118-49H-90L-78-37H-20M-110 12H-86L-60 38H-12M-106 9H-83L-59 33H-10M126-42H68L58-32H40M126-37H70L60-27H40M100 23H83L66 6H35M108 28H80L63 11H38M-96-8H-76L-47 21H0M-97-14H-73L-45 14H7M-99-20H-71L-43 8H0M96-29V-4L123 23V51M102-29V-6L129 21V51" stroke="#8ac4d3" stroke-width="1.4"/>
+    <path d="M-95 -72v.5M-95 72v.5M-85 -72v.5M-85 72v.5M-75 -72v.5M-75 72v.5M-65 -72v.5M-65 72v.5M-55 -72v.5M-55 72v.5M-45 -72v.5M-45 72v.5M-35 -72v.5M-35 72v.5M-25 -72v.5M-25 72v.5M-15 -72v.5M-15 72v.5M-5 -72v.5M-5 72v.5M5 -72v.5M5 72v.5M15 -72v.5M15 72v.5M25 -72v.5M25 72v.5M35 -72v.5M35 72v.5M45 -72v.5M45 72v.5M55 -72v.5M55 72v.5M65 -72v.5M65 72v.5M75 -72v.5M75 72v.5M85 -72v.5M85 72v.5M95 -72v.5M95 72v.5" stroke="#edc28b" stroke-width="4"/>
+  </g>
+  <g id="stack">
+    <use xlink:href="#plate" transform="translate(260 243) matrix(.94 .39 -.84 .5 0 0)"/>
+    <use xlink:href="#plate" transform="translate(260 235) matrix(.94 .39 -.84 .5 0 0)"/>
+  </g>
+  <g id="ic">
+    <path d="M-49-49H49V49H-49Z" stroke="#aecddb" fill="#0c2131"/>
+    <path d="M-42 -49v-10M-42 49v10M-49 -42h-10M49 -42h10M-35 -49v-10M-35 49v10M-49 -35h-10M49 -35h10M-28 -49v-10M-28 49v10M-49 -28h-10M49 -28h10M-21 -49v-10M-21 49v10M-49 -21h-10M49 -21h10M-14 -49v-10M-14 49v10M-49 -14h-10M49 -14h10M-7 -49v-10M-7 49v10M-49 -7h-10M49 -7h10M0 -49v-10M0 49v10M-49 0h-10M49 0h10M7 -49v-10M7 49v10M-49 7h-10M49 7h10M14 -49v-10M14 49v10M-49 14h-10M49 14h10M21 -49v-10M21 49v10M-49 21h-10M49 21h10M28 -49v-10M28 49v10M-49 28h-10M49 28h10M35 -49v-10M35 49v10M-49 35h-10M49 35h10M42 -49v-10M42 49v10M-49 42h-10M49 42h10" stroke="#e7b678" stroke-width="3.6"/>
+    <rect x="-46" y="-46" width="92" height="92" rx="3" fill="url(#silicon)" stroke="#b7dfea" stroke-width="1.2"/>
+    <path d="M-36-36H36V36H-36Z" stroke="#5a8799"/>
+    <circle cx="-39" cy="-39" r="2" fill="#c0e8ed"/>
+    <path d="M-19 10V-5L-12-12H20M-19 17H5L18 4V-5M-11 7L-3-3H11" stroke="#95dbe4" stroke-width="2.3"/>
+  </g>
+  <g id="sink">
+    <rect x="-29" y="-26" width="58" height="52" rx="3" fill="url(#titanium)" stroke="#e2f9ff"/>
+    <path d="M-24 -21v42M-18 -21v42M-12 -21v42M-6 -21v42M0 -21v42M6 -21v42M12 -21v42M18 -21v42M24 -21v42" stroke="#1c475f" stroke-width="2.5"/>
+  </g>
+  <g id="frame">
+    <path d="M20 34H500M20 324H500M60 10V350M460 10V350" stroke="#92c2d6" opacity=".27" stroke-width=".7" stroke-dasharray="3 5"/>
+    <path d="M53 34H67M60 27V41M453 34H467M460 27V41M53 324H67M60 317V331M453 324H467M460 317V331" stroke="#abcad9"/>
+  </g>
+  <g id="cell">
+    <rect x="-22" y="-52" width="44" height="108" rx="4" fill="url(#titanium)" stroke="#d8f8ff"/>
+    <rect x="-22" y="-35" width="44" height="75" fill="#183651" opacity=".69"/>
+    <ellipse cy="-52" rx="22" ry="9" fill="#9cc6dc" stroke="#e5fcff"/>
+    <ellipse cy="-54" rx="13" ry="6" fill="#293d4a" stroke="#426078"/>
+    <ellipse cy="-56" rx="8" ry="3" fill="#f9ce92"/>
+    <path d="M-22-34Q0-17 22-34M-22 38Q0 55 22 38" stroke="#bde2f3"/>
+    <path d="M-6 0H6M0-6V6M-6 24H6" stroke="#a1cedc" stroke-width="1.4"/>
+  </g>
+</defs>
+<use xlink:href="#frame"/>
+<g id="radio" class="diagram">
+  <use xlink:href="#stack"/>
+  <use xlink:href="#ic" transform="translate(243 223) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#sink" transform="translate(354 259) matrix(.94 .39 -.84 .5 0 0)"/>
+  <path d="M177 210V79" stroke="#102332" stroke-width="11"/>
+  <path d="M177 210V79" stroke="#bce6f2" stroke-width="3"/>
+  <path d="M173 194V76M181 194V76" stroke="#739bb1"/>
+  <path d="M177 209v-27" stroke="#f0c187" stroke-width="13"/>
+  <circle cx="177" cy="74" r="5" fill="#ffcf88"/>
+  <g stroke="#a8eaf2" stroke-width="1.6"><path opacity="1" d="M201.65 59.05q11.02 15.950000000000001 0 31.900000000000002M152.35 59.05q-11.02 15.950000000000001 0 31.900000000000002"/><path opacity="0.81" d="M217.8 48.599999999999994q18.240000000000002 26.400000000000002 0 52.800000000000004M136.2 48.599999999999994q-18.240000000000002 26.400000000000002 0 52.800000000000004"/><path opacity="0.62" d="M236.5 36.5q26.6 38.5 0 77M117.5 36.5q-26.6 38.5 0 77"/><path opacity="0.42999999999999994" d="M256.9 23.299999999999997q35.72 51.7 0 103.4M97.10000000000001 23.299999999999997q-35.72 51.7 0 103.4"/></g>
+</g>
+<g id="solar" class="diagram">
+  <g transform="matrix(.97 .38 -.37 .78 150 46)">
+    <rect x="-10" y="-2" width="301" height="205" fill="#122c41" stroke="#84b9ce" stroke-width="2"/>
+    <rect x="-10" y="-10" width="301" height="205" fill="url(#titanium)" stroke="#d9f9ff" stroke-width="2"/>
+    <rect width="280" height="184" fill="url(#pv)"/>
+    <rect width="280" height="184" fill="url(#glass)" stroke="white" stroke-width="1.5"/>
+    <path d="M-6-6H286V190H-6Z" stroke="#335874" stroke-width="1.1"/>
+  </g>
+  <path d="M89 234L168 266H263M341 323H419L481 277" stroke="#f0bd77"/>
+  <circle cx="89" cy="234" r="3" fill="#f0bd77"/><circle cx="481" cy="277" r="3" fill="#f0bd77"/>
+</g>
+<g id="pcb" class="diagram">
+  <use xlink:href="#stack"/>
+  <g stroke="#9be3ec" opacity=".7" stroke-dasharray="4 5">
+    <path d="M79 219V159M323 149V89M197 321V261M441 251V191M260 238V88"/>
+  </g>
+  <use xlink:href="#plate" transform="translate(260 181) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#plate" transform="translate(260 175) matrix(.94 .39 -.84 .5 0 0)"/>
+  <g stroke="#d8b380" stroke-dasharray="3 4"><path d="M168 180V99M351 170V89M266 219V138M254 131V50"/></g>
+  <use xlink:href="#sink" transform="translate(169 132) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#sink" transform="translate(346 209) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#ic" transform="translate(260 107) matrix(.94 .39 -.84 .5 0 0)"/>
+  <use xlink:href="#ic" transform="translate(260 95) matrix(.94 .39 -.84 .5 0 0)"/>
+  <path d="M306 89H349L388 50H444M419 237H479" stroke="#9acbdf"/>
+  <g fill="#efbb75"><circle cx="306" cy="89" r="3"/><circle cx="444" cy="50" r="2"/><circle cx="419" cy="237" r="3"/><circle cx="479" cy="237" r="2"/></g>
+</g>
+<g id="power" class="diagram">
+  <use xlink:href="#stack"/>
+  <use xlink:href="#cell" x="250" y="124"/><use xlink:href="#cell" x="310" y="147"/><use xlink:href="#cell" x="370" y="170"/>
+  <use xlink:href="#cell" x="176" y="159"/><use xlink:href="#cell" x="236" y="182"/><use xlink:href="#cell" x="296" y="205"/>
+  <path d="M175 104 235 127 295 150 370 114 310 91 250 68" stroke="#e8b776" stroke-width="3"/>
+  <path d="M175 104 119 81H57M370 114 407 96 463 96" stroke="#e8b776"/>
+  <circle cx="57" cy="81" r="3" fill="#ffd094"/><circle cx="463" cy="96" r="3" fill="#ffd094"/>
+</g>
+</svg>

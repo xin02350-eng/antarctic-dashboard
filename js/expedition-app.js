@@ -20,7 +20,7 @@
   const chartStates=new WeakMap();
   let selectedDay=null;
   const historyBook=window.InstrumentHistory;
-  let activeVersion=2,activeTrial='cycle',stationExpanded=false;
+  let activeVersion=2,activeTrial='cycle',activePhoto=3,stationExpanded=false;
   const localize=pair=>pair[lang==='zh'?0:1];
   const scenePreparations=new WeakMap();let sceneIntentGeneration=0;
   const trendSlices=new WeakMap(),chartTimelines=new WeakMap();
@@ -103,9 +103,14 @@
     return link('evolution',label+' →','revision-link '+cls);
   }
   function revisionDetail(version){
+    const drawings=['radio','solar','pcb','power'];
     const events=version.events.length?`<ol class="revision-notes">${version.events.map(([stamp,title,detail])=>`
       <li><div><span>${stamp}</span><strong>${localize(title)}</strong></div><p>${localize(detail)}</p></li>`).join('')}</ol>`:'';
-    return `<div class="revision-description"><p>${localize(version.text)}</p></div>${events}`;
+    return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${events}</div>
+      <figure class="revision-study">
+        <img width="520" height="360" src="./assets/hardware/revision-studies.svg#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
+        <figcaption>${version.id} &nbsp; / &nbsp; ${t('原理示意','Concept illustration')}</figcaption>
+      </figure>`;
   }
   function versionRail(){
     return `<section class="revision-rail">
@@ -118,13 +123,36 @@
     if(station!=='a01'||status!=='ready')return [];
     return D.isSnapshot(rows)?D.summary(rows,station).trials||[]:historyBook.summarize(rows,station);
   }
+  function temperatureTrace(summary){
+    const samples=summary?.dailyLows;
+    if(!Array.isArray(samples)||samples.length<2||!Number.isFinite(summary.low?.value))return '';
+    const points=samples.filter(pair=>Array.isArray(pair)&&/^\d{4}-\d\d-\d\d$/.test(pair[0])&&Number.isFinite(pair[1]));
+    if(points.length<2)return '';
+    const times=points.map(([day])=>Date.parse(day+'T00:00:00Z')/86400000);
+    const start=times[0],span=times[times.length-1]-start;
+    if(!Number.isFinite(span)||span<=0||times.some((d,i)=>!Number.isFinite(d)||(i&&d<=times[i-1])))return '';
+    const low=summary.low.value,high=Math.max(...points.map(pair=>pair[1]));
+    const coords=points.map(([,v],i)=>[4+332*(times[i]-start)/span,high===low?31:55-48*(v-low)/(high-low)]);
+    const line=coords.map(([x,y],i)=>(i&&times[i]-times[i-1]===1?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join('');
+    const isolated=coords.map(([x,y],i)=>times[i]-times[i-1]!==1&&times[i+1]-times[i]!==1?`<circle cx="${x}" cy="${y}" r="1.8" fill="currentColor"/>`:'').join('');
+    const mark=coords[points.findIndex(([day])=>day===summary.low.time.slice(0,10))];
+    return `<div class="trial-plot">
+      <div><span>${t('每日最低气温','Daily minimum temperature')}</span><strong>${n(low,2)} <small>°C</small></strong></div>
+      <svg viewBox="0 0 340 62" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M4 7H336M4 31H336M4 55H336" stroke="currentColor" opacity=".19" stroke-dasharray="2 4"/>
+        <path d="${line}" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+        ${isolated}${mark?`<circle cx="${mark[0]}" cy="${mark[1]}" r="3.4" stroke="#fff" fill="#ac5f27"/>`:''}
+      </svg>
+      <div><time>${points[0][0].slice(5)}</time><span>${t('最低值','Minimum')} · ${date(summary.low.time).slice(5)}</span><time>${points[points.length-1][0].slice(5)}</time></div>
+    </div>`;
+  }
   function trialPanel(){
     if(station!=='a01')return `<section class="trial-report"><h2>${t('本站暂无试验记录','No trials for this station')}</h2><a class="revision-link" data-route="evolution" data-node="a01" href="${url('evolution','a01')}">${t('查看 A01 记录','See A01 records')} →</a></section>`;
     const byPeriod=trialData(),highlight=historyBook.periods.find(p=>p.id===activeTrial)||historyBook.periods[3];
     const selected=byPeriod.find(p=>p.id===highlight.id);
-    const extra=[];
+    const extra=[],plot=temperatureTrace(selected);
     if(selected?.total>selected?.n)extra.push(t('共 '+n(selected.total,0)+' 条记录，'+n(selected.total-selected.n,0)+' 条缺少电压或电流',n(selected.total,0)+' records, '+n(selected.total-selected.n,0)+' missing voltage or current'));
-    if(selected?.low&&Number.isFinite(selected.low.value))extra.push(t('最低环境温度 ','Lowest air temperature ')+n(selected.low.value,2)+' °C · '+date(selected.low.time));
+    if(!plot&&selected?.low&&Number.isFinite(selected.low.value))extra.push(t('最低环境温度 ','Lowest air temperature ')+n(selected.low.value,2)+' °C · '+date(selected.low.time));
     if(selected?.version)extra.push(esc(selected.version));
     const watts=x=>Number.isFinite(x)?n(x,3):'—';
     const chartUrl=url('sensors')+'&sensor=power&range=all';
@@ -141,8 +169,10 @@
           }).join('')}
           <p class="trial-method">${t('仅统计同时记录电压和电流的样本。','Only samples with both voltage and current are included.')}</p>
         </div>
-        <article class="trial-note" aria-live="polite"><span>2026 &nbsp; / &nbsp; ${localize(highlight.label)}</span>
-          <h3>${localize(highlight.title)}</h3><p>${localize(highlight.detail)}</p>
+        <article class="trial-note" aria-live="polite">
+          <header><h3>${localize(highlight.title)}</h3><span>2026 &nbsp; / &nbsp; ${localize(highlight.label)}</span></header>
+          <p>${localize(highlight.detail)}</p>
+          ${plot||(selected?.total===0?'<span class="trial-empty" aria-hidden="true"></span>':'')}
           ${extra.length?`<footer>${extra.join('<br>')}</footer>`:''}
         </article>
       </div>
@@ -154,10 +184,25 @@
     ['cold-chamber.jpg','低温箱测试','Chamber testing','降温后检查接线和传感器读数。','Checking connections and sensor readings inside the cold chamber.'],
     ['power-bench.png','功耗测试','Power testing','用示波器测量唤醒和发送数据时的电流。','Measuring current during wake-up and transmission.']
   ];
+  function labFocus(){
+    const [src,zh,en,cn,eng]=fieldPhotos[activePhoto];
+    return `<a class="lab-original" href="./assets/hardware/${src}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original')} · ${t(zh,en)}">
+      <img src="./assets/hardware/${src}" alt="${t(zh,en)}" loading="lazy" decoding="async" fetchpriority="low">
+      <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 4h6v6m0-6-9 9M10 5H4v15h15v-6"/></svg></span>
+    </a><figcaption><b>${t(zh,en)}</b><p>${t(cn,eng)}</p></figcaption>`;
+  }
   function labPlates(){
     return `<section class="lab-plates"><header class="research-heading"><div><span class="research-index">04 / TESTING</span>
       <h2>${t('从接线到整机试验','From wiring to system tests')}</h2></div>${link('hardware',t('实物展示','Instruments')+' →','revision-link')}</header>
-      <div class="trial-photos">${fieldPhotos.map(([src,zh,en,cn,eng],i)=>`<figure><a href="./assets/hardware/${src}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original')} · ${t(zh,en)}"><img src="./assets/hardware/${src}" alt="${t(zh,en)}" loading="lazy" decoding="async" fetchpriority="low"></a><figcaption><i>0${i+1}</i><b>${t(zh,en)}</b><p>${t(cn,eng)}</p></figcaption></figure>`).join('')}</div>
+      <div class="lab-album">
+        <figure class="lab-focus" aria-live="polite">${labFocus()}</figure>
+        <div class="lab-index" role="group" aria-label="${t('试验照片','Test photos')}">
+        ${fieldPhotos.map(([src,zh,en],i)=>`<button type="button" data-lab-photo="${i}" aria-pressed="${i===activePhoto}">
+          <img src="./assets/hardware/${src}" alt="" loading="lazy" decoding="async" fetchpriority="low">
+          <span>0${i+1}</span><strong>${t(zh,en)}</strong>
+        </button>`).join('')}
+        </div>
+      </div>
     </section>`;
   }
   function boardComparison(){
@@ -933,6 +978,13 @@
       const rail=b.closest('.revision-rail'),version=historyBook.versions[activeVersion];
       rail.querySelectorAll('[data-revision]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
       rail.querySelector('.revision-abstract').innerHTML=revisionDetail(version);
+      return;
+    }
+    if(b.dataset.labPhoto!==undefined){
+      const album=b.closest('.lab-album');
+      activePhoto=Number(b.dataset.labPhoto);
+      album.querySelectorAll('[data-lab-photo]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+      album.querySelector('.lab-focus').innerHTML=labFocus();
       return;
     }
     if(b.dataset.trial){

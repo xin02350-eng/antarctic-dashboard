@@ -3,6 +3,20 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const book=require('../js/instrument-history.js');
 
+test('daily low trace skips missing days and preserves zeroes and isolated points',()=>{
+  const vm=require('node:vm'),source=require('node:fs').readFileSync(require.resolve('../js/expedition-app.js'),'utf8');
+  const ctx=vm.createContext({date:String,n:(x,d)=>x.toFixed(d),t:zh=>zh});
+  vm.runInContext(source.slice(source.indexOf('  function temperatureTrace('),source.indexOf('  function trialPanel(')),ctx);
+  const rows=[['2026-12-05',0],['2026-12-06',null],['2026-12-07',-20],['2026-12-07',-30],['2026-12-08',-29]].map(([time,t])=>({time,t})).reverse();
+  const summaries=book.summarize(rows,'a01'),cycle=summaries.find(p=>p.id==='cycle');
+  assert.deepEqual(cycle.dailyLows,[['2026-12-05',0],['2026-12-07',-30],['2026-12-08',-29]]);
+  const markup=ctx.temperatureTrace(cycle);
+  assert.match(markup,/M4\.00 7\.00M225\.33 55\.00L336\.00/);
+  assert.match(markup,/-30\.00/);
+  assert.equal(ctx.temperatureTrace(summaries.find(p=>p.id==='revision')),'');
+  assert.equal(ctx.temperatureTrace({low:cycle.low}),'');
+});
+
 test('trial low uses the first measured minimum, never missing readings',()=>{
   const rows=[['2026-12-05',null],['2026-12-06',''],['2026-12-08',2],['2026-12-09','0'],['2026-12-10',0],['2027-01-01',-90]].map(([time,t])=>({time,t})).reverse();
   const summary=book.summarize(rows,'a01');
