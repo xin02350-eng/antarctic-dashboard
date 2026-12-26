@@ -250,6 +250,20 @@ body[data-view=sensors] .page-title { padding: 1.25rem 0 1rem; }
 #recordCount { color: #a2b4c2; font-size: .75rem; font-variant-numeric: tabular-nums; }
 .record-workspace { margin: 0 var(--gutter); padding-bottom: 3rem; }
 .table-scroll { max-height: calc(100vh - 310px); max-height: calc(100dvh - 310px); min-height: 280px; overflow: auto; border: 1px solid var(--panel-edge); border-top-color: var(--panel-crown); border-radius: var(--radius); background: #111e29ed; box-shadow: var(--panel-shadow); scrollbar-color: #637887 #111e29; overscroll-behavior: contain; }
+/* Virtual history scrolls by measured rows, including the gap annotations. */
+.table-scroll.archive-window { overflow-anchor:none; }
+.table-scroll.archive-window tbody tr { height:var(--record-height); }
+.table-scroll.archive-window table tbody tr> :is(th,td) {
+  padding-block:0; height:var(--record-height); white-space:nowrap;
+}
+.table-scroll.archive-window table tbody tr.archive-spacer { height:0; }
+.table-scroll.archive-window table tbody tr.archive-spacer>td {
+  line-height:0; font-size:0; padding:0; border:0; background:transparent;
+}
+.table-scroll.archive-window .maintenance-row-content { flex-wrap:nowrap; white-space:nowrap; }
+.table-scroll.archive-window tbody th:first-child { min-width:206px; }
+.table-scroll.archive-window .record-period { display:block; margin:0; line-height:1.25; }
+.table-scroll.archive-window table thead th:is(:nth-child(13),:nth-child(14)) { min-width:122px; }
 .table-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; font-size: .8125rem; font-variant-numeric: tabular-nums lining-nums; }
 .table-scroll th, .table-scroll td { text-align: right; padding: .8rem 1.15rem; border-bottom: 1px solid #ffffff08; font-weight: 400; line-height: 1.4; color: #c0d1da; transition: background-color .18s ease,color .18s ease; }
 .table-scroll td { font-family: var(--type); }
@@ -1581,7 +1595,7 @@ html[data-paper=true] .signal-stats .metric strong { font-size:clamp(19px,1.7vw,
 html[data-paper=true] .signal-stats .metric>span { font-size:13px; }
 html[data-paper=true] .chart-empty { color:#5c7486; background:#ffffffec; }
 html[data-paper=true] .chart-maintenance-period {
-  background:#fffaf1f5; border:1px solid #d9c39a; border-top:2px solid #ae8142; color:#745127;
+  background:#f4f6fff5; border:1px solid #b5c0de; border-top:2px solid #637ba6; color:#394c77;
   border-radius:2px; font-size:12px; padding:5px 7px; line-height:1.55; transition:opacity .15s;
 }
 @media (hover:hover) {
@@ -1606,7 +1620,7 @@ html[data-paper=true] .table-scroll tbody tr:nth-child(even)>td { background:#f3
 html[data-paper=true] .table-scroll tbody tr:hover>:is(th,td) { background:var(--wash); color:#0c395b; }
 html[data-paper=true] .mode-label { color:#166256; font-weight:500; }
 html[data-paper=true] .mode-label:before { content:none; }
-html[data-paper=true] .table-scroll tbody tr.maintenance-table-row>td { background:#fcf5e8; border-color:#d6c8ad; color:#77512b; }
+html[data-paper=true] .table-scroll tbody tr.maintenance-table-row>td { background:#e9edfa; border-color:#b8c3df; color:#394c77; }
 html[data-paper=true] .maintenance-row-content small { color:inherit; }
 html[data-paper=true] .telemetry-access :is(.access-status,label) { color:#536a7a; }
 html[data-paper=true] .telemetry-access :is(.access-more,.access-lock) { color:#164e74; border-bottom-color:#9db2c2; }
@@ -2234,7 +2248,7 @@ html[data-paper=true] .range-control button[aria-pressed=true]:hover { backgroun
   html[data-paper=true] .featured-chart.has-periods .chart-maintenance { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
   html[data-paper=true] .period-notes {
     display:flex; gap:3px 18px; flex-wrap:wrap; padding:10px 12px; margin:0 0 16px;
-    color:#6f5126; background:#fbf6ee; border-left:2px solid #aa7c47; font-size:12px;
+    color:#394c77; background:#eef1fb; border-left:2px solid #7588b0; font-size:12px;
   }
   html[data-paper=true] .period-notes strong { font-weight:500; flex-basis:100%; }
   html[data-paper=true] .period-notes time { font-family:var(--type); }
@@ -2690,7 +2704,7 @@ html[data-client=mobile] .research-heading .revision-link { color:#a7e4e4; }
 html[data-paper=true] .featured-chart.has-periods .chart-maintenance { width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 html[data-paper=true] .period-notes {
   display:flex; align-items:baseline; gap:4px 17px; flex-wrap:wrap; padding:9px 12px; margin:6px 0;
-  color:#73512e; background:#faf5eb; border-left:2px solid #a57940; font-size:12px; line-height:1.5;
+  color:#394c77; background:#eef1fb; border-left:2px solid #7588b0; font-size:12px; line-height:1.5;
 }
 html[data-paper=true] .period-notes strong { font-weight:500; }
 html[data-paper=true] .period-notes time { font-size:12px; font-variant-numeric:tabular-nums; }

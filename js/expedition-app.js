@@ -15,7 +15,7 @@
   let lang='zh';try{lang=localStorage.getItem('anx-lang')==='en'?'en':'zh';}catch(e){}
   let active='dashboard', station='a01', channel=null, compareKey=null, range='100', photo=0, deviceView='photos', instrumentSeen=false;
   let rows=[],status='loading',generation=0,controller,charts=[],map, networkRows={}, refreshing=false,paintFrame,earthObserver,fieldObserver;
-  let tableRenderJob=null,tableRenderGeneration=0;
+  let tableRenderJob=null;
   let renderedView=null,chartRenderJob=null,chartRenderGeneration=0;
   const chartStates=new WeakMap();
   let selectedDay=null;
@@ -385,19 +385,19 @@
     if(!markup)existing?.remove();else if(!existing)toolbar.insertAdjacentHTML('beforebegin',markup);
   }
   function cancelTableRender(){
-    tableRenderGeneration++;
-    if(!tableRenderJob)return;
-    if(tableRenderJob.idle)window.cancelIdleCallback(tableRenderJob.id);else clearTimeout(tableRenderJob.id);
+    tableRenderJob?.();
     tableRenderJob=null;
   }
   function tableRows(list,keys,previous){
     return list.map((r,i)=>{
       const newer=i?list[i-1]:previous;
-      const maintenance=maintenanceRow(newer,r,keys);
-      const book=typeof historyBook==='undefined'?null:historyBook;
-      const context=recordTransition(book,newer,r);
-      return maintenance+`<tr><th scope="row">${date(r.time,true)}${context?`<small class="record-period">${esc(context)}</small>`:''}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`;
+      return maintenanceRow(newer,r,keys)+observationRow(r,keys,newer);
     }).join('');
+  }
+  function observationRow(r,keys,newer){
+    const book=typeof historyBook==='undefined'?null:historyBook;
+    const context=recordTransition(book,newer,r);
+    return `<tr><th scope="row">${date(r.time,true)}${context?`<small class="record-period">${esc(context)}</small>`:''}</th>${keys.map(k=>`<td>${k==='mode'?`<span class="mode-label">${mode(r[k])}</span>`:r[k]===null||r[k]===undefined||r[k]===''?'—':esc(r[k])}</td>`).join('')}</tr>`;
   }
   function recordTransition(book,newer,row){
     if(!book||!row)return '';
@@ -429,10 +429,70 @@
     const table=scroll.querySelector('table'),row=scroll.querySelectorAll('tbody tr:not(.maintenance-table-row)')[index];if(!row)return;
     const edge=scroll.getBoundingClientRect().top+scroll.clientTop+(table.tHead?.getBoundingClientRect().height||0);scroll.scrollTop+=row.getBoundingClientRect().top-edge-reading.offset;
   }
+  // The full dataset stays available for export. Only materialize rows near
+  // the viewport, with maintenance notes occupying their own scroll positions.
+  function archiveSlice(items,top,height,rowHeight){
+    const visible=Math.floor(top/rowHeight);
+    const start=Math.max(0,Math.floor(visible/32)*32-32);
+    const end=Math.min(items,start+96+Math.ceil(height/rowHeight));
+    return {start,end};
+  }
+  function windowedArchive(scroll,table,state,keys,previous){
+    const {allowed}=state;
+    const entries=[];
+    for(let i=0;i<allowed.length;i++){
+      if(i&&!client?.mobile&&D.timestamp(allowed[i-1])-D.timestamp(allowed[i])>4*86400000)entries.push(~i);
+      entries.push(i);
+    }
+    const body=table.tBodies[0];
+    const step=48;
+    let start=-1,end=-1;
+    const spacer=count=>count?`<tr aria-hidden="true" class="archive-spacer"><td colspan="${keys.length+1}" style="height:${count*step}px"></td></tr>`:'';
+    const paint=()=>{
+      const next=archiveSlice(entries.length,scroll.scrollTop,scroll.clientHeight,step);
+      if(next.start===start&&next.end===end)return;
+      ({start,end}=next);
+      let html=spacer(start);
+      for(let pos=start;pos<end;pos++){
+        const key=entries[pos],index=key<0?~key:key;
+        const markup=key<0?maintenanceRow(allowed[index-1],allowed[index],keys):
+          observationRow(allowed[index],keys,allowed[index-1]);
+        html+=markup.replace('<tr','<tr aria-rowindex="'+(pos+2)+'"');
+      }
+      body.innerHTML=html+spacer(entries.length-end);
+    };
+    table.setAttribute('aria-rowcount',String(entries.length+1));
+    table.setAttribute('aria-busy','false');
+    scroll.classList.add('archive-window');
+    scroll.style.setProperty('--record-height',step+'px');
+    let top=0;
+    if(previous?.entries&&previous.station===station&&previous.position>0){
+      const pos=Math.floor(previous.position/step),key=previous.entries[pos];
+      if(key!==undefined){
+        const anchor=previous.allowed[key<0?~key:key];
+        const index=tableAnchor(allowed,{row:anchor});
+        const target=entries.indexOf(index);
+        if(index>=0&&target>=0)top=(target-(key<0&&entries[target-1]===~index?1:0))*step+previous.position%step;
+      }
+    }
+    state.entries=entries;
+    body.innerHTML=spacer(entries.length);
+    scroll.scrollTop=top;
+    paint();
+    const resize=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;
+    resize?.observe(scroll);
+    scroll.addEventListener('scroll',paint,{passive:true});
+    tableRenderJob=()=>{
+      state.position=scroll.scrollTop;
+      resize?.disconnect();
+      scroll.removeEventListener('scroll',paint);
+    };
+  }
   function renderTable() {
     cancelTableRender();
     const allowed=window.DMS_TELEMETRY_ACCESS.visibleRows(rows),keys=D.tableKeys(rows,station);
-    const maintenanceCount=client?.mobile?0:window.ExpeditionCharts.gapIntervals(allowed.slice().reverse()).filter(gap=>gap.to).length;
+    const windowed=allowed.length>500;
+    const maintenanceCount=windowed||client?.mobile?0:window.ExpeditionCharts.gapIntervals(allowed.slice().reverse()).filter(gap=>gap.to).length;
     const meta=Object.fromEntries(D.channels(station).map(c=>[c.key,c]));
     Object.assign(meta,{mode:{zh:'模式',en:'Mode'},x:{zh:'纬度',en:'Latitude',unit:'°'},y:{zh:'经度',en:'Longitude',unit:'°'},n:{zh:'卫星数',en:'Satellites'}});
     const total=D.summary(rows,station).total;
@@ -441,11 +501,11 @@
     if(count)count.textContent=total?(limited?t('最新 '+allowed.length+' 条 / 共 '+n(total,0)+' 条','Latest '+allowed.length+' of '+n(total,0)):t('共 '+n(total,0)+' 条',n(total,0)+' records')):'';
     const gate=$('recordWorkspace').querySelector('.telemetry-access');
     if(gate)gate.hidden=!limited&&!window.DMS_TELEMETRY_ACCESS.isUnlocked();
-    const host=$('telemetryData'),revision=tableRenderGeneration,previous=host._dmsTableState,signature=JSON.stringify([station,lang,keys,allowed.length?'':status]);
+    const host=$('telemetryData'),previous=host._dmsTableState,signature=JSON.stringify([station,lang,keys,allowed.length?'':status]);
     const saved=host._dmsTableCache;
     if(saved){host.replaceChildren(saved.scroll);saved.scroll.scrollTop=saved.top;saved.scroll.scrollLeft=saved.left;host._dmsTableCache=null;}
-    const oldScroll=host.querySelector('.table-scroll'),compatible=oldScroll&&previous?.signature===signature;
-    let table=oldScroll?.querySelector('table'),body=table?.tBodies?.[0],cursor=0,committed=false,incoming=null,state;
+    const oldScroll=host.querySelector('.table-scroll'),compatible=oldScroll&&!windowed&&!previous?.entries&&previous?.signature===signature;
+    let table=oldScroll?.querySelector('table'),body=table?.tBodies?.[0];
     if(compatible&&previous.complete&&previous.rows===rows&&previous.allowed.length===allowed.length)return;
     if(compatible&&previous.complete&&allowed.length>=previous.allowed.length){
       const delta=window.RecordUpdates?.prefixChange(previous.allowed,allowed);
@@ -469,29 +529,17 @@
         host._dmsTableState={rows,allowed,station,signature,cursor:allowed.length,complete:true};return;
       }
     }
-    if(compatible&&previous.rows===rows&&previous.allowed.length===allowed.length){
-      state=previous;cursor=state.cursor;committed=true;if(state.complete)return;
-    }else{
-      cursor=Math.min(100,allowed.length);
-    const html=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+maintenanceCount+1}" aria-busy="${cursor<allowed.length}"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${tableRows(allowed.slice(0,cursor),keys)}</tbody></table>${!allowed.length&&status!=='error'?`<div class="empty-state">${note()}</div>`:''}</div>`;
-      state={rows,allowed,station,signature,cursor,complete:cursor===allowed.length};
-      if(oldScroll){const draft=document.createElement('div');draft.innerHTML=html;incoming=draft.querySelector('.table-scroll');table=incoming.querySelector('table');body=table.tBodies[0];}
-      else{host.innerHTML=html;table=host.querySelector('table');body=table.tBodies[0];committed=true;host._dmsTableState=state;}
-    }
-    const reset=previous&&(previous.station!==station||allowed.length<previous.allowed.length);
-    const commit=()=>{
-      if(committed)return;const reading=reset?null:tableReading(oldScroll,previous),index=tableAnchor(allowed,reading);
-      if(cursor<allowed.length&&index>=0&&index+reading.trailing>=cursor)return;
-      oldScroll.replaceChildren(...Array.from(incoming.childNodes));oldScroll.setAttribute('aria-label',incoming.getAttribute('aria-label'));
-      host._dmsTableState=state;committed=true;restoreTableReading(oldScroll,reading,index);
-    };
-    commit();if(cursor===allowed.length)return;
-    const schedule=()=>{const idle=typeof window.requestIdleCallback==='function'&&typeof window.cancelIdleCallback==='function';tableRenderJob={idle,id:idle?window.requestIdleCallback(append,{timeout:120}):setTimeout(append,16)};};
-    const append=()=>{
-      if(revision!==tableRenderGeneration||active!=='telemetry'||(committed?!body.isConnected:!oldScroll.isConnected))return;
-      tableRenderJob=null;const end=Math.min(cursor+200,allowed.length);body.insertAdjacentHTML('beforeend',tableRows(allowed.slice(cursor,end),keys,allowed[cursor-1]));cursor=end;state.cursor=cursor;state.complete=cursor===allowed.length;commit();
-      if(cursor<allowed.length)schedule();else table.setAttribute('aria-busy','false');
-    };schedule();
+    const html=`<div class="table-scroll" tabindex="0" role="region" aria-label="${t('观测数据表，支持上下及横向滚动','Observation table, vertically and horizontally scrollable')}"><table aria-rowcount="${allowed.length+maintenanceCount+1}" aria-busy="false"><thead><tr><th scope="col">${t('采集时间','Observed at')}<small>↓ ${t('最新优先','Newest first')}</small></th>${keys.map(k=>`<th scope="col">${esc(meta[k]?.[lang]||k.toUpperCase())}<small>${esc(meta[k]?.unit||'')}</small></th>`).join('')}</tr></thead><tbody>${windowed?'':tableRows(allowed,keys)}</tbody></table>${!allowed.length&&status!=='error'?`<div class="empty-state">${note()}</div>`:''}</div>`;
+    const reset=!previous||previous.station!==station||allowed.length<previous.allowed.length;
+    const reading=reset||previous.entries?null:tableReading(oldScroll,previous);
+    const left=reset?0:oldScroll?.scrollLeft||0;
+    const state={rows,allowed,station,signature,complete:true};
+    host.innerHTML=html;
+    host._dmsTableState=state;
+    const scroll=host.querySelector('.table-scroll');
+    if(windowed)windowedArchive(scroll,scroll.querySelector('table'),state,keys,previous);
+    else restoreTableReading(scroll,reading,tableAnchor(allowed,reading));
+    scroll.scrollLeft=left;
   }
   function network(view=active) {
     const s=D.summary(rows,station),gps=s.gps;

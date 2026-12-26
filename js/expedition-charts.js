@@ -100,7 +100,7 @@
     const bands=gapBands(chart),paper=settings.paper;
     ctx.save();
     try{
-      clip(ctx,area);ctx.fillStyle=paper?'#cda56717':'#ecb56916';ctx.lineWidth=1;
+      clip(ctx,area);ctx.fillStyle=paper?'#728cce18':'#b5c6ee16';ctx.lineWidth=1;
       for(const {left,right} of bands){
         if(!Number.isFinite(left)||!Number.isFinite(right))continue;
         ctx.fillRect(left,area.top,Math.max(2,right-left),area.bottom-area.top);
@@ -108,11 +108,11 @@
         if(right-left>12){
           ctx.save();clip(ctx,{left,right,top:area.top,bottom:area.bottom});
           const height=area.bottom-area.top;
-          ctx.beginPath();ctx.strokeStyle=paper?'#916c331e':'#f5c38224';ctx.setLineDash([]);
+          ctx.beginPath();ctx.strokeStyle=paper?'#5c72a923':'#b5c6ee24';ctx.setLineDash([]);
           for(let x=left-height;x<right;x+=13){ctx.moveTo(x,area.bottom);ctx.lineTo(x+height,area.top);}
           ctx.stroke();ctx.restore();
         }
-        ctx.strokeStyle=paper?'#997346b0':'#f5c382b0';ctx.setLineDash([4,4]);
+        ctx.strokeStyle=paper?'#526eabb0':'#b5c6eeb0';ctx.setLineDash([4,4]);
         ctx.beginPath();ctx.moveTo(left,area.top);ctx.lineTo(left,area.bottom);ctx.moveTo(right,area.top);ctx.lineTo(right,area.bottom);ctx.stroke();
       }
     }finally{ctx.restore();}

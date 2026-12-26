@@ -84,6 +84,33 @@ test('optional calendar errors cannot suppress the latest readings or trigger a 
     assert.equal(requests,1);assert.equal(rows[0].t,0);assert.equal(D.dailyCounts(rows,'a01'),null);
   }
 });
+test('archive window covers all rows, keeps maintenance separate and preserves anchors on updates',()=>{
+  const context=vm.createContext({D,client:{},station:'a01',lang:'zh',historyBook:require('../js/instrument-history.js'),
+    localize:p=>p[0],mode:String,date:String,esc:String,t:s=>s,tableRenderJob:null});
+  vm.runInContext(block('tableRows','renderTable'),context);
+  const rows=D.normalize(Array.from({length:2000},(_,i)=>record(new Date(Date.UTC(2026,11,5,0,i)).toISOString(),i,1))
+    .concat(record('2026-10-27 20:49:19',-1,2)));
+  const body={},attrs={},listeners={},scroll={style:{setProperty(){}},classList:{add(){}},scrollTop:0,clientHeight:432,
+    addEventListener(name,fn){listeners[name]=fn;},removeEventListener(name){delete listeners[name];}};
+  const table={setAttribute(k,v){attrs[k]=v;},tBodies:[body]},state={allowed:rows,station:'a01'};
+  context.windowedArchive(scroll,table,state,['t']);
+  assert.equal(attrs['aria-rowcount'],'2003');
+  for(let i=0;i<rows.length;i++){
+    const {start,end}=context.archiveSlice(state.entries.length,i*48,432,48);
+    assert.ok(start<=i&&end>=Math.min(state.entries.length,i+9)&&end-start<=105);
+  }
+  scroll.scrollTop=1990*48;listeners.scroll();
+  assert.match(body.innerHTML,/设备升级调试/);
+  assert.match(body.innerHTML,/aria-rowindex="2003"><th scope="row">2026-10-27 20:49:19/);
+  assert.doesNotMatch(body.innerHTML,/aria-rowindex="2"/);
+  context.tableRenderJob();assert.equal(listeners.scroll,undefined);
+  const next={allowed:[record('2026-12-15 00:00:00',1,1),...rows],station:'a01'};
+  context.windowedArchive(scroll,table,next,['t'],state);
+  // A new reading and the gap before it both precede the original anchor.
+  assert.equal(scroll.scrollTop,1992*48);
+  assert.equal(next.allowed[next.entries[scroll.scrollTop/48]],rows[1990]);
+  context.tableRenderJob();
+});
 test('data export uses the active access gate, omits derived fields and preserves zero and negative readings',async()=>{
   const rows=D.normalize(Array.from({length:118},(_,i)=>record(new Date(1700000000000+i*600000).toISOString(),-i,0)));
   let file,unlocked=false,downloaded;
