@@ -2308,7 +2308,7 @@ html[data-paper=true] .field-hero .field-vignette {
 }
 @media(min-width:769px) {
   html[data-paper=true] body[data-view=dashboard] .hero-copy {
-    top:calc(var(--nav-h) + clamp(12px,2vh,24px)); transform:none;
+    top:calc(var(--nav-h) + clamp(12px,2vh,24px) + 10px); transform:none;
   }
   html[data-paper=true][data-lang=zh] body[data-view=dashboard] .hero-copy h1 { line-height:1.34; }
   html[data-paper=true][data-lang=en] body[data-view=dashboard] .hero-copy h1 { line-height:1.17; }
