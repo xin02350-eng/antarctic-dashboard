@@ -85,7 +85,7 @@ function sceneHarness({ reduced = false, runtimeError = false, paintError = fals
   });
   return {
     elements, buttons, messages, paints, motionEvents, media, frames, cancellations,brandOps,
-    brandLoaded(){brandImage.onload();},brandFailed(){brandImage.onerror();},station(value){windowEvents.get('polar:station')({detail:value});},
+    brandRequested(){return !!brandImage;},station(value){windowEvents.get('polar:station')({detail:value});},
     resetView(){windowEvents.get('polar:reset-view')();},
     renderer: () => renderer, restores: () => restores, prepared: () => prepared,
     failPaint(value) { paintError = value; },
@@ -103,24 +103,21 @@ const refining = { panorama: 'ready', snow: 'loading', crust: 'loading' };
 const ready = { panorama: 'ready', snow: 'ready', crust: 'ready' };
 
 test('a reused station returns immediately to the same wide pose as a fresh scene without leaving an extra render loop',()=>{
-  const h=sceneHarness({reduced:true});h.brandLoaded();h.status(ready);h.frame();const wide=h.paints[0].lens.position.clone();
+  const h=sceneHarness({reduced:true});h.status(ready);h.frame();const wide=h.paints[0].lens.position.clone();
   h.buttons[1].dispatch('click');h.frame();assert.ok(h.paints.at(-1).lens.position.distanceTo(wide)>1);
   h.resetView();h.frame();assert.ok(h.paints.at(-1).lens.position.equals(wide));assert.equal(h.buttons[0].getAttribute('aria-pressed'),'true');assert.equal(h.buttons[1].getAttribute('aria-pressed'),'false');assert.equal(h.frames.size,0);
 });
 
-test('unchanged station metadata keeps the shared brand texture intact while real artwork replaces its fallback once',()=>{
-  const h=sceneHarness({reduced:true});assert.deepEqual(h.brandOps,['clear','fallback']);h.station('a02');assert.deepEqual(h.brandOps,['clear','fallback']);
-  h.brandLoaded();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);h.status(ready);h.frame();
-  let printMap;h.paints[0].station.traverse(node=>{if(node.material?.customProgramCacheKey?.()==='polar-direct-print-v2')printMap=node.material.map;});assert.ok(printMap);const version=printMap.version;
-  const operations=h.brandOps.slice();h.station('a03');h.frame();h.brandLoaded();h.frame();assert.deepEqual(h.brandOps,operations);assert.equal(printMap.version,version,'unchanged ink must not trigger another GPU upload');assert.equal(h.elements.polarScene.dataset.brandStation,'DMS–A03');assert.equal(h.frames.size,0);
+test('station changes update the callout with no printed graphics, fallback text or dependent image',()=>{
+  const h=sceneHarness({reduced:true});h.status(ready);h.frame();
+  const faces=[];h.paints[0].station.traverse(node=>{if(node.name.startsWith('hanyu-zhice-brand-face-'))faces.push(node);});
+  assert.equal(faces.length,0);assert.deepEqual(h.brandOps,[]);assert.equal(h.elements.polarScene.dataset.brandStation,'DMS–A01');
+  h.station('a02');h.frame();assert.deepEqual(h.brandOps,[]);assert.equal(h.elements.powerLabel.textContent,'DMS–A02');assert.equal(h.frames.size,0);
 });
-test('missing or late branding prepares fallback text before the first visible frame and replaces it once on success',()=>{
-  const h=sceneHarness({reduced:true});h.brandFailed();assert.deepEqual(h.brandOps,['clear','fallback']);h.status(ready);h.frame();assert.deepEqual(h.brandOps,['clear','fallback']);
-  h.station('a02');h.frame();assert.deepEqual(h.brandOps,['clear','fallback']);h.brandLoaded();h.frame();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.elements.polarScene.dataset.brandStatus,'ready');
-});
-test('hidden branding retains its original paint behavior and resumes without repainting unchanged art',()=>{
-  const h=sceneHarness({reduced:true});h.hidden(true);h.brandLoaded();h.status(ready);assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.frames.size,0);
-  h.hidden(false);h.frame();assert.deepEqual(h.brandOps,['clear','fallback','clear','brand','brand']);assert.equal(h.elements.polarScene.dataset.qualityState,'ready');
+test('hidden unprinted station does not wake the renderer or create a logo request',()=>{
+  const h=sceneHarness({reduced:true});h.hidden(true);h.station('a03');h.status(ready);assert.equal(h.frames.size,0);
+  h.hidden(false);h.frame();assert.deepEqual(h.brandOps,[]);assert.equal(h.elements.polarScene.dataset.qualityState,'ready');
+  assert.equal(h.elements.powerLabel.textContent,'DMS–A03');assert.equal(h.brandRequested(),false);
 });
 
 test('the first visible frame is fully textured instead of progressively revealing unfinished materials', () => {
@@ -422,7 +419,7 @@ test('parallel material deadlines bound the coherent reveal and accept late full
 });
 
 test('lossless WebP delivery retains exact original dimensions and saves at least 25 percent per texture', () => {
-  for (const name of ['antarctic-glacier-storm-v4', 'wind-carved-snow-v1', 'compacted-snow-crust-v2']) {
+  for (const name of ['antarctic-aurora-v1', 'wind-carved-snow-v1', 'compacted-snow-crust-v2']) {
     const source = fs.readFileSync(path.join(__dirname, '../assets/polar', name + '.png'));
     const packed = fs.readFileSync(path.join(__dirname, '../assets/polar', name + '.webp'));
     assert.equal(packed.toString('ascii', 0, 4), 'RIFF');
@@ -441,7 +438,7 @@ test('critical scene runtime and original panorama are preloaded with matching l
   assert.match(main, /<script id="scenePreload">/);
   assert.ok(!main.includes('src="./js/expedition-preload.js'),'the critical preload lane adds no parser-blocking network roundtrip');
   for (const file of ['field-frame.html', 'observatory.html']) {
-    assert.match(read(file), /rel="preload" as="image" type="image\/webp" fetchpriority="high" href="\.\/assets\/polar\/antarctic-glacier-storm-v4\.webp"/);
+    assert.match(read(file), /rel="preload" as="image" type="image\/webp" fetchpriority="high" href="\.\/assets\/polar\/antarctic-aurora-v1\.webp"/);
   }
   for (const file of ['field-frame.html', 'observatory.html']) {
     const scripts = expandedScriptSources(file);
@@ -473,7 +470,7 @@ test('head preloads the active scene and blocking style with field details below
       const frameStyle=read(device?'field-frame.html':'globe-frame.html').match(/<link rel="stylesheet" href="([^"]+)"/)[1];
       assert.equal(links[2].href,frameStyle,'preload and actual frame style share the exact cache key');
       assert.equal(links[3].as,'image');assert.equal(links[3].type,'image/webp');
-      assert.equal(links[3].href,device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2');
+      assert.equal(links[3].href,device?'./assets/polar/antarctic-aurora-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2');
       if(device){
         assert.deepEqual(links.slice(4).map(link=>link.href),['./assets/polar/compacted-snow-crust-v2.webp','./assets/polar/wind-carved-snow-v1.webp']);
         assert.ok(links.slice(4).every(link=>link.as==='image'&&link.type==='image/webp'&&link.fetchPriority==='low'));

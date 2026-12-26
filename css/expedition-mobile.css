@@ -42,7 +42,7 @@ html[data-client-incompatible="true"] #appFooter { visibility: hidden; }
 html[data-client-portrait="true"] .skip, html[data-client-incompatible="true"] .skip { display: none; }
 /* WebView 90 supports WebP but not image-set(type()). Keep the bundled
    first-frame plate independent of desktop's uncompressed PNG fallback. */
-html[data-native-client="true"] .mission-stage { background-image: url('../assets/polar/antarctic-glacier-storm-v4.webp'); }
+html[data-native-client="true"] .mission-stage { background-image: url('../assets/polar/antarctic-aurora-v1.webp'); }
 html[data-client="mobile"] .offline-banner {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
   margin: .5rem var(--gutter); padding: .25rem .75rem; border: 1px solid #b7d0e333;
@@ -132,6 +132,7 @@ html[data-client="mobile"] .offline-banner button {
     padding-bottom: calc(clamp(6.25rem,calc(var(--client-screen) * .28),13rem) + var(--client-bottom));
   }
   html[data-client="mobile"] .hero-copy h1 {
+    font-weight: 400;
     font-size: clamp(1.75rem,4.1vw,2.125rem); line-height: 1.25; letter-spacing: .025em;
     white-space: normal;
   }
@@ -189,6 +190,9 @@ html[data-client="mobile"] .offline-banner button {
     display: block; padding-top: 0; max-height: calc(var(--client-screen) - var(--client-header) - var(--client-heading) - 1rem - var(--client-bottom));
     overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
   }
+  html[data-client="mobile"] .channel-list { padding-inline: .25rem; scrollbar-width: thin; }
+  html[data-client="mobile"] .channel-index { display: none; }
+  html[data-client="mobile"] .channel-list button span:nth-child(2) { display: block; }
   html[data-client="mobile"] .channel-list button { min-height: 48px; padding: .375rem .5rem; gap: .375rem; }
   html[data-client="mobile"] .channel-list button span:nth-child(2) { min-width: 0; font-size: .875rem; line-height: 1.35; overflow-wrap: break-word; }
   html[data-client="mobile"] .channel-list button small { font-size: .8125rem; }
@@ -233,6 +237,7 @@ html[data-client="mobile"] .offline-banner button {
   /* Short scenes never acquire a desktop minimum height. Actual coordinates
      sit beside the map in normal flow, not on top of its touch interaction. */
   html[data-client="mobile"] .network-toolbar { min-height: var(--client-heading); padding-top: 0; margin-bottom: 0; gap: .5rem 1rem; flex-wrap: wrap; }
+  html[data-client="mobile"] .hero-enter.solid-link { min-width: 0; }
   html[data-client="mobile"] .view-tabs { min-width: 0; max-width: 100%; gap: 1rem; font-size: .875rem; overflow-x: auto; }
   html[data-client="mobile"] .view-tabs>a { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
   html[data-client="mobile"] .atlas:not(.orbital-atlas) { display: grid; grid-template-columns: minmax(0,1fr) 14rem; height: auto; min-height: 0; }
@@ -311,6 +316,8 @@ html[data-client="mobile"] .offline-banner button {
   html[data-client="mobile"] .hardware-showcase.photo-layout { --gallery-height: var(--client-scene); grid-template-columns: minmax(11rem,.85fr) minmax(0,1.6fr); gap: 1rem; padding: 0 0 1rem; }
   html[data-client="mobile"] .photo-layout .instrument-stage.photo-mode { grid-column: 2; grid-row: 1; height: auto; min-height: var(--client-scene); max-width: none; margin: 0; align-self: stretch; }
   html[data-client="mobile"] .photo-layout .hardware-photo { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: minmax(0,1fr) 44px; gap: .5rem .75rem; padding: 0; }
+  html[data-client="mobile"] .photo-layout .photo-stage .photo-original,
+  html[data-client="mobile"] .photo-layout .photo-rail .photo-preview { width: auto; max-width: 100%; aspect-ratio: 1279/1706; border-radius: .25rem; }
   html[data-client="mobile"] .photo-layout .photo-stage { grid-template-rows: minmax(0,1fr) 1.5rem; gap: .25rem; }
   html[data-client="mobile"] .photo-layout .photo-rail { height: 100%; display: block; overflow: visible; }
   html[data-client="mobile"] .photo-layout .photo-rail button { grid-template-rows: minmax(0,1fr) 1.5rem; gap: .25rem; padding: 0; height: 100%; }
@@ -323,7 +330,7 @@ html[data-client="mobile"] .offline-banner button {
   html[data-client="mobile"] .photo-layout .photo-index { min-width: 4rem; font-size: .8125rem; letter-spacing: .05em; white-space: nowrap; }
   html[data-client="mobile"] .photo-layout .photo-provenance { display: none; }
   html[data-client="mobile"] .photo-layout .engineering-sheet { display: contents; }
-  html[data-client="mobile"] .photo-layout .hardware-file { grid-column: 1; grid-row: 1; padding: 0; }
+  html[data-client="mobile"] .photo-layout .hardware-file { grid-column: 1; grid-row: 1; padding: 0; min-height: 0; }
   html[data-client="mobile"] .photo-layout .hardware-file h2 { font-size: .875rem; margin-bottom: .5rem; gap: .5rem; letter-spacing: .03em; }
   html[data-client="mobile"] .photo-layout .hardware-file dl { grid-template-columns: 1fr; gap: .5rem; }
   html[data-client="mobile"] .photo-layout .hardware-file dl>div { display: grid; grid-template-columns: minmax(4.5rem,.8fr) minmax(0,1.2fr); align-items: baseline; gap: .5rem; padding: 0; line-height: 1.4; }

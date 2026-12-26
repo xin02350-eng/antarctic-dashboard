@@ -99,6 +99,90 @@ html.earth-unavailable .earth-caption { visibility: visible; }
 @media (min-width: 1280px) {
   .earth-toolbar button { padding-inline: .875rem; }
 }
+/* Keep the callouts flat: the attachment side is recomputed on every orbit.
+   The accent sits on that side, leaving both the coordinates and map clear. */
+@media (min-width: 640px) {
+  html:not([data-client=mobile]) .earth-label {
+    border-left: none; border-radius: 3px;
+    padding: .32rem .72rem .36rem;
+    color: #edf6fc; background: linear-gradient(110deg, #071521e6, #071521a6);
+    box-shadow: inset 0 0 0 1px #bfecff24;
+    text-shadow: none; font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+  }
+  html:not([data-client=mobile]) .earth-label b {
+    color: #f2fbff; letter-spacing: .05em; font-weight: 500; line-height: 1.6;
+  }
+  html:not([data-client=mobile]) .earth-label em {
+    color: #abd2de; font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: .71875rem; line-height: 1.55; letter-spacing: .01em;
+  }
+  html:not([data-client=mobile]) .earth-label:before {
+    background: linear-gradient(90deg, #b6d1e896, #c7f8ff73);
+  }
+  html:not([data-client=mobile]) .earth-label:after {
+    content: ""; position: absolute; top: calc(50% - 6px); left: var(--leader-origin, 0px);
+    width: 2px; height: 12px; margin-left: -1px; background: #abc9da; border-radius: 1px;
+  }
+  html:not([data-client=mobile]) .earth-toolbar {
+    gap: 2px; padding: 3px; border-radius: 10px; border-color: #d2f5ff42;
+    background: linear-gradient(110deg, #132a3ae8, #071523e3 72%);
+    box-shadow: 0 8px 18px -7px #01091263, inset 0 1px #f2fcff0d;
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+  }
+  html:not([data-client=mobile]) .earth-toolbar:before {
+    background: linear-gradient(90deg, transparent, #e9fcff75 25%, #a9efff1c 60%, transparent);
+  }
+  html:not([data-client=mobile]) .earth-toolbar button {
+    display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+    padding-inline: .75rem; white-space: nowrap; border-radius: 7px;
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    font-size: .8125rem; line-height: 1.45; letter-spacing: .045em;
+    color: #d0deea; transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+  html:not([data-client=mobile]) .earth-toolbar button[data-earth-view=network] {
+    --view-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.55' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4.2' ry='9'/%3E%3Cpath d='M3 12h18M5 6.4c3.5 2 10.5 2 14 0M5 17.6c3.5-2 10.5-2 14 0'/%3E%3C/svg%3E");
+  }
+  html:not([data-client=mobile]) .earth-toolbar button[data-earth-view=polar] {
+    --view-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 17 10.3 5l4.2 6.6L17 8l4.5 9zM7 11l3 1 2.8-3M14.5 11.6l-2 3M6 20h12'/%3E%3C/svg%3E");
+  }
+  @supports ((mask-image: none) or (-webkit-mask-image: none)) {
+    html:not([data-client=mobile]) .earth-toolbar button[data-earth-view]::before {
+      content: ""; position: static; flex: none; width: 17px; height: 17px;
+      pointer-events: none; background: currentColor;
+      -webkit-mask: var(--view-symbol) center / contain no-repeat;
+      mask: var(--view-symbol) center / contain no-repeat;
+    }
+  }
+  html:not([data-client=mobile]) .earth-toolbar button[aria-pressed=true] {
+    color: #e1f0f8; background: #c3deed1c;
+    box-shadow: inset 0 0 0 1px #c8deef2e, inset 0 1px #c1f7fe12;
+  }
+  html:not([data-client=mobile]) .earth-toolbar button[aria-pressed=true]:after {
+    bottom: 0; left: 28%; width: 44%; height: 1px;
+    background: linear-gradient(90deg, transparent, #b9d6e6 32% 68%, transparent);
+  }
+  html:not([data-client=mobile]) .earth-toolbar button:hover:not(:disabled) {
+    color: #f7fdff; background-color: #b3ecff1f;
+  }
+  html:not([data-client=mobile]) .earth-toolbar button:focus-visible {
+    outline-color: #96f1ff; outline-offset: -1px;
+  }
+  html:not([data-client=mobile]) .earth-toolbar button:active:not(:disabled) {
+    background-color: #77deed36;
+  }
+  html:not([data-client=mobile]) .earth-caption {
+    color: #b8ccd9; letter-spacing: .06em; text-shadow: 0 1px 3px #07131fc4;
+  }
+  html:not([data-client=mobile]) #globeStatus {
+    color: #b6dce5; font-variant-numeric: tabular-nums;
+  }
+}
+@media (forced-colors: active) {
+  html:not([data-client=mobile]) .earth-toolbar button[aria-pressed=true] {
+    outline: 2px solid Highlight; outline-offset: -3px;
+  }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* Mobile-first touch treatment is explicitly scoped, leaving the desktop

@@ -9,7 +9,7 @@ const environment = require('../js/polar-environment.js');
 test('optional bitmap source handles all primary maps while PNG recovery retains original loading',()=>{
   const selected=[];
   const opted=[];const h=harness({textures:{load(three,renderer,loader,url,ready,error,options){selected.push(url);opted.push(options);return loader.load(url,ready,undefined,error);}}});
-  assert.deepEqual(selected.map(url=>url.split('/').pop()).sort(),['antarctic-glacier-storm-v4.webp','compacted-snow-crust-v2.webp','wind-carved-snow-v1.webp']);
+  assert.deepEqual(selected.map(url=>url.split('/').pop()).sort(),['antarctic-aurora-v1.webp','compacted-snow-crust-v2.webp','wind-carved-snow-v1.webp']);
   const snow=h.requests.find(request=>request.url.includes('wind-carved-snow-v1.webp'));snow.error();
   assert.equal(selected.length,3);assert.ok(h.requests.some(request=>request.url.endsWith('wind-carved-snow-v1.png')));
   assert.ok(opted.every(options=>options.allowWebGL1Resize===true));
@@ -60,7 +60,7 @@ function harness(options = {}) {
     assert.ok(result, name + '.' + extension + ' was requested'); return result;
   }
   function finish(extension = 'webp') {
-    for (const name of ['antarctic-glacier-storm-v4', 'compacted-snow-crust-v2', 'wind-carved-snow-v1']) {
+    for (const name of ['antarctic-aurora-v1', 'compacted-snow-crust-v2', 'wind-carved-snow-v1']) {
       if (name === 'compacted-snow-crust-v2' && !accumulation) continue;
       request(name, extension).succeed();
     }
@@ -129,7 +129,7 @@ test('r128 polar color and bump reuse exactly three unchanged source texture obj
   assert.equal(h.apron.map, h.snow.map); assert.equal(h.apron.bumpMap, h.snow.map);
   assert.equal(h.accumulation.map, h.accumulation.bumpMap);
   assert.notEqual(h.snow.map, h.accumulation.map);
-  assert.equal(h.sky.map, h.request('antarctic-glacier-storm-v4').texture);
+  assert.equal(h.sky.map, h.request('antarctic-aurora-v1').texture);
   assert.equal(h.snow.map, h.request('wind-carved-snow-v1').texture);
   assert.equal(h.accumulation.map, h.request('compacted-snow-crust-v2').texture);
   assertDetailConfiguration(h.snow.map, [23, 31]);
@@ -197,7 +197,7 @@ test('hidden ready images retain their original maps, versions and readiness wit
   const h = harness({ preupload: true, canPreupload: () => false }); h.finish();
   assert.equal(h.uploads.length, 0); assert.equal(h.requests.length, 3);
   for (const texture of h.sourceTextures()) { assert.equal(texture.version, 1); assert.match(texture.image.url, /\.webp$/); }
-  assert.equal(h.sky.map, h.request('antarctic-glacier-storm-v4').texture);
+  assert.equal(h.sky.map, h.request('antarctic-aurora-v1').texture);
   assert.equal(h.snow.map, h.request('wind-carved-snow-v1').texture);
   assert.equal(h.accumulation.map, h.request('compacted-snow-crust-v2').texture);
   assert.equal(h.snow.map, h.snow.bumpMap); assert.equal(h.accumulation.map, h.accumulation.bumpMap);
@@ -210,7 +210,7 @@ test('hidden ready images retain their original maps, versions and readiness wit
 test('visibility is checked at image arrival and already accepted hidden maps need no new download on return', () => {
   let visible = false;
   const h = harness({ preupload: true, canPreupload: () => visible });
-  h.request('antarctic-glacier-storm-v4').succeed(); assert.equal(h.uploads.length, 0);
+  h.request('antarctic-aurora-v1').succeed(); assert.equal(h.uploads.length, 0);
   const retainedSky = h.sky.map; visible = true;
   h.request('compacted-snow-crust-v2').succeed(); h.request('wind-carved-snow-v1').succeed(); h.api.afterFrame();
   assert.equal(h.uploads.length, 2);

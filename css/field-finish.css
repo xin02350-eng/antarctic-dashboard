@@ -50,7 +50,67 @@ html[data-profile=hero] #sceneFallback {
   .controls button { padding-inline: .875rem; }
   html[data-profile=hero] #sceneFallback { left: auto; right: 8%; max-width: 32%; }
 }
-@media (prefers-reduced-motion: reduce) { .controls button { transition: none; } }
+/* The camera symbols stay in the document even when the language controller
+   replaces a button's text. The only backdrop is the small control strip. */
+@media (min-width: 640px) {
+  html:not([data-client=mobile]) .controls {
+    gap: 2px; padding: 3px; border-radius: 10px; border-color: #d2f5ff42;
+    background: linear-gradient(110deg, #132a3ae8, #071523e3 72%);
+    box-shadow: 0 8px 18px -7px #01091263, inset 0 1px #f2fcff0d;
+    -webkit-backdrop-filter: blur(12px) saturate(115%);
+    backdrop-filter: blur(12px) saturate(115%);
+  }
+  html:not([data-client=mobile]) .controls:before {
+    background: linear-gradient(90deg, transparent, #e9fcff75 25%, #a9efff1c 60%, transparent);
+  }
+  html:not([data-client=mobile]) .controls button {
+    display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+    padding-inline: .6875rem; white-space: nowrap; border-radius: 7px;
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    font-size: .8125rem; line-height: 1.45; letter-spacing: .045em;
+    color: #d0deea; transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+  html:not([data-client=mobile]) .controls button[data-view=wide] {
+    --view-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9V5h5m8 0h5v4M3 15v4h5m8 0h5v-4M6 15l4.5-5 3.1 3.2 1.9-1.8L18 14'/%3E%3C/svg%3E");
+  }
+  html:not([data-client=mobile]) .controls button[data-view=close] {
+    --view-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.8'/%3E%3Cpath d='M15.5 15.5l5 5M7.8 10.5h5.4m-2.7-2.7v5.4'/%3E%3C/svg%3E");
+  }
+  html:not([data-client=mobile]) .controls button[data-view=top] {
+    --view-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2.8 9 12 4l9.2 5-9.2 5zM3 14.7l9 5 9-5'/%3E%3C/svg%3E");
+  }
+  @supports ((mask-image: none) or (-webkit-mask-image: none)) {
+    html:not([data-client=mobile]) .controls button[data-view]::before {
+      content: ""; position: static; flex: none; width: 17px; height: 17px;
+      pointer-events: none; background: currentColor;
+      -webkit-mask: var(--view-symbol) center / contain no-repeat;
+      mask: var(--view-symbol) center / contain no-repeat;
+    }
+  }
+  html:not([data-client=mobile]) .controls button[aria-pressed=true] {
+    color: #e1f0f8; background: #c3deed1c;
+    box-shadow: inset 0 0 0 1px #c8deef2e, inset 0 1px #c1f7fe12;
+  }
+  html:not([data-client=mobile]) .controls button[aria-pressed=true]:after {
+    bottom: 0; left: 28%; width: 44%; height: 1px;
+    background: linear-gradient(90deg, transparent, #b9d6e6 32% 68%, transparent);
+  }
+  html:not([data-client=mobile]) .controls button:hover:not(:disabled) {
+    color: #f7fdff; background-color: #b3ecff1f;
+  }
+  html:not([data-client=mobile]) .controls button:focus-visible {
+    outline-color: #96f1ff; outline-offset: -1px;
+  }
+  html:not([data-client=mobile]) .controls button:active:not(:disabled) {
+    background-color: #77deed36;
+  }
+}
+@media (forced-colors: active) {
+  html:not([data-client=mobile]) .controls button[aria-pressed=true] {
+    outline: 2px solid Highlight; outline-offset: -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .controls button { transition: none !important; } }
 
 /* Handheld client: the same scene and materials, with a compact touch rail.
    Safe-area declarations follow ordinary offsets for older WebView engines. */
@@ -89,4 +149,26 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
 }
 @media (min-width: 768px) {
   html[data-client=mobile] .controls button { padding-inline: 1rem; }
+}
+
+/* A single, projected instrument callout. The station key is provided by the frame. */
+@media (min-width: 960px) and (min-height: 540px) {
+  html[data-profile=hero]:not([data-client=mobile]) #powerLabel {
+    display: block; position: absolute; left: 0; top: 0; padding: 0 0 0 86px;
+    height: 0; color: #f2fbff; font: 600 13px/1.3 "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .105em; white-space: nowrap; pointer-events: none;
+    text-shadow: 0 1px 3px #061a2e, 0 0 8px #071924; opacity: 0; transition: opacity .22s;
+    margin: -52px 0 0 30px;
+  }
+  html[data-profile=hero] #powerLabel:before {
+    content: ""; position:absolute; left:0; top:12px; width:77px; height:41px;
+    background: linear-gradient(135deg, transparent 48.5%,#e3fcffdc 49.5% 50.5%,transparent 51.5%) left bottom / 41px 41px no-repeat,
+                linear-gradient(#e3fcffdc,#e3fcffdc) right top / 37px 1px no-repeat;
+    filter: drop-shadow(0 1px 2px #06142465);
+  }
+  html[data-profile=hero] #powerLabel:after {
+    content: ""; position: absolute; left:-3px; top:49px; width:6px; height:6px; border-radius:50%;
+    background:#e0f2f7; box-shadow:0 0 0 3px #09243880,0 0 0 4px #d4fffba6, 0 0 10px #b9d6e6;
+  }
+  html[data-profile=hero] .controls { right: clamp(28px,4.6vw,95px); bottom: clamp(30px,5.3vh,66px); }
 }

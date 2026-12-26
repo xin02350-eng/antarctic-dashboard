@@ -2,7 +2,8 @@
 (function(root,factory){const api=factory(root.ExpeditionData);if(typeof module==='object'&&module.exports)module.exports=api;else root.ExpeditionCharts=api;})(typeof window==='undefined'?globalThis:window,function(D){
   'use strict';
   // Related sensors share one pigment; the restrained range still separates the physical quantities.
-  const palette=Object.freeze({t:'#b5dbea',j:'#b5dbea',k:'#9ebcd6',h:'#9ebcd6',s:'#e0e7ec',l:'#e0e7ec',a:'#c2c9e5',v:'#badbdc',wind:'#a6cedf',b:'#afbed8',d:'#ccd5df'});
+  const palette=Object.freeze({t:'#add9eb',j:'#add9eb',k:'#a4c6e0',h:'#a4c6e0',s:'#d6efff',l:'#d6efff',a:'#b6c9dd',v:'#aedacc',wind:'#9fcbe1',b:'#a5ccff',d:'#c3dbe8'});
+  const numbers='"Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace';
   const gradients=new WeakMap(),resizeJobs=new WeakMap();
   const color=value=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:'#b8d2df';
   const can=(ctx,names)=>ctx&&names.every(name=>typeof ctx[name]==='function');
@@ -92,10 +93,19 @@
     const bands=gapBands(chart);
     ctx.save();
     try{
-      clip(ctx,area);ctx.fillStyle='#a6d9f32b';ctx.strokeStyle='#c2e6f5a6';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      clip(ctx,area);ctx.fillStyle='#ecb56916';ctx.lineWidth=1;
       for(const {left,right} of bands){
         if(!Number.isFinite(left)||!Number.isFinite(right))continue;
         ctx.fillRect(left,area.top,Math.max(2,right-left),area.bottom-area.top);
+        // Hatching keeps missing time distinct from the area under an observation curve.
+        if(right-left>12){
+          ctx.save();clip(ctx,{left,right,top:area.top,bottom:area.bottom});
+          const height=area.bottom-area.top;
+          ctx.beginPath();ctx.strokeStyle='#f5c38224';ctx.setLineDash([]);
+          for(let x=left-height;x<right;x+=13){ctx.moveTo(x,area.bottom);ctx.lineTo(x+height,area.top);}
+          ctx.stroke();ctx.restore();
+        }
+        ctx.strokeStyle='#f5c382b0';ctx.setLineDash([4,4]);
         ctx.beginPath();ctx.moveTo(left,area.top);ctx.lineTo(left,area.bottom);ctx.moveTo(right,area.top);ctx.lineTo(right,area.bottom);ctx.stroke();
       }
     }finally{ctx.restore();}
@@ -110,7 +120,7 @@
     if(cached&&cached.ctx===ctx&&cached.key===key)return cached.value;
     const value=ctx.createLinearGradient(0,area.top,0,area.bottom);
     if(!value||typeof value.addColorStop!=='function')return ink+'10';
-    value.addColorStop(0,ink+(mini?'18':'24'));value.addColorStop(.55,ink+(mini?'06':'09'));value.addColorStop(1,ink+'00');
+    value.addColorStop(0,ink+(mini?'2b':'35'));value.addColorStop(.55,ink+(mini?'0a':'12'));value.addColorStop(1,ink+'00');
     cached={ctx,key,value};gradients.set(chart,cached);return value;
   }
   function configure(config,channelKey,mini=false){
@@ -120,7 +130,7 @@
     const compact=mobile&&window.innerHeight>0&&window.innerHeight<540;
     for(const dataset of config.data?.datasets||[]){
       if(!dataset||typeof dataset!=='object')continue;
-      Object.assign(dataset,{borderColor:ink,backgroundColor:context=>fill(context,ink,mini),borderWidth:mini?1.25:1.8,borderCapStyle:'round',borderJoinStyle:'round',pointRadius:0,pointHoverRadius:mini?0:2.4,pointHoverBackgroundColor:'#edf5f9',pointHoverBorderColor:ink,pointHoverBorderWidth:1,pointHitRadius:12});
+      Object.assign(dataset,{borderColor:ink,backgroundColor:context=>fill(context,ink,mini),borderWidth:mini?1.4:1.9,borderCapStyle:'round',borderJoinStyle:'round',pointRadius:0,pointHoverRadius:mini?0:3.5,pointHoverBackgroundColor:'#07131f',pointHoverBorderColor:'#edf6fc',pointHoverBorderWidth:1.8,pointHitRadius:12});
     }
     const options=config.options||(config.options={});
     options.animation=false;options.responsive=true;options.maintainAspectRatio=false;
@@ -133,18 +143,18 @@
     layout.padding={top:mini?2:compact?6:8,right:mini?2:7,bottom:0,left:0};
     const plugins=options.plugins||(options.plugins={});
     const tooltip=plugins.tooltip||(plugins.tooltip={});
-    Object.assign(tooltip,{enabled:!mini,backgroundColor:'#0c1620fa',titleColor:'#a8bbc8',bodyColor:'#edf5f9',padding:{top:12,right:14,bottom:12,left:14},cornerRadius:6,borderColor:'#d7e7f033',borderWidth:1,displayColors:false,caretSize:0,caretPadding:12,bodySpacing:6,titleMarginBottom:9,titleFont:{family:'Consolas, monospace',size:mobile?13:12,weight:'normal'},bodyFont:{family:'Consolas, "Segoe UI", monospace',size:mobile?14:13,weight:'500'}});
+    Object.assign(tooltip,{enabled:!mini,backgroundColor:'#081925fa',titleColor:'#a8c0d1',bodyColor:'#edf6fc',padding:{top:11,right:14,bottom:12,left:14},cornerRadius:4,borderColor:ink+'66',borderWidth:1,displayColors:false,caretSize:0,caretPadding:14,bodySpacing:6,titleMarginBottom:7,titleFont:{family:numbers,size:mobile?13:12,weight:'normal'},bodyFont:{family:numbers,size:mobile?14:13,weight:'600'}});
     const scales=options.scales||(options.scales={});
     for(const key of ['x','y']){
       const scale=scales[key]||(scales[key]={});scale.display=!mini;
       const grid=scale.grid||(scale.grid={});
       // A zero reference is stronger only when the existing numeric scale actually contains it.
-      Object.assign(grid,{color:key==='y'?context=>context?.tick?.value===0?'#d4e5ee29':'#bbd4e612':'#bbd4e612',drawTicks:false});if(key==='x')grid.display=false;
+      Object.assign(grid,{color:key==='y'?context=>context?.tick?.value===0?'#b2dceb42':'#adcfe624':'#adcfe613',drawTicks:false});
       const border=scale.border||(scale.border={});border.display=false;
       const title=scale.title||(scale.title={});
-      Object.assign(title,{display:!mini&&!!title.text,color:'#b7c9d5',padding:{top:compact?6:8,bottom:compact?6:8},font:{family:'"Segoe UI", "Microsoft YaHei", sans-serif',size:mobile?13:12,weight:'normal',lineHeight:1.4}});
+      Object.assign(title,{display:!mini&&!!title.text,color:'#c0d7e4',padding:{top:compact?6:8,bottom:compact?6:8},font:{family:'"Segoe UI", "Microsoft YaHei", sans-serif',size:mobile?13:12,weight:'normal',lineHeight:1.4}});
       const ticks=scale.ticks||(scale.ticks={});
-      Object.assign(ticks,{color:'#9bb0be',padding:mobile?8:10,sampleSize:24,font:{family:'Consolas, monospace',size:mobile?12:11,weight:'normal'}});
+      Object.assign(ticks,{color:'#a6bfd0',padding:mobile?8:10,sampleSize:24,font:{family:numbers,size:mobile?12:11,weight:'normal'}});
       // Keep labels readable in the short landscape viewport without altering data or axis names.
       if(compact)ticks.maxTicksLimit=Math.min(Number(ticks.maxTicksLimit)||4,4);
       if(mobile&&key==='x'){
@@ -189,9 +199,11 @@
       if(Number.isFinite(x)&&Number.isFinite(y)&&x>=area.left&&x<=area.right&&y>=area.top&&y<=area.bottom){
         const ink=color(dataset.borderColor);ctx.save();
         try{
-          clip(ctx,area);ctx.shadowBlur=0;ctx.lineWidth=.75;
-          if(!mini){ctx.strokeStyle=ink+'78';ctx.beginPath();ctx.arc(x,y,3.1,0,Math.PI*2);ctx.stroke();}
-          ctx.fillStyle=mini?ink:'#e1ebf1';ctx.beginPath();ctx.arc(x,y,mini?1.2:1.55,0,Math.PI*2);ctx.fill();
+          // The newest sample normally sits exactly on the plot boundary.
+          // Let its marker extend into the existing padding without moving the data.
+          ctx.shadowBlur=0;
+          if(!mini){ctx.fillStyle='#07131f';ctx.strokeStyle=ink;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+          ctx.fillStyle=mini?ink:'#edf6fc';ctx.beginPath();ctx.arc(x,y,mini?1.4:1.8,0,Math.PI*2);ctx.fill();
         }finally{ctx.restore();}
       }
     }
@@ -210,18 +222,18 @@
     const opticalX=(Math.round(x*dpr)+.5)/dpr,opticalY=(Math.round(y*dpr)+.5)/dpr;
     ctx.save();
     try{
-      clip(ctx,area);ctx.shadowBlur=0;ctx.lineWidth=1/dpr;ctx.strokeStyle='#d2e2ea54';ctx.setLineDash([2,5]);
+      clip(ctx,area);ctx.shadowBlur=0;ctx.lineWidth=1/dpr;ctx.strokeStyle='#9be9f29c';ctx.setLineDash([3,4]);
       // A small aperture keeps the real observation unobscured instead of drawing a cross over it.
-      const gap=5.5;
+      const gap=7;
       ctx.beginPath();
       if(opticalY-gap>area.top){ctx.moveTo(opticalX,area.top);ctx.lineTo(opticalX,opticalY-gap);}
       if(opticalY+gap<area.bottom){ctx.moveTo(opticalX,opticalY+gap);ctx.lineTo(opticalX,area.bottom);}
       ctx.stroke();
-      ctx.strokeStyle='#d2e2ea32';ctx.beginPath();
+      ctx.strokeStyle='#9be9f264';ctx.beginPath();
       if(opticalX-gap>area.left){ctx.moveTo(area.left,opticalY);ctx.lineTo(opticalX-gap,opticalY);}
       ctx.stroke();
       // Solid registration ticks are one physical pixel, including on high-DPI displays.
-      ctx.setLineDash([]);ctx.strokeStyle='#cfdee9b8';ctx.beginPath();ctx.moveTo(opticalX,area.bottom-5);ctx.lineTo(opticalX,area.bottom);ctx.moveTo(area.left,opticalY);ctx.lineTo(area.left+5,opticalY);ctx.stroke();
+      ctx.setLineDash([]);ctx.strokeStyle='#9eeefa';ctx.beginPath();ctx.moveTo(opticalX,area.bottom-5);ctx.lineTo(opticalX,area.bottom);ctx.moveTo(area.left,opticalY);ctx.lineTo(area.left+5,opticalY);ctx.stroke();
     }finally{ctx.restore();}
   }};}
   return {fill,finish,configure,palette,gapIntervals,gapSeries,annotateGaps,gapBands,gapLabelPositions};

@@ -61,7 +61,7 @@
       // Do not cancel the original request: a late success restores full quality.
       // Only an actual format/network failure starts the larger PNG recovery.
       if (schedule) {
-        deadline = schedule(report, name === 'antarctic-glacier-storm-v4' ? 6000 : 10000);
+        deadline = schedule(report, name === 'antarctic-aurora-v1' ? 6000 : 10000);
         if (deadline && deadline.unref) deadline.unref();
       }
       var failure = function () {
@@ -75,12 +75,18 @@
       if (textureSource) textureSource.load(T, renderer, loader, url, accept, failure, { allowWebGL1Resize: true });
       else loader.load(url, accept, undefined, failure);
     }
-    var skyMaterial = new T.MeshBasicMaterial({ color: 0xe4edf6, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false });
+    var skyMaterial = new T.MeshBasicMaterial({ color: 0xf4fbff, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false });
+    // Grade the plate at sampling time, retaining the untouched local sky
+    // texture and avoiding a separate full-screen color pass.
+    skyMaterial.onBeforeCompile = function (shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\nfloat y = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = mix(vec3(y), diffuseColor.rgb, 0.45);');
+    };
     var skyGeometry = new T.SphereGeometry(450, 64, 40), skyUV = skyGeometry.attributes.uv;
     // The generated plate is a wide-angle panorama, not a calibrated 180-degree vertical capture.
-    // Remap the horizon band to avoid making distant ice cliffs loom over the instrument.
+    // Align the distant valley with the fading apron of wind-packed snow.
     for (var skyVertex = 0; skyVertex < skyUV.count; skyVertex++) {
-      skyUV.setXY(skyVertex, (0.5 - skyUV.getX(skyVertex)) * 4.5 + 0.5, (skyUV.getY(skyVertex) - 0.472) * 4.7 + 0.5);
+      skyUV.setXY(skyVertex, (0.5 - skyUV.getX(skyVertex)) * 5.1 + 0.51, (skyUV.getY(skyVertex) - 0.5) * 6.6 + 0.291);
     }
     var sky = new T.Mesh(skyGeometry, skyMaterial);
     // Opaque foreground depth rejects covered panorama samples. Keep the
@@ -149,9 +155,9 @@
         scene.environment = null; reflectionTarget = null; reflectionFailed = true;
       } finally { if (pmrem) pmrem.dispose(); if (reducedInput) reducedInput.dispose(); }
     }
-    loadTexture('antarctic-glacier-storm-v4', function (texture) {
+    loadTexture('antarctic-aurora-v1', function (texture) {
       texture.encoding = T.sRGBEncoding; texture.wrapS = T.MirroredRepeatWrapping; panoramaTexture = texture;
-      skyMaterial.color.setHex(0xe4edf6); skyMaterial.map = texture; skyMaterial.needsUpdate = true;
+      skyMaterial.color.setHex(0xf4fbff); skyMaterial.map = texture; skyMaterial.needsUpdate = true;
       uploadReadyTexture(texture);
       reflectionPending = true; status('panorama', 'ready');
     }, function () { skyMaterial.color.setHex(0x10263e); status('panorama', 'error'); });
@@ -228,7 +234,7 @@
     group.userData.terrainGeometryPrepared = !!preparedGeometry;
     // The foreground is always opaque and depth-writing, at every camera angle.
     // A backdrop is never a substitute for the surface supporting the instrument.
-    var snowMaterial = new T.MeshStandardMaterial({ color: new T.Color(0xa8b5c2).convertSRGBToLinear(), roughness: 0.98, metalness: 0.0, envMapIntensity: 0.16 });
+    var snowMaterial = new T.MeshStandardMaterial({ color: new T.Color(0x8498ad).convertSRGBToLinear(), roughness: 0.98, metalness: 0.0, envMapIntensity: 0.16 });
     var apronGeometry = new T.BufferGeometry();
     Object.keys(groundGeometry.attributes).forEach(function (key) { apronGeometry.setAttribute(key, groundGeometry.attributes[key]); });
     apronGeometry.setIndex(apronIndices); groundGeometry.setIndex(coreIndices);

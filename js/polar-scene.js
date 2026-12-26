@@ -121,15 +121,15 @@
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   host.appendChild(renderer.domElement);
-  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0x929fac).convertSRGBToLinear(), 0.014);
+  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0x657f96).convertSRGBToLinear(), 0.014);
   var camera = new T.PerspectiveCamera(36, 1, 0.1, 600);
   scene.add(new T.HemisphereLight(0xc2d3e5, 0x202e3b, 0.44));
-  var sun = new T.DirectionalLight(0xe4ebf3, 1.35); sun.position.set(-5, 12, -10); sun.castShadow = true;
+  var sun = new T.DirectionalLight(0xe8f6ff, 1.55); sun.position.set(-5, 12, -10); sun.castShadow = true;
   sun.shadow.mapSize.set(quality.profile().shadowSize, quality.profile().shadowSize); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 12, bottom: -8, near: 0.5, far: 55 });
   sun.shadow.bias = -0.00015; sun.shadow.normalBias = 0.008; sun.shadow.radius = 2; scene.add(sun);
-  var rim = new T.DirectionalLight(0xc6d7e4, 1.02); rim.position.set(6, 5, -10); scene.add(rim);
+  var rim = new T.DirectionalLight(0xbcd9e6, 1.1); rim.position.set(6, 5, -10); scene.add(rim);
   // A cool sky-side bounce separates the two front faces without turning the storm into daylight.
-  var fill = new T.DirectionalLight(0xc4d4e2, 0.58); fill.position.set(3, 8, 10); scene.add(fill);
+  var fill = new T.DirectionalLight(0xc7d8e5, 0.66); fill.position.set(3, 8, 10); scene.add(fill);
   function mat(hex, metalness, roughness) { return new T.MeshStandardMaterial({ color: new T.Color(hex).convertSRGBToLinear(), metalness: metalness, roughness: roughness, envMapIntensity: 0.75 }); }
   var m = { white: mat(0xcbd3d7, 0.04, 0.54), silver: mat(0xc5cfd7, 0.88, 0.38), dark: mat(0x162029, 0.34, 0.48),
     rubber: mat(0x101923, 0.04, 0.88), orange: mat(0xbe7746, 0.35, 0.48), frost: mat(0xb9c9dc, 0.01, 0.96), trace: mat(0x8ba3b7, 0.72, 0.4) };
@@ -152,55 +152,13 @@
   var wearTexture = new T.CanvasTexture(wearCanvas); wearTexture.wrapS = wearTexture.wrapT = T.RepeatWrapping; wearTexture.repeat.set(3, 3);
   [m.white, m.silver, m.dark].forEach(function (material) { material.roughnessMap = wearTexture; material.bumpMap = wearTexture; });
   m.white.bumpScale = 0.00025; m.silver.bumpScale = 0.0008; m.dark.bumpScale = 0.0006;
-  // One shared print mask, using the supplied emblem and its own Chinese wordmark.
-  // The white source paper is masked in the material, never rendered as a separate plate.
-  // The local artwork download never gates the 3D first frame.
-  var decalCanvas = document.createElement('canvas'); decalCanvas.width = decalCanvas.height = 1024;
-  var decalContext = decalCanvas.getContext('2d'), decalTexture = new T.CanvasTexture(decalCanvas); decalTexture.encoding = T.sRGBEncoding;
-  if (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) decalTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  var brandImage = document.createElement('img'), brandImageReady = false, decalStation = 'DMS–A01', paintedBrandReady = null;
-  function setDecal(name) {
-    decalStation = name;
+  // Unprinted service panels. Keep the identification and the frame reuse
+  // contract independent of image decoding; the model exporter can still opt in to a decal.
+  function setStationId(name) {
     host.dataset.brandStation = name;
-    // Station metadata changes, but the four faces share the same artwork.
-    if (paintedBrandReady === brandImageReady) return;
-    decalContext.fillStyle = '#ffffff'; decalContext.fillRect(0, 0, 1024, 1024);
-    if (brandImageReady) {
-      var sourceScale = brandImage.naturalWidth / 1254;
-      // The square canvas is mapped onto a 1.24 x .74 door region. These rectangles
-      // compensate for that aspect ratio: the emblem stays round, the wordmark undistorted.
-      // Name width is 2x the old horizontal lockup; emblem width is 1.4x.
-      decalContext.drawImage(brandImage, 128 * sourceScale, 24 * sourceScale, 998 * sourceScale, 940 * sourceScale, 322, 20, 380, 600);
-      decalContext.drawImage(brandImage, 210 * sourceScale, 974 * sourceScale, 838 * sourceScale, 160 * sourceScale, 37, 670, 950, 304);
-    }
-    else {
-      // System-text fallback occupies the same lower line until the original mark loads.
-      decalContext.save(); decalContext.scale(1, 1.24 / 0.74);
-      decalContext.fillStyle = '#17497c'; decalContext.font = '500 222px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
-      decalContext.fillText('寒域智测', 68, 565); decalContext.restore();
-    }
-    decalTexture.needsUpdate = true;
-    paintedBrandReady = brandImageReady;
+    host.dataset.brandStatus = 'ready';
   }
-  setDecal(decalStation);
-  m.decal = mat(0x24495e, 0.04, 0.56); m.decal.map = decalTexture;
-  m.decal.roughnessMap = wearTexture; m.decal.bumpMap = wearTexture; m.decal.bumpScale = m.white.bumpScale;
-  m.decal.envMapIntensity = m.white.envMapIntensity;
-  m.decal.transparent = true; m.decal.depthWrite = false;
-  m.decal.polygonOffset = true; m.decal.polygonOffsetFactor = -1; m.decal.polygonOffsetUnits = -1;
-  // UV-only mask keeps the original mark's silhouette, including antialiased edges.
-  // One muted ink colour picks up the same scene lighting and powder-coat grain as the door.
-  m.decal.onBeforeCompile = function (shader) {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
-      '#ifdef USE_MAP\nvec3 printSample = texture2D(map, vUv).rgb;\n' +
-      'float printCoverage = 1.0 - min(printSample.r, min(printSample.g, printSample.b));\n' +
-      'diffuseColor.a *= clamp((printCoverage - 0.025) / 0.8, 0.0, 1.0);\n#endif');
-  };
-  m.decal.customProgramCacheKey = function () { return 'polar-direct-print-v2'; };
-  brandImage.onload = function () { brandImageReady = true; host.dataset.brandStatus = 'ready'; setDecal(decalStation); requestFrame(); };
-  brandImage.onerror = function () { host.dataset.brandStatus = 'unavailable'; requestFrame(); };
-  brandImage.decoding = 'async'; host.dataset.brandStatus = 'loading';
-  brandImage.src = './assets/polar/hanyu-zhice-brand-v1.webp';
+  setStationId('DMS–A01');
   var model = window.createPolarMast(T, m, function (three, materials) {
     return window.createPolarPower(three, materials, { renderer: renderer });
   }, window.PolarEnvironment.heightAt), station = model.group;
@@ -248,12 +206,12 @@
   var signals = new T.Group(); signals.name = 'schematic-communications'; station.add(signals);
   var antenna = model.anchors.antenna, rings = [], paths = [], packets = [];
   for (i = 0; i < 3; i++) {
-    var ring = mesh(new T.TorusGeometry(1, 0.009, 6, 100), new T.MeshBasicMaterial({ color: 0x9bdcdf, transparent: true, opacity: 0.35, depthWrite: false }), signals, antenna);
+    var ring = mesh(new T.TorusGeometry(1, 0.009, 6, 100), new T.MeshBasicMaterial({ color: 0xb1d6e4, transparent: true, opacity: 0.35, depthWrite: false }), signals, antenna);
     ring.rotation.x = Math.PI / 2; rings.push(ring);
   }
   [[-28, 1.2, -38], [33, 1.4, -47]].forEach(function (end, index) {
     var curve = new T.QuadraticBezierCurve3(antenna.clone(), new T.Vector3(end[0] * 0.46, 14, end[2] * 0.46), new T.Vector3().fromArray(end)); paths.push(curve);
-    signals.add(new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(100)), new T.LineBasicMaterial({ color: 0x9dd7df, transparent: true, opacity: 0.075 })));
+    signals.add(new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(100)), new T.LineBasicMaterial({ color: 0xa2c7d7, transparent: true, opacity: 0.16 })));
     packets.push(mesh(new T.SphereGeometry(0.045, 8, 8), new T.MeshBasicMaterial({ color: index ? 0xc4e9e5 : 0xa4f1e5 }), signals));
   });
   // Acquisition perimeter follows the terrain; there is no circular raised stage.
@@ -263,7 +221,7 @@
     x = Math.cos(a) * 3.8; var z = Math.sin(a) * 3.8;
     perimeterPoints.push(new T.Vector3(x, window.PolarEnvironment.heightAt(x, z) + 0.025, z));
   }
-  var perimeter = new T.Line(new T.BufferGeometry().setFromPoints(perimeterPoints), new T.LineDashedMaterial({ color: 0x93c7d8, transparent: true, opacity: 0.08, dashSize: 0.16, gapSize: 0.30 }));
+  var perimeter = new T.Line(new T.BufferGeometry().setFromPoints(perimeterPoints), new T.LineDashedMaterial({ color: 0x8edeef, transparent: true, opacity: 0.17, dashSize: 0.16, gapSize: 0.30 }));
   perimeter.computeLineDistances(); signals.add(perimeter);
   var scanPositions = new Float32Array(24 * 3), scanColors = new Float32Array(24 * 3);
   for (i = 0; i < 24; i++) { scanColors[i * 3] = 0.35 + i / 36; scanColors[i * 3 + 1] = 0.45 + i / 44; scanColors[i * 3 + 2] = 0.50 + i / 48; }
@@ -382,9 +340,28 @@
   function motionPreference(event) { paused = event.matches; publishMotion(); requestFrame(); }
   if (reduced.addEventListener) reduced.addEventListener('change', motionPreference);
   else if (reduced.addListener) reduced.addListener(motionPreference);
-  window.addEventListener('polar:station', function (event) { setDecal('DMS–' + event.detail.toUpperCase()); requestFrame(); });
+  window.addEventListener('polar:station', function (event) { setStationId('DMS–' + event.detail.toUpperCase()); requestFrame(); });
   var labels = [ ['antennaLabel', model.anchors.antenna, true], ['sensorLabel', model.anchors.sensor, false], ['powerLabel', model.anchors.solar, false] ];
+  // Project the station identifier from the solar array as the camera moves.
+  // The label never catches pointer input or overlaps a narrow view.
+  var stationTag = cameraProfile === 'hero' && document.documentElement.dataset.client !== 'mobile' && document.getElementById('powerLabel');
+  var tagPoint = new T.Vector3(), tagPosition;
   function positionLabels() {
+    if (stationTag) {
+      tagPoint.copy(model.anchors.solar).applyMatrix4(station.matrixWorld).project(camera);
+      var tx = Math.round((tagPoint.x + 1) * window.innerWidth / 2);
+      var ty = Math.round((1 - tagPoint.y) * window.innerHeight / 2);
+      var inView = selectedPreset !== 'top' && !dragging && tagPoint.z < 1 && tx > window.innerWidth * .52 &&
+        tx + 213 < window.innerWidth && ty > 172 && ty < window.innerHeight - 104;
+      var mark = host.dataset.brandStation;
+      if (stationTag.textContent !== mark) stationTag.textContent = mark;
+      var nextPosition = inView ? tx + ',' + ty : '';
+      if (tagPosition !== nextPosition) {
+        stationTag.style.opacity = inView ? '1' : '0';
+        if (inView) stationTag.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
+        tagPosition = nextPosition;
+      }
+    }
     if (cameraProfile === 'hero' || cameraProfile === 'instrument') return;
     labels.forEach(function (entry) {
       var element = document.getElementById(entry[0]), p = station.localToWorld(entry[1].clone()).project(camera);
@@ -525,7 +502,7 @@
       m.glow.emissiveIntensity = 1.3 + Math.sin(time * 1.6) * 0.25;
       rings.forEach(function (ring, index) {
         var phase = (time * 0.23 + index / rings.length) % 1; ring.scale.setScalar(0.1 + phase * 1.8);
-        ring.position.y = antenna.y + phase * 0.55; ring.material.opacity = Math.sin(phase * Math.PI) * (1 - phase) * 0.24;
+        ring.position.y = antenna.y + phase * 0.55; ring.material.opacity = Math.sin(phase * Math.PI) * (1 - phase) * 0.48;
       });
       packets.forEach(function (packet, index) { var t = (time * 0.10 + index * 0.5) % 1; packet.position.copy(paths[index].getPoint(index ? 1 - t : t)); });
       for (var sample = 0; sample < 24; sample++) {

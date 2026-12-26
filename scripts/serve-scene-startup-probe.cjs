@@ -33,7 +33,7 @@ function createServer({before='bb8b6eb0',port=8781,failEarthSurface=false,failCo
     if(failCompactGeography&&/^assets\/geo\/surface-(?:countries|geolines|rivers)\.json$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failBrand&&file==='assets/polar/hanyu-zhice-brand-v1.webp'){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     if(failSnowWebp&&/^assets\/polar\/(?:wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
-    if(failPolarWebp&&/^assets\/polar\/(?:antarctic-glacier-storm-v4|wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
+    if(failPolarWebp&&/^assets\/polar\/(?:antarctic-glacier-storm-v4|antarctic-aurora-v1|wind-carved-snow-v1|compacted-snow-crust-v2)\.webp$/.test(file)){res.writeHead(503,{'Cache-Control':'no-store'}).end();return;}
     const publicPath=cacheWorker&&file==='scene-cache-worker.js'||(!file.includes('/')?/^(?:[\w-]+\.html|data(?:02|03)?\.json|manifest\.webmanifest)$/.test(file):/^(?:assets|css|js)\//.test(file));
     if(!target.startsWith(root+path.sep)||!publicPath||!type){res.writeHead(403).end();return;}
     // Compare native HTTP-cache visits without a previously installed worker.

@@ -27,14 +27,11 @@ window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.RUNTIME.js'; // runt
       if(earth)pending.push(preload('./assets/runtime/earth.RUNTIME.js','script',priority)); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
-      pending.push(preload(device?'./css/field-finish.css?v=20261008t':'./css/earth-frame.css?v=20261008t','style',priority));
-      pending.push(preload(device?'./assets/polar/antarctic-glacier-storm-v4.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
+      pending.push(preload(device?'./css/field-finish.css?v=20261226a':'./css/earth-frame.css?v=20261226a','style',priority));
+      pending.push(preload(device?'./assets/polar/antarctic-aurora-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
       // A complete field reveal needs both original snow materials. Discover them
       // before iframe construction, below the priority of the UI and scene scripts.
       if(device){
-        // Warm the small original mark with the next instrument's assets, without
-        // competing with the current first scene's critical requests.
-        if(background)pending.push(preload('./assets/polar/hanyu-zhice-brand-v1.webp','image','low'));
         pending.push(preload('./assets/polar/compacted-snow-crust-v2.webp','image','low'));
         pending.push(preload('./assets/polar/wind-carved-snow-v1.webp','image','low'));
       }

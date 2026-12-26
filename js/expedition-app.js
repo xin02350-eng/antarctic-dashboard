@@ -28,7 +28,7 @@
   const pageNames={sensors:['环境监测','Environment'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Hardware'],analysis:['任务分析','Analysis'],globe:['全球视野','Global view']};
   const title=()=>`<header class="page-title"><div><span class="eyebrow">${labels[active][1].toUpperCase()}</span><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div><span class="page-node">DMS—${station.toUpperCase()}</span></header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
-  const badge=()=>`<span class="data-badge ${status==='error'?'error':''}"><i></i>${note()}</span>`;
+  const badge=()=>`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
   const metric=(name,value,unit='',small='')=>`<div class="metric"><span>${name}</span><strong>${value}<small>${unit}</small></strong>${small?`<p>${small}</p>`:''}</div>`;
   function header() {
     const headerNode=$('appHeader'),footerNode=$('appFooter'),key=[active,station,lang,clientQuery,!!client?.mobile].join('|');
@@ -62,12 +62,53 @@
     const next=Math.max(0,Math.min(limit,current+delta));
     if(next!==current)nav.scrollLeft=next;
   }
-  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261209b" loading="eager"></iframe>`;}
-  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261208a" loading="eager"></iframe>`;}
-  function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
+  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226a" loading="eager"></iframe>`;}
+  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261226a" loading="eager"></iframe>`;}
+  function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><span class="scene-kicker" aria-hidden="true">POLAR NETWORK</span><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
+  // A compact trace of recent measured values. Missing observations and time
+  // gaps break the line. The chart workspace owns the full interactive series.
+  function trace(key){
+    const points=rows.slice(0,32).reverse(),values=points.map(point=>D.valid(point[key])?Number(point[key]):null);
+    const measured=values.filter(value=>value!==null);if(measured.length<2)return '';
+    const low=Math.min(...measured),high=Math.max(...measured),span=high-low;
+    let path='',last,previous;
+    values.forEach((value,i)=>{
+      if(value===null){previous=null;last=null;return;}
+      const x=2+i*92/(values.length-1),y=span?23-(value-low)*19/span:13.5;
+      const join=previous&&D.timestamp(points[i])-D.timestamp(previous)<=4*86400000;
+      path+=(join?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);previous=points[i];last={x,y};
+    });
+    return `<svg class="observation-trace" aria-hidden="true" viewBox="0 0 98 27" fill="none"><path d="${path}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>${last?`<circle cx="${last.x}" cy="${last.y}" r="2" fill="currentColor"/>`:''}</svg>`;
+  }
+  function sensorSymbol(index){
+    const marks=[
+      'M14.5 13.5V5a3 3 0 0 0-6 0v8.5a5 5 0 1 0 6 0M11.5 8v9m0 0v.5M17 6h3m-3 4h2',
+      'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13ZM8.5 15a3.5 3.5 0 0 0 3.5 3.5',
+      'M14 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0M11 8v10m6-12h3m-3 4h2',
+      'M12 2 6 11a7 7 0 1 0 12 0ZM9 17l6-6m-6 0h.01m5.99 6h.01',
+      'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+      'M2 12h5l3-8 4 16 3-8h5',
+      'M13.5 2 4 14h7l-.5 8L20 10h-7Z',
+      'M3 8h10a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.8 2.8 0 1 1-2.8 2.8',
+      'M4 19a10 10 0 1 1 16 0ZM12 15l4-7m-9 3H5m7-5V4m7 7h-2',
+      'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0Zm5 4 2-6 6-2-2 6Z'
+    ];
+    return `<svg class="sensor-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${marks[index]}"/></svg>`;
+  }
+  function fieldStrip(definitions,latest){
+    const fields=[[2,1],[7,2],[6,3]];
+    return `<div class="field-strip">
+      <div class="strip-header">${badge()}<time>${date(latest.time)}</time></div>
+      <div class="strip-readings">${fields.map(([i,precision])=>{
+        const c=definitions[i];
+        return `<a class="strip-reading" href="${url('sensors')}&amp;sensor=${c.key}" data-route="sensors" data-sensor="${c.key}"><span>${sensorSymbol(i)}${c[lang]}</span><div><strong>${n(latest[c.key],precision)}<small>${c.unit}</small></strong>${trace(c.key)}</div></a>`;
+      }).join('')}</div></div>`;
+  }
   function overview() {
     const s=D.summary(rows,station),c=D.channels(station),r=s.latest;
-    return `<section class="field-hero" aria-label="${t('极地监测任务现场','Polar monitoring field')}"><div class="mission-stage">${scene('hero')}</div><div class="field-vignette"></div><div class="hero-copy"><h1>${t('始于监测，<br><em>走向未知</em>','From Monitoring,<br><em>Toward the Unknown</em>')}</h1><div class="hero-actions">${link('sensors',t('开启探索','Start Exploration')+' <span aria-hidden="true">→</span>','solid-link hero-enter')}</div></div><div class="hero-field-notes"><p class="hero-manifesto">${t('未知之境，需要探索者的脚步；<br>无人之地，需要第一组观测数据。','The unknown requires explorers;<br>Uninhabited lands require the first set of observations.')}</p><div class="hero-telemetry"><div class="field-readout"><span>${t('环境温度 · 最近采集','TEMPERATURE · LAST OBSERVATION')}</span><strong>${n(r[c[2].key])}<small>°C</small></strong></div><div class="hero-status">${badge()}<time>${date(r.time)}</time></div></div></div><div class="field-foot">${t('原创概念场景 · 非实时天气','ORIGINAL CONCEPT · NOT LIVE WEATHER')}</div><a class="hero-scroll" href="#observations" aria-label="${t('向下查看观测数据','Scroll to observations')}"><span>${t('观测数据','OBSERVATIONS')}</span><span aria-hidden="true">↓</span></a></section>
+    const manifesto=`<p class="hero-manifesto">${t('未知之境，需要探索者的脚步；<br>无人之地，需要第一组观测数据。','The unknown requires explorers;<br>Uninhabited lands require the first set of observations.')}</p>`;
+    const mobileReading=client?.mobile?`<div class="hero-telemetry"><div class="field-readout"><span>${t('环境温度 · 最近采集','TEMPERATURE · LAST OBSERVATION')}</span><strong>${n(r[c[2].key])}<small>°C</small></strong></div><div class="hero-status">${badge()}<time>${date(r.time)}</time></div></div>`:'';
+    return `<section class="field-hero" aria-label="${t('极地监测任务现场','Polar monitoring field')}"><div class="mission-stage">${scene('hero')}</div><div class="field-vignette"></div><div class="hero-copy"><div class="mission-id" aria-hidden="true">POLAR OBSERVATORY</div><h1>${t('始于监测，<br><em>走向未知</em>','From Monitoring,<br><em>Toward the Unknown</em>')}</h1>${client?.mobile?'':manifesto}<div class="hero-actions">${link('sensors',t('开启探索','Start Exploration')+' <span aria-hidden="true">→</span>','solid-link hero-enter')}</div></div><div class="hero-field-notes">${client?.mobile?manifesto+mobileReading:fieldStrip(c,r)}</div><div class="field-foot">${t('原创概念场景 · 非实时天气','ORIGINAL CONCEPT · NOT LIVE WEATHER')}</div><a class="hero-scroll" href="#observations" aria-label="${t('向下查看观测数据','Scroll to observations')}"><span>${t('观测数据','OBSERVATIONS')}</span><span aria-hidden="true">↓</span></a></section>
     <section id="observations" class="mission-ribbon" aria-label="${t('任务摘要','Mission summary')}"><div class="ribbon-identity"><b>DMS—${station.toUpperCase()}</b>${link('location',t('定位与链路','Location & link')+' →')}</div>${metric(t('风速','Wind speed'),n(r.wind,2),'m/s')}${metric(t('系统电压','System voltage'),n(r.v,3),'V')}${metric(t('累计记录','Records'),s.total.toLocaleString(),'')}${metric(t('任务跨度','Mission span'),s.days??'—',t('天','days'))}</section>
     <section class="overview-lower"><div class="observation-intro"><h2>${t('最近观测','Latest observations')}</h2><p>${badge()}</p><time>${date(r.time)}</time><div class="observation-links">${link('telemetry',t('全部记录','All records')+' →','quiet-link')}${link('hardware',t('监测装置','Instrument')+' →','quiet-link')}</div></div><div class="overview-chart"><div class="section-heading"><span>${t('环境温度 / 最近100条','Air temperature / latest 100')}</span><b>${n(r[c[2].key])} °C</b></div><div class="chart-box"><canvas id="overviewChart" aria-label="${t('最近100条环境温度曲线','Air temperature trend')}" role="img"></canvas></div></div></section>
     <section class="detail-strip">${metric(t('舱内温度','Cabin temperature'),n(r[c[0].key]),'°C')}${metric(t('舱内湿度','Cabin humidity'),n(r.k),'%RH')}${metric(t('环境湿度','Air humidity'),n(r.h),'%RH')}${metric(t('太阳辐射','Solar irradiance'),n(r[c[4].key],0),'W/m²')}${metric(t('运行模式','Operating mode'),mode(r.mode),'')}</section>`;
@@ -76,7 +117,7 @@
   function sensors() {
     const defs=D.channels(station);if(!defs.some(c=>c.key===channel))channel=defs[2].key;
     const selected=defs.find(c=>c.key===channel),stats=D.valueRange(visibleTrend(),channel);
-    return `${title()}<div class="trend-workspace"><aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index">${String(i+1).padStart(2,'0')}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n((rows[0]||{})[c.key],c.key==='v'?3:1)}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity"><h2>${selected[lang]}</h2><div class="signal-value">${n((rows[0]||{})[channel],channel==='v'?3:1)}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近100','Last 100')],['24h',t('最近24小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="chart-box featured-chart"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count?'':`<p class="chart-empty">${t('等待有效观测数据','Awaiting valid observations')}</p>`}</div><div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,channel==='v'?3:1):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,channel==='v'?3:1):'—',selected.unit)}${metric(t('有效采样','Valid samples'),stats.count.toLocaleString())}<span>${badge()}</span></div></section></div>`;
+    return `${title()}<div class="trend-workspace"><aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index">${sensorSymbol(i)}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n((rows[0]||{})[c.key],c.key==='v'?3:c.key==='wind'?2:1)}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity"><h2>${selected[lang]}</h2><div class="signal-value">${n((rows[0]||{})[channel],channel==='v'?3:channel==='wind'?2:1)}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近100','Last 100')],['24h',t('最近24小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="chart-box featured-chart"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count?'':`<p class="chart-empty">${t('等待有效观测数据','Awaiting valid observations')}</p>`}</div><div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,channel==='v'?3:channel==='wind'?2:1):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,channel==='v'?3:channel==='wind'?2:1):'—',selected.unit)}${metric(t('有效采样','Valid samples'),stats.count.toLocaleString())}<span>${badge()}</span></div></section></div>`;
   }
   function archive() {
     return `${title()}${recordMaintenance()}<div class="archive-toolbar"><div>${badge()}<span id="recordCount"></span></div><button class="outline-button" data-action="refresh">${refreshing?'…':'↻'} ${t('刷新记录','Refresh')}</button></div>`;
@@ -191,7 +232,7 @@
     return `${title()}<section class="analysis-summary"><div class="analysis-total"><strong>${s.total.toLocaleString()}</strong><p>${t('累计记录','Archived records')}</p></div><div>${metric(t('任务跨度','Mission span'),s.days??'—',t('天','days'))}${metric(t('有效数据类别','Recorded data types'),s.channels,'')}${metric(t('最近采集','Last observation'),date(s.latest.time),'')}</div></section><section class="analysis-body"><div class="coverage"><div class="section-heading"><h2>${t('数据覆盖率','Data coverage')}</h2><span>${t('有效 / 总记录','Valid / total')}</span></div>${groups.map((g,i)=>{const count=coverage[i],pct=s.total?count/s.total*100:0;return `<div class="coverage-row"><span>0${i+1}</span><b>${g[lang]}</b><div class="coverage-track"><i style="width:${pct}%"></i></div><small>${count} / ${s.total}</small><strong>${s.total?n(pct)+'%':'—'}</strong></div>`;}).join('')}</div><aside class="energy-panel"><div class="energy-ring" style="--charge:${s.soc??0}%"><div><strong>${s.soc??'—'}</strong><span>% SOC</span></div></div><h3>${s.soc===null?t('等待电源数据','Awaiting power data'):s.soc>=60?t('电量正常','Battery normal'):t('低电量','Low battery')}</h3><p>${n(s.voltage,3)} V · ${t('太阳能 + 电池','Solar + battery')}</p><small>${t('电压估算 · 非实测 SOC','Voltage estimate · Not measured SOC')}</small></aside></section><section class="chronology"><div class="section-heading"><h2>${t('任务时间线','Mission chronology')}</h2><span>${s.days??'—'} ${t('天观测跨度','days observed')}</span></div><div class="timeline">${[[s.first,t('任务启动','First observation')],[s.firstS,t('首次待机 S','First standby S')],[s.firstE,t('首次应急 E','First emergency E')],[s.latest,t('最新记录','Latest observation')]].map(([r,l],i)=>`<div><span class="event-point ${r?.time?'recorded':''}"></span><small>0${i+1}</small><h3>${l}</h3><time>${date(r?.time)}</time></div>`).join('')}</div></section>`;
   }
   function globe() {
-    return `<section class="globe-stage">${earthScene()}<div class="globe-copy"><h1>${t('全球<br><em>视野</em>','Global<br><em>perspective</em>')}</h1><p>${t('南京 → 东北（哈尔滨）→ 南极','Nanjing → Northeast China → Antarctica')}</p>${link('network',t('观测网络','Network')+' →','solid-link')}<small>${t('示意链路 · 非实际部署','Illustrative route · Not actual deployment')}</small></div></section>`;
+    return `<section class="globe-stage">${earthScene()}<div class="globe-copy"><span class="scene-kicker" aria-hidden="true">GLOBAL VIEW</span><h1>${t('全球<br><em>视野</em>','Global<br><em>perspective</em>')}</h1><p>${t('南京 → 东北（哈尔滨）→ 南极','Nanjing → Northeast China → Antarctica')}</p>${link('network',t('观测网络','Network')+' →','solid-link')}<small>${t('示意链路 · 非实际部署','Illustrative route · Not actual deployment')}</small></div></section>`;
   }
   function download() {
     if(client?.native)return `<section class="download-story"><div><h1>DMS<br><em>${t('极地任务客户端','Polar field client')}</em></h1><a class="solid-link" href="https://xin02350-eng.github.io/antarctic-dashboard/expedition.html?client=mobile">${t('打开在线网页版','Open online website')} →</a><dl><div><dt>ANDROID</dt><dd>2.0.2 ${t('预览版','Preview')}</dd></div><div><dt>${t('界面','INTERFACE')}</dt><dd>${t('本地加载','Bundled locally')}</dd></div><div><dt>${t('显示方式','DISPLAY')}</dt><dd>${t('横屏','Landscape')}</dd></div></dl><details class="download-help"><summary>${t('版本说明','About this version')}</summary><p>${t('新版界面已随客户端安装。联网读取最新观测；连接失败时显示标注为离线快照的数据。可更新同签名的 2.0.0 / 2.0.1 预览版，不能覆盖原版 1.7。','The new interface is bundled with the client. Observations load online; connection failures use a labelled offline snapshot. Updates same-signed 2.0.0 / 2.0.1 previews, not the original 1.7 app.')}</p></details></div><div class="download-art" aria-hidden="true"><div class="orbit-line"></div><span>DMS</span></div></section>`;
@@ -360,14 +401,19 @@
       }]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
         plugins:{polarOptics:{gaps,spans:series.spans,language:lang},legend:{display:false},tooltip:{enabled:!mini,backgroundColor:'#111e2af5',titleColor:'#adbfca',bodyColor:'#e1ebf1',padding:12,cornerRadius:9,borderColor:'#d3e5ef2e',borderWidth:1,titleFont:{family:'Consolas',size:11,weight:'normal'},bodyFont:{family:'Segoe UI',size:13}}},
-        scales:{x:{display:!mini,title:{display:!mini,text:axisTime},grid:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:6,maxRotation:0,callback:function(value){return this.getLabelForValue(value).slice(5,16);}}},
+        scales:{x:{display:!mini,title:{display:!mini,text:axisTime},grid:{display:!mini},ticks:{color:'#9bb0be',maxTicksLimit:6,maxRotation:0,callback:function(value){return this.getLabelForValue(value).slice(5,16);}}},
           y:{display:!mini,title:{display:!mini,text:axisValue},grid:{color:'#bbd4e610'},border:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:5}}}
       }
+    };
+    // Read the original numeric sample so tooltips retain precision and pair each
+    // reading with its unit, including after switching to a linear time axis.
+    config.options.plugins.tooltip.callbacks={
+      label:item=>Number.isFinite(item.raw)?c[lang]+'   '+item.raw+(c.unit?' '+c.unit:''):''
     };
     if(timeAxis){
       Object.assign(config.options.scales.x,{type:'linear',min:series.times[0],max:gaps.some(gap=>gap.to===null)?Date.now():series.times[series.times.length-1]});
       config.options.scales.x.ticks.callback=value=>timeLabel(value);
-      config.options.plugins.tooltip.callbacks={title:items=>items.length?timeLabel(items[0].parsed.x,true):''};
+      config.options.plugins.tooltip.callbacks.title=items=>items.length?timeLabel(items[0].parsed.x,true):'';
     }
     if(existing){
       const next=window.ExpeditionCharts?.configure(config,c.key,mini)||config;
@@ -457,11 +503,11 @@
       }
     }catch(e){if(request!==generation)return;localController?.abort();rows=[];status='error';refreshing=false;render();}
   }
-  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';}
-  function navigate(view,node=station){
+  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';if(active==='sensors'&&p.has('sensor')&&D.channels(station).some(c=>c.key===p.get('sensor'))){channel=p.get('sensor');range='100';}}
+  function navigate(view,node=station,sensor){
     if(view==='hardware'&&active!=='hardware')deviceView='photos';
     const changed=node!==station;active=view;station=node;
-    history.pushState({},'',url(view,node));
+    history.pushState({},'',url(view,node)+(sensor?'&sensor='+encodeURIComponent(sensor):''));
     if(changed){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}
     else if((requiresHistory()||viewNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}
     else{render();if(['network','location'].includes(view))load(true);}
@@ -532,9 +578,12 @@
   document.addEventListener('pointerdown',preloadNetworkIntent,{passive:true});
   if(!('PointerEvent' in window))document.addEventListener('mouseover',preloadNetworkIntent,{passive:true});
   document.addEventListener('click',e=>{
-    const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();navigate(a.dataset.route,a.dataset.node||station);return;}
+    const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(a.dataset.sensor&&a.dataset.route==='sensors'){channel=a.dataset.sensor;range='100';}navigate(a.dataset.route,a.dataset.node||station,a.dataset.sensor);return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.channel&&b.dataset.channel!==channel){channel=b.dataset.channel;render();window.scrollTo({top:0,behavior:'smooth'});}
+    if(b.dataset.channel&&b.dataset.channel!==channel){
+      channel=b.dataset.channel;
+      if(new URLSearchParams(location.search).has('sensor'))history.replaceState(history.state,'',url('sensors')+'&sensor='+encodeURIComponent(channel));
+      render();window.scrollTo({top:0,behavior:'smooth'});}
     if(b.dataset.range&&b.dataset.range!==range){range=b.dataset.range;if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else render();}
     if(b.dataset.device){if(b.dataset.device==='concept')discardFailedInstrument();deviceView=b.dataset.device;render();}
     if(b.dataset.photo!==undefined){photo=Number(b.dataset.photo)===1?1:0;render();viewQuery('.photo-original')?.focus({preventScroll:true});}
@@ -545,6 +594,17 @@
     if(['previous-photo','next-photo'].includes(b.dataset.action)){photo=photo===0?1:0;render();}
   });
   document.addEventListener('visibilitychange',()=>{const frame=viewQuery('.field-frame');if(frame)fieldVisibility(frame);if(document.hidden)cancelChartRender();else{drawVisibleCharts();presentation?.resume();}});
+  // Keep text from scrolling through the transparent scene navigation.
+  let headerRaised;
+  function syncHeaderContrast(){
+    const raised=window.scrollY>24;
+    if(raised===headerRaised)return;
+    headerRaised=raised;
+    $('appHeader').classList.toggle('over-content',raised);
+  }
+  window.addEventListener('scroll',syncHeaderContrast,{passive:true});
+  window.addEventListener('pageshow',syncHeaderContrast);
+  syncHeaderContrast();
   window.addEventListener('dms:client-orientation',()=>{const frame=viewQuery('.field-frame');if(frame)fieldVisibility(frame);earthObserver?.disconnect();observeEarth();});
   window.addEventListener('message',e=>{
     if(e.origin===location.origin&&['ready','degraded','unavailable'].includes(e.data?.state)){
@@ -557,7 +617,7 @@
     if(e.data?.type==='dms:field-scroll'){const delta=e.data.deltaY;if(Number.isFinite(delta))window.scrollBy({top:Math.max(-innerHeight,Math.min(innerHeight,delta)),left:0,behavior:'instant'});}
   });
   window.addEventListener('anx:telemetryaccess',()=>{if(active==='telemetry'){if(requiresHistory()&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{renderTable();finishSurfaces();}}});
-  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if((requiresHistory()||viewNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
+  window.addEventListener('popstate',()=>{const before=station;readRoute();if(before!==station){if(active!=='sensors'||!new URLSearchParams(location.search).has('sensor'))channel=null;const lock=document.querySelector('.access-lock');if(lock&&!lock.hidden)lock.click();load();}else if((requiresHistory()||viewNeedsHistory())&&D.isSnapshot(rows)){if(!showPreparedHistory())load();}else{render();if(['network','location'].includes(active))load(true);}});
   window.addEventListener('pagehide',event=>{sceneIntentGeneration++;if(!event.persisted)presentation?.dispose();});
   window.addEventListener('pageshow',()=>presentation?.resume());
   function tick(){const clock=$('clock');if(clock)clock.textContent=new Date().toISOString().slice(11,19)+' UTC';}
