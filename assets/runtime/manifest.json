@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.9044011378da.js",
-      "src": "./assets/runtime/app.9044011378da.js",
-      "url": "./assets/runtime/app.9044011378da.js",
-      "sha256": "9044011378da4c6cccfb6f87992764c467d0cb5de83861224383283c99b5c4e6",
-      "bytes": 188683,
-      "gzipBytes": 60144,
+      "file": "assets/runtime/app.9a7ff01631a9.js",
+      "src": "./assets/runtime/app.9a7ff01631a9.js",
+      "url": "./assets/runtime/app.9a7ff01631a9.js",
+      "sha256": "9a7ff01631a9ee9362db9fb1e2e454dee1479d67b01c92e48f4e0f73bb82e3e9",
+      "bytes": 189933,
+      "gzipBytes": 60835,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -94,8 +94,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "288ab1c79f6a9ff6a4cfb2c621307467180438f48ffc2d96639477875e015351",
-          "bytes": 98108
+          "sha256": "eb4e214088f27ffa6ed5f7b97ad66d90522e808b3a23eba121826489f4c50eb0",
+          "bytes": 99510
         }
       ]
     },

@@ -316,6 +316,27 @@
       <p class="power-note">${t('电压、电流和功率均为同批样本的日中位数。','Values are daily medians from the same samples.')}</p>
     </section>`;
   }
+  // A single stroke weight keeps the channel marks legible at 16–19px.
+  const channelMarks={
+    temperature:'M14 13.8V5a3 3 0 0 0-6 0v8.8a5 5 0 1 0 6 0ZM11 9v9m6-12h2m-2 4h1.5',
+    humidity:'M12 2.8C10 6 5 11 5 14.4a7 7 0 0 0 14 0C19 11 14 6 12 2.8ZM8.6 14.6a3.5 3.5 0 0 0 3.3 3.3',
+    solar:'M16.4 12a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 0 1 8.8 0ZM12 2v2.4m0 15.2V22M2 12h2.4m15.2 0H22M5 5l1.7 1.7m10.6 10.6L19 19M5 19l1.7-1.7M17.3 6.7 19 5',
+    a:'M2 12h4l3-8 5.5 16 3.5-8h4',
+    v:'M13.8 2 4.9 13.5h6.5L10 22l9.1-11.6h-6.6Z',
+    wind:'M3 8.4h8a2.8 2.8 0 1 0-2.8-2.8M2 12h16a3.2 3.2 0 1 0-3.2-3.2M4 15.7h8a2.6 2.6 0 1 1-2.6 2.6',
+    b:'M5.6 19a9.5 9.5 0 1 1 12.8 0ZM12 5.8v1.7M5.4 12h1.7m9.8 0h1.7M12 13l4-5M13 13a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+    d:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16.5 7.5l-3 6-6 3 3-6Z',
+    power:'M3 19V9m6 10V5m6 14v-7m6 7V7',
+    soc:'M4 6.5h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM22 10v4M6 10v4m4-4v4m4-4v4'
+  };
+  function channelButton(c,precision){
+    const mark=({j:'temperature',t:'temperature',k:'humidity',h:'humidity',l:'solar',s:'solar'})[c.key]||c.key;
+    const value=n(sampleValue(rows[0],c.key),precision);
+    return `<button type="button" data-channel="${c.key}" aria-pressed="${c.key===channel}">
+      <svg class="sensor-mark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${channelMarks[mark]||channelMarks.a}"/></svg>
+      <span>${c[lang]}</span><b>${value}</b><small>${c.unit}</small>
+    </button>`;
+  }
   function sensors() {
     const defs=seriesChannels();if(!defs.some(c=>c.key===channel))channel=defs[2].key;
     const selected=defs.find(c=>c.key===channel),interval=visibleTrend(),stats=D.valueRange(['soc','power'].includes(channel)?interval.map(r=>({[channel]:sampleValue(r,channel)})):interval,channel);
@@ -330,7 +351,7 @@
     const compactChannels=client?.mobile?'':`<label class="variable-picker"><span>${t('观测变量','Variable')}</span>
       <select data-variable aria-label="${t('选择观测变量','Select observation variable')}">${defs.map(c=>`<option value="${c.key}" ${channel===c.key?'selected':''}>${c[lang]} · ${c.unit}</option>`).join('')}</select>
     </label>`;
-    return `${title()}<div class="trend-workspace">${compactChannels}<aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map((c,i)=>`<button data-channel="${c.key}" aria-pressed="${c.key===channel}"><span class="channel-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${c[lang]}<small>${c.unit}</small></span><b>${n(sampleValue(rows[0],c.key),precision(c.key))}</b></button>`).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity ${compareKey?'paired':''}"><h2>${selected[lang]}</h2><div class="signal-value">${n(sampleValue(rows[0],channel),precision(channel))}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近 100 条','Last 100')],['24h',t('近 24 小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="series-period"><span>${t('时段','Period')}</span><time>${extent}</time>${comparisonControl(other,interval)}</div><div class="chart-box featured-chart ${compactNotes?'has-periods':''}"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count||compareKey||status==='error'?'':`<p class="chart-empty">${interval.length?t('此时段暂无有效读数','No readings in this period'):note()}</p>`}</div>${compactNotes}${periodRibbon(interval)}${channel==='power'?`<p class="power-note">${t('功率（W）= 电压（V）× 电流（mA）÷ 1000，正负号表示电流方向。','Power (W) = voltage (V) × current (mA) ÷ 1000. The sign indicates current direction.')}</p>`:''}<div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,precision(channel)):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,precision(channel)):'—',selected.unit)}${metric(t('有效 / 总记录','Valid / total'),stats.count.toLocaleString()+' / '+interval.length.toLocaleString())}<span>${interval.length?badge():''}</span></div></section></div>${powerComparison(interval)}`;
+    return `${title()}<div class="trend-workspace">${compactChannels}<aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map(c=>channelButton(c,precision(c.key))).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity ${compareKey?'paired':''}"><h2>${selected[lang]}</h2><div class="signal-value">${n(sampleValue(rows[0],channel),precision(channel))}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近 100 条','Last 100')],['24h',t('近 24 小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="series-period"><span>${t('时段','Period')}</span><time>${extent}</time>${comparisonControl(other,interval)}</div><div class="chart-box featured-chart ${compactNotes?'has-periods':''}"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count||compareKey||status==='error'?'':`<p class="chart-empty">${interval.length?t('此时段暂无有效读数','No readings in this period'):note()}</p>`}</div>${compactNotes}${periodRibbon(interval)}${channel==='power'?`<p class="power-note">${t('功率（W）= 电压（V）× 电流（mA）÷ 1000，正负号表示电流方向。','Power (W) = voltage (V) × current (mA) ÷ 1000. The sign indicates current direction.')}</p>`:''}<div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,precision(channel)):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,precision(channel)):'—',selected.unit)}${metric(t('有效 / 总记录','Valid / total'),stats.count.toLocaleString()+' / '+interval.length.toLocaleString())}<span>${interval.length?badge():''}</span></div></section></div>${powerComparison(interval)}`;
   }
   function archive() {
     const stage=station==='a01'&&rows.length?historyBook.period(station,rows[0].time):null;
