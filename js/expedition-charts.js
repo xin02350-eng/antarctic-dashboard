@@ -69,7 +69,13 @@
     if(!plot||!document?.createElement)return;
     let note=Array.from(plot.children).find(node=>node.getAttribute('data-gap-chart')===canvas.id);
     const noteId=canvas.id+'-maintenance';
-    if(!gaps.length){note?.remove();if(canvas.getAttribute?.('aria-describedby')===noteId)canvas.removeAttribute('aria-describedby');return;}
+    // The main graph has a visible legend. Reuse it for assistive technology
+    // instead of announcing a second copy of every missing interval.
+    const legend=canvas.id==='signalChart'&&plot.nextElementSibling;
+    if(gaps.length&&legend?.id==='signalGaps'){
+      note?.remove();canvas.setAttribute?.('aria-describedby',legend.id);return;
+    }
+    if(!gaps.length){note?.remove();if([noteId,'signalGaps'].includes(canvas.getAttribute?.('aria-describedby')))canvas.removeAttribute('aria-describedby');return;}
     if(!note){
       note=document.createElement('div');note.className='chart-maintenance';note.setAttribute('role','note');note.setAttribute('data-gap-chart',canvas.id);
       note.id=noteId;plot.appendChild(note);

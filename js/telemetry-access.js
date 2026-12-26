@@ -24,17 +24,16 @@
   function translate() {
     var zh = document.documentElement.getAttribute('data-lang') === 'zh';
     form.querySelector('.access-status').textContent = unlocked
-      ? (zh ? '已解锁全部记录 · 按时间从新到旧排列' : 'All records unlocked · Newest first')
-      : (zh ? '当前可查看最新 100 条记录' : 'Latest 100 records available');
-    more.textContent = zh ? '查看更早的数据' : 'View earlier records';
+      ? (zh ? '已解锁全部记录' : 'All records unlocked')
+      : '';
+    more.textContent = zh ? '查看更早记录' : 'View earlier records';
     more.hidden = unlocked || expanded;
     more.setAttribute('aria-expanded', String(expanded));
     label.textContent = zh ? '访问密码' : 'Access password';
-    submit.textContent = zh ? '解锁全部数据' : 'Unlock all records';
+    submit.textContent = zh ? '解锁' : 'Unlock';
     lock.textContent = zh ? '重新锁定' : 'Lock again';
     input.hidden = label.hidden = submit.hidden = unlocked || !expanded;
     input.disabled = unlocked || !expanded;
-    input.placeholder = zh ? '输入密码查看全部' : 'Password to view all';
     lock.hidden = !unlocked;
     error.textContent = failed ? (zh ? '密码错误，请重试。' : 'Incorrect password. Please try again.') : '';
     input.setAttribute('aria-invalid', String(failed));

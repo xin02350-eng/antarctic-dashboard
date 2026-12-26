@@ -239,7 +239,7 @@
     // the callback, so fallback disposal cannot break a later full-quality map.
     if(previous!==map&&(previous!==pendingMap||primarySettled))releaseTexture(previous);
     material.color.set(0xffffff);material.needsUpdate=true;viewport.dataset.surfaceSource=mode;
-    mapStatus=complete?tr('蓝线地球 / 本地地理数据','BLUE-LINE EARTH / LOCAL GEOGRAPHY'):tr('地理边界暂未加载','GEOGRAPHIC BOUNDARIES UNAVAILABLE');
+    mapStatus=complete?'':tr('地理边界暂未加载','GEOGRAPHIC BOUNDARIES UNAVAILABLE');
     if(!contextLost)status.textContent=mapStatus;
     // A recovery texture must not remove the failure explanation before its
     // first successful render, including while a cached route is offscreen.
@@ -297,7 +297,7 @@
       en=value==='en';q.set('lang',value);translateCopy();
       viewport.setAttribute('aria-label',tr('三维地球：南京、东北哈尔滨、南极；方向键旋转，加减键缩放','3D Earth: Nanjing, Northeast Harbin, Antarctica; arrows rotate, plus/minus zoom'));
       labels.forEach((label,i)=>{label.el.innerHTML=markerMarkup(locations[i]);label.width=0;label.height=0;});
-      mapStatus=tr('蓝线地球 / 本地地理数据','BLUE-LINE EARTH / LOCAL GEOGRAPHY');status.textContent=mapStatus;
+      mapStatus='';status.textContent=mapStatus;
       dragging=false;touchControls?.clear();target=null;distance=390;time=0;earth.rotation.set(.48,-2.05,0);
       document.querySelectorAll('[data-earth-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.earthView==='network')));
       resetClock();wake();return true;

@@ -3,6 +3,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const book=require('../js/instrument-history.js');
 
+test('trial low uses the first measured minimum, never missing readings',()=>{
+  const rows=[['2026-12-05',null],['2026-12-06',''],['2026-12-08',2],['2026-12-09','0'],['2026-12-10',0],['2027-01-01',-90]].map(([time,t])=>({time,t})).reverse();
+  const summary=book.summarize(rows,'a01');
+  assert.equal(summary[2].low,null);
+  assert.deepEqual(summary[3].low,{time:'2026-12-09',value:0});
+});
+
 test('derived watts require simultaneous voltage and signed current in mA',()=>{
   assert.equal(book.power({v:'13.62',a:39}),.53118);
   assert.equal(book.power({v:12,a:-39}),-.468);

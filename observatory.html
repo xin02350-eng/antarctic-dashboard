@@ -22,10 +22,10 @@
   <script defer src="./js/polar-scene.js?v=20261226w"></script>
   <script defer src="./js/expedition-icons.js?v=20261003a"></script>
   <script defer src="./js/expedition-actions.js?v=20261004g"></script>
-  <script defer src="./js/observatory.js?v=20261004a"></script>
+  <script defer src="./js/observatory.js?v=20261226zf"></script>
 </head>
 <body>
-  <div id="polarScene" aria-label="南极冰原上的原创监测装置三维概念场景"></div>
+  <div id="polarScene" aria-label="南极监测装置三维示意"></div>
   <div class="scene-shade" aria-hidden="true"></div>
   <div class="scene-grain" aria-hidden="true"></div>
   <div class="scene-fallback" id="sceneFallback" hidden><p data-zh="三维场景暂不可用，观测数据与页面导航仍可使用。" data-en="3D is unavailable. Observation data and navigation remain accessible."></p></div>
@@ -33,10 +33,10 @@
   <header class="masthead">
     <a class="brand" href="./observatory.html" aria-label="DMS 极境观测首页"><span class="brand-mark">D<span>·</span>M<span>·</span>S</span><span class="brand-caption" data-zh="分布式监测系统" data-en="DISTRIBUTED MONITORING"></span></a>
     <nav class="main-nav" aria-label="主导航">
-      <a href="./observatory.html" class="active" aria-current="page"><span data-zh="极境现场" data-en="FIELD VIEW"></span></a>
+      <a href="./observatory.html" class="active" aria-current="page"><span data-zh="沉浸现场" data-en="FIELD VIEW"></span></a>
       <a href="./network.html"><span data-zh="观测网络" data-en="NETWORK"></span></a>
-      <a href="./dashboard.html" data-destination="dashboard"><span data-zh="任务控制" data-en="MISSION CONTROL"></span></a>
-      <a href="./hardware.html" data-destination="hardware"><span data-zh="装置档案" data-en="HARDWARE"></span></a>
+      <a href="./dashboard.html" data-destination="dashboard"><span data-zh="首页" data-en="HOME"></span></a>
+      <a href="./hardware.html" data-destination="hardware"><span data-zh="实物展示" data-en="INSTRUMENTS"></span></a>
     </nav>
     <div class="header-tools"><time id="utcClock">--:--:-- UTC</time><button id="languageButton" type="button" aria-label="Switch to English">EN</button></div>
   </header>
@@ -44,16 +44,14 @@
   <main>
     <section class="mission-copy" aria-labelledby="missionTitle">
       <p class="eyebrow"><span class="tiny-cross">+</span> ANTARCTIC FIELD OBSERVATORY</p>
-      <h1 id="missionTitle"><span data-zh="始于监测，" data-en="From Monitoring,"></span><br><span class="title-light" data-zh="走向未知" data-en="Toward the Unknown"></span></h1>
-      <p class="mission-description" data-zh="未知之境，需要探索者的脚步；\n无人之地，需要第一组观测数据。" data-en="The unknown requires explorers;\nUninhabited lands require the first set of observations."></p>
-      <a class="primary-link" href="./dashboard.html" data-destination="dashboard"><span data-zh="进入观测控制台" data-en="OPEN MISSION CONTROL"></span><span aria-hidden="true">↗</span></a>
-      <div class="mission-index"><span>01 /</span><div><strong data-zh="单主轴 · 三面光伏观测节点" data-en="SINGLE-MAST SOLAR OBSERVATORY"></strong><small>TRI-FACE SOLAR / GPS / LoRa</small></div></div>
+      <h1 id="missionTitle"><span data-zh="极地环境" data-en="Polar"></span><br><span class="title-light" data-zh="监测站" data-en="Observatory"></span></h1>
+      <p class="mission-description" data-zh="三面光伏供电，传感器采集气象数据，\n再通过 LoRa 无线传回。" data-en="Solar panels on three sides power the sensors.\nLoRa transmits the weather readings."></p>
+      <a class="primary-link" href="./sensors.html" data-destination="sensors"><span data-zh="查看观测曲线" data-en="VIEW TRENDS"></span><span aria-hidden="true">↗</span></a>
     </section>
 
     <aside class="telemetry" aria-label="最新观测数据">
-      <div class="telemetry-heading"><span class="eyebrow">NODE TELEMETRY</span><span id="dataState" class="data-state" data-state="loading" role="status">连接中</span></div>
+      <div class="telemetry-heading"><span id="dataState" class="data-state" data-state="loading" role="status">连接中</span></div>
       <h2><span id="stationName">DMS–A01</span><span class="node-symbol" aria-hidden="true">⌁</span></h2>
-      <p class="source-note" data-zh="实际采集数据 · 非场景模拟值" data-en="MEASURED DATA · NOT SIMULATED"></p>
       <dl class="readouts">
         <div class="main-reading"><dt data-zh="环境温度" data-en="AIR TEMPERATURE"></dt><dd><strong id="valueTemp">—</strong><span>°C</span></dd></div>
         <div><dt data-zh="风速" data-en="WIND SPEED"></dt><dd><strong id="valueWind">—</strong><span>m/s</span></dd></div>
@@ -71,26 +69,26 @@
     <div class="instrument-label" id="powerLabel" aria-hidden="true"><span class="label-dot"></span><span><b data-zh="三面光伏" data-en="TRI-FACE SOLAR"></b><small data-zh="单主轴 · 三棱柱结构" data-en="SINGLE MAST · TRIANGULAR PRISM"></small></span></div>
 
     <div class="view-controls" aria-label="三维场景控制">
-      <span class="control-caption">PERSPECTIVE</span>
+
       <button type="button" data-view="wide" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></svg><span data-zh="全景" data-en="WIDE"></span></button>
       <button type="button" data-view="close" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21M10 7v6M7 10h6"/></svg><span data-zh="近景" data-en="DETAIL"></span></button>
       <button type="button" data-view="top" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zM3 14l9 5 9-5"/></svg><span data-zh="俯瞰" data-en="ABOVE"></span></button>
     </div>
 
-    <div class="field-caption"><span class="field-cross" aria-hidden="true">+</span><div><span>ANTARCTICA / EXTREME ENVIRONMENT</span><p data-zh="概念场景 · 暴风雪非实时天气 · 通信为示意" data-en="CONCEPT SCENE · WEATHER & SIGNALS ARE ILLUSTRATIVE"></p></div></div>
+    <div class="field-caption"><div><p data-zh="天气与通信效果为示意，读数来自测站。" data-en="Weather and signals are illustrative. Readings come from the station."></p></div></div>
     <div class="interaction-hint" data-zh="拖动环绕 · 滚轮缩放" data-en="DRAG TO ORBIT · SCROLL TO ZOOM"></div>
     <div id="environmentStatus" class="environment-status" role="status" data-zh="正在加载极地环境…" data-en="Loading polar environment…">正在加载极地环境…</div>
   </main>
 
   <footer class="mission-dock">
-    <div class="dock-intro"><span class="eyebrow">OBSERVATION NODES</span><span data-zh="选择观测节点" data-en="SELECT A NODE"></span></div>
+    <div class="dock-intro"><span data-zh="选择观测节点" data-en="SELECT A NODE"></span></div>
     <div class="station-tabs" role="group" aria-label="观测节点">
-      <button type="button" data-station="a01" aria-pressed="true"><span class="station-dot"></span><b>DMS–A01</b><small data-zh="01 / 观测节点" data-en="01 / OBSERVATION NODE"></small></button>
-      <button type="button" data-station="a02" aria-pressed="false"><span class="station-dot"></span><b>DMS–A02</b><small data-zh="02 / 观测节点" data-en="02 / OBSERVATION NODE"></small></button>
-      <button type="button" data-station="a03" aria-pressed="false"><span class="station-dot"></span><b>DMS–A03</b><small data-zh="03 / 观测节点" data-en="03 / OBSERVATION NODE"></small></button>
+      <button type="button" data-station="a01" aria-pressed="true"><span class="station-dot"></span><b>DMS–A01</b></button>
+      <button type="button" data-station="a02" aria-pressed="false"><span class="station-dot"></span><b>DMS–A02</b></button>
+      <button type="button" data-station="a03" aria-pressed="false"><span class="station-dot"></span><b>DMS–A03</b></button>
     </div>
     <a class="globe-link" href="./index.html?view=globe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span data-zh="全球视野" data-en="GLOBAL VIEW"></span><span>↗</span></a>
   </footer>
-  <noscript><p class="no-script">请启用 JavaScript 查看三维场景。<a href="./dashboard.html">进入仪表盘</a></p></noscript>
+  <noscript><p class="no-script">请启用 JavaScript 查看三维场景。<a href="./dashboard.html">返回首页</a></p></noscript>
 </body>
 </html>

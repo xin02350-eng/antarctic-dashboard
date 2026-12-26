@@ -21,11 +21,18 @@ test('repeated preparation cannot rebuild a populated or active route and ordina
  const ui=View.route(h.root,'sensors');assert.equal(View.route(h.root,'analysis'),ui);assert.equal(View.prepare(h.root,'sensors',h.draft('field')),null);assert.equal(h.root.childNodes.length,2);
 });
 function functions(code,names){const out={};function walk(n){if(!n||typeof n!=='object')return;if(n.type==='FunctionDeclaration'&&names.includes(n.id?.name))out[n.id.name]=code.slice(n.start,n.end);for(const v of Object.values(n))if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')walk(v);}walk(acorn.parse(code,{ecmaVersion:'latest'}));return out;}
-test('normal network/location rendering is byte-identical and preparing Network does not depend on current route',()=>{
+test('public network copy preserves routes and preparing Network matches a direct visit',()=>{
  const previous=fs.readFileSync(path.join(__dirname,'fixtures/network-original.js'),'utf8'),current=functions(source,['network']).network;
- function html(code,{active='network',station='a01',lang='zh',target}={}){const ctx={active,station,rows:[],networkRows:{a01:[],a02:null,a03:[]},D:{summary:(_rows,id)=>({gps:id==='a01'?{x:32,y:118,n:3,time:'original'}:null,total:id==='a01'?17:0})},t:(zh,en)=>lang==='zh'?zh:en,n:v=>String(v),title:()=>'<h1>'+active+'</h1>',badge:()=>'<badge>',date:v=>String(v),url:(view,node)=>'url:'+view+':'+node,link:(view,text,cls='')=>'<a class="'+cls+'" href="'+view+'">'+text+'</a>'};vm.createContext(ctx);vm.runInContext(code,ctx);return ctx.network(target);}
- for(const active of ['network','location','dashboard'])for(const station of ['a01','a02','a03'])for(const lang of ['zh','en'])assert.equal(html(current,{active,station,lang}),html(previous,{active,station,lang}));
- assert.equal(html(current,{active:'dashboard',target:'network'}),html(previous,{active:'network'}));
+ function html(code,{active='network',station='a01',lang='zh',target}={}){const ctx={active,station,rows:[],networkRows:{a01:[],a02:null,a03:[]},D:{summary:(_rows,id)=>({gps:id==='a01'?{x:32,y:118,n:3,time:'original'}:null,total:id==='a01'?17:0,latest:id==='a01'?{time:'2026-12-26 12:00'}:{}})},t:(zh,en)=>lang==='zh'?zh:en,n:v=>String(v),title:()=>'<h1>'+active+'</h1>',badge:()=>'<badge>',date:v=>v?String(v):'—',url:(view,node)=>'url:'+view+':'+node,link:(view,text,cls='')=>'<a class="'+cls+'" href="'+view+'">'+text+'</a>'};vm.createContext(ctx);vm.runInContext(code,ctx);return ctx.network(target);}
+
+ const links=markup=>markup.match(/<a [^>]+>/g);
+ for(const active of ['network','location'])for(const station of ['a01','a02','a03'])for(const lang of ['zh','en']){
+   const opts={active,station,lang},markup=html(current,opts);
+   assert.deepEqual(links(markup),links(html(previous,opts)));
+   assert.equal(html(current,{...opts,active:'dashboard',target:active}),markup);
+   assert.match(markup,/2026-12-26 12:00/);
+   assert.doesNotMatch(markup,/undefined|Observations archived|已有观测记录|GEOGRAPHIC BASEMAP/);
+ }
 });
 const helpers=source.slice(source.indexOf('  function preloadNetworkIntent(e){'),source.indexOf("  document.addEventListener('click'",source.indexOf('  function preloadNetworkIntent(e){')));
 function intent(options={}){

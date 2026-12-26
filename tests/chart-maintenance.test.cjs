@@ -38,6 +38,16 @@ function surface(){
   return {host:plot,canvas:{id:'signalChart',parentElement:plot,ownerDocument:document,setAttribute(n,v){attributes[n]=v;},getAttribute(n){return attributes[n];},removeAttribute(n){delete attributes[n];}}};
 }
 
+test('the chart reuses the visible gap legend and drops its reference when the interval changes',()=>{
+  const {host,canvas}=surface();
+  host.nextElementSibling={id:'signalGaps'};
+  annotateGaps(canvas,[{from:row(0).time,to:null}]);
+  assert.equal(host.children.length,0);
+  assert.equal(canvas.getAttribute('aria-describedby'),'signalGaps');
+  annotateGaps(canvas,[]);
+  assert.equal(canvas.getAttribute('aria-describedby'),undefined);
+});
+
 test('one compact explanation updates in place and disappears after ongoing gaps resolve',()=>{
   const {host,canvas}=surface(),last=row(0);
   annotateGaps(canvas,[{from:last.time,to:null}],'zh',{top:10,bottom:180,left:40,right:400},420,[{left:200,right:400}]);
@@ -84,6 +94,21 @@ test('all-trend maintenance band width reflects elapsed time, not one sample slo
   const positions=gapLabelPositions([{left:210,right:250},{left:250,right:400}],chart.chartArea);
   assert.ok(positions.every(p=>p.left>=chart.chartArea.left&&p.left+p.width<=chart.chartArea.right));
   assert.notEqual(positions[0].lane,positions[1].lane,'nearby labels use separate lanes');
+});
+
+test('archive uses one trial label per change, including across append batches',()=>{
+  const source=fs.readFileSync(require('node:path').join(__dirname,'../js/expedition-app.js'),'utf8');
+  const helper=source.slice(source.indexOf('  function tableRows('),source.indexOf('  function renderTable('));
+  const ctx=vm.createContext({client:{mobile:false},D:require('../js/expedition-data.js'),date:v=>v,t:zh=>zh,esc:String,mode:String,
+    station:'a01',lang:'zh',historyBook:require('../js/instrument-history.js'),localize:v=>v[0]});
+  vm.runInContext(helper,ctx);
+  const rows=['2026-12-06','2026-12-05','2026-10-27','2026-10-26'].map(time=>({time}));
+  const html=ctx.tableRows(rows.slice(0,2),[])+ctx.tableRows(rows.slice(2),[],rows[1]);
+  assert.equal((html.match(/低温长测/g)||[]).length,1);
+  assert.doesNotMatch(html,/温度循环/);
+  assert.match(html,/设备升级调试/);
+  ctx.client.mobile=true;
+  assert.equal((ctx.tableRows(rows,[]).match(/温度循环/g)||[]).length,1);
 });
 
 test('ledger inserts a separate spanning row at a gap, including across append batches',()=>{

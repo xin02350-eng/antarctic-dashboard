@@ -14,7 +14,8 @@
   var $ = function (id) { return document.getElementById(id); };
   function text(zh, en) { return language === 'zh' ? zh : en; }
   function updateState() {
-    var names = { loading: ['连接中', 'CONNECTING'], fresh: ['已更新', 'UPDATED'], stale: ['历史数据', 'HISTORICAL'], empty: ['等待首组数据', 'AWAITING DATA'], error: ['读取失败', 'UNAVAILABLE'] };
+    var names = { loading: ['连接中', 'CONNECTING'], ready: ['', ''], empty: ['等待首组数据', 'AWAITING DATA'], error: ['读取失败', 'UNAVAILABLE'] };
+    $('dataState').hidden = state === 'ready';
     $('dataState').dataset.state = state;
     $('dataState').textContent = names[state][language === 'zh' ? 0 : 1];
   }
@@ -78,13 +79,13 @@
       if (requestId !== generation) return;
       if (!rows.length) { clearData(); state = 'empty'; updateState(); return; }
       var newest = rows[0]; latestTime = parseTime(newest.time);
-      $('valueTemp').textContent = number(newest[configs[station].temperature], 1);
+      $('valueTemp').textContent = number(newest[configs[station].temperature], 2);
       $('valueWind').textContent = number(newest.wind, 2);
-      $('valueVoltage').textContent = number(newest.v, 2);
+      $('valueVoltage').textContent = number(newest.v, 3);
       $('valuePressure').textContent = number(newest.b, 1);
       $('lastObservation').textContent = newest.time;
       $('lastObservation').setAttribute('datetime', new Date(latestTime).toISOString());
-      state = Date.now() - latestTime < 30 * 60 * 1000 && latestTime <= Date.now() + 60000 ? 'fresh' : 'stale';
+      state = 'ready';
       drawTrend(rows); updateState();
     } catch (error) {
       if (requestId !== generation) return;
