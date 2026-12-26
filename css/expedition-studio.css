@@ -2310,9 +2310,9 @@ html[data-paper=true] .field-hero .field-vignette {
   html[data-paper=true] body[data-view=dashboard] .hero-copy {
     top:calc(var(--nav-h) + clamp(12px,2vh,24px)); transform:none;
   }
-  html[data-paper=true][data-lang=zh] body[data-view=dashboard] .hero-copy h1 { line-height:1.28; }
-  html[data-paper=true][data-lang=en] body[data-view=dashboard] .hero-copy h1 { line-height:1.12; }
-  html[data-paper=true] body[data-view=dashboard] .hero-copy .hero-manifesto { line-height:2.05; }
+  html[data-paper=true][data-lang=zh] body[data-view=dashboard] .hero-copy h1 { line-height:1.34; }
+  html[data-paper=true][data-lang=en] body[data-view=dashboard] .hero-copy h1 { line-height:1.17; }
+  html[data-paper=true] body[data-view=dashboard] .hero-copy .hero-manifesto { line-height:2.16; }
 }
 html[data-paper=true] body[data-view=dashboard] .hero-copy h1 {
   font-size:clamp(44px,min(5.13vw,8vh),96px); color:#f4f8fb; line-height:1.2; letter-spacing:.08em; margin-top:clamp(20px,3.45vh,52px);
