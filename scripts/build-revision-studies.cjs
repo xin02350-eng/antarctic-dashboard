@@ -190,65 +190,103 @@ rig+=line('M397 47q12 12 0 24M385 47q-12 12 0 24',ice,1.15)+
 study('radio',rig);
 
 
-// V0.2 — continuous dark laminate with inset bus ribbons and visible extrusion.
-gradient('pvExtrusion',['#294966','#83b3c9','#e6fbff','#91bed5','#35617d']);
-gradient('pvLip',['#80b6ce','#476983','#193f5d','#102a42'],true);
-gradient('pvGlass',['#103555','#0a2542','#0e3155'],true);
-gradient('pvBlack',['#0b263e','#0b2439','#103a50','#1d4f67'],true);
-defs+='<linearGradient id="pvSheen" x1="0" y1="0" x2=".91" y2=".45">'+
- '<stop stop-color="#d6f7fc" stop-opacity=".26"/><stop offset=".30" stop-color="#d3eaf9" stop-opacity=".1"/>'+
- '<stop offset=".302" stop-color="#142c45" stop-opacity="0"/><stop offset=".62" stop-color="#809ccf" stop-opacity=".08"/>'+
- '<stop offset=".622" stop-color="#a9f3ff" stop-opacity=".2"/><stop offset=".74" stop-color="#a9f3ff" stop-opacity=".08"/>'+
- '<stop offset=".742" stop-color="#4f719c" stop-opacity="0"/><stop offset="1" stop-color="#255987" stop-opacity=".08"/></linearGradient>\n';
-function extrusion(a,b,width){
- const l=fmt(Math.hypot(b[0]-a[0],b[1]-a[1])),r=width/2;
- return place(...a,group('rotate('+fmt(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)+')',
- rect(-r,-r,l+width,width,'@pvLip',white,1,1)+
- rect(0,-r+3,l,width-5,'@pvBlack','#75aaca',1,.8)+
- line('M0 '+(-r+1.8)+'h'+l,white,.8)+line('M0 '+(r-2)+'h'+l,'#457696',1)));
-}
-function joint(x,y){
- return place(x,y,dot(0,0,8,'#0a2b43','#b4d2e0',1)+dot(0,0,6,'@brass','#fff0bf',.7)+
- face('M-3.6 0l1.8-3h3.6L3.6 0l-1.8 3h-3.6Z',dark,'#c98c4f',.8));
-}
-function stand(x,y){
- return place(x,y,face('M-16-2L126-76 148-68 6 6Z','@front',white)+
- face('M6 6L148-68V-55L6 19Z','@pvBlack',ice)+face('M-16-2L6 6V19L-16 11Z','@edge')+
- line('M9 11L145-60M9 15L145-56','#427898',1)+line('M-4-1l131-68',ice,.9)+
- extrusion([8,-4],[8,-42],14)+extrusion([122,-62],[77,-153],15)+
- extrusion([38,-18],[84,-138],8)+joint(122,-62)+joint(84,-138)+joint(8,-4)+joint(38,-18)+
- face('M-12 13L7 20 29 9v6L7 27-12 20Z','#061729','#8cb8d2',.7)+
- line('M7 20v7',ice));
-}
-let solar=stand(86,217)+extrusion([100,212],[334,296],10)+stand(310,297);
-// Panel axes in the drawing plane. Project both edge channels from the
-// same corner coordinates as the glass so that mitres stay closed.
-const ax=42,ay=174,ux=282,uy=100,vx=120,vy=-146,dx=17,dy=13;
-const Q=(u,v,d)=>[fmt(ax+u*ux+v*vx+d*dx),fmt(ay+u*uy+v*vy+d*dy)];
-for(const side of [0,1]){
- const p=(t,d)=>side?Q(1,t,d):Q(t,0,d);
- function edge(a,b,fill,c,w=.75){
-  return face('M'+[p(0,a),p(1,a),p(1,b),p(0,b)].map(p=>p.join(' ')).join('L')+'Z',fill,c,w);
+// V0.2: a glazed, single-module product study. A projective plane keeps
+// cell ribbons, aluminium rebates and mitres on the same vanishing lines.
+function panelStudy(){
+ const grad=(id,x,y,stops)=>{
+   defs+='<linearGradient id="'+id+'" x2="'+x+'" y2="'+y+'">'+stops.map(([o,c,a=1])=>
+     '<stop offset="'+o+'" stop-color="'+c+'" stop-opacity="'+a+'"/>').join('')+'</linearGradient>\n';
+ };
+ grad('pvSilicon',.26,1,[[0,'#0e2b57'],[.45,'#030e24'],[.8,'#08244b'],[1,'#030e20']]);
+ grad('pvFrame',1,.16,[[0,'#6a93ab'],[.09,'#e9fbff'],[.31,'#97bcd1'],[.49,'#436786'],[.64,'#81adca'],[.82,'#edfaff'],[1,'#779bb6']]);
+ grad('pvRim',.06,1,[[0,'#a6d5ed'],[.17,'#507a9d'],[.48,'#152e49'],[.8,'#3b627d'],[1,'#90b4cb']]);
+ grad('pvSidewall',.2,1,[[0,'#27445c'],[.28,'#486780'],[.68,'#213d57'],[1,'#0f2338']]);
+ grad('pvSilver',.82,.3,[[0,'#8baecb'],[.38,'#f1f8ff'],[.74,'#a8c4e1'],[1,'#83a6ca']]);
+ grad('pvLight',.8,.56,[[0,'#caefff',.36],[.22,'#719bd2',.07],[.405,'#d4faff',.26],[.409,'#8dc5ff',.04],[.55,'#112944',0],[1,'#6addff',.14]]);
+ grad('pvSky',.82,.31,[[0,'#77bbef',0],[.46,'#92d4fa',.05],[.47,'#91caf5',.24],[.8,'#7ac3f4',.045],[1,'#82c8ef',0]]);
+ grad('pvGlint',1,.03,[[0,'#f1ffff',0],[.4,'#daffff',.65],[.52,'#fff'],[.65,'#dbffff',.72],[1,'#cffaff',0]]);
+ grad('pvBeam',0,1,[[0,'#bddbe8'],[.17,'#7390a7'],[.21,'#193349'],[.77,'#29445e'],[.82,'#648da6'],[1,'#173549']]);
+ defs+='<radialGradient id="pvShadow"><stop stop-color="#000916" stop-opacity=".82"/><stop offset="1" stop-color="#001129" stop-opacity="0"/></radialGradient>\n';
+ const W=410,H=260;
+ // u and v are measured from the upper left, d is the depth behind the glass.
+ function project(x,y,d=0){
+   const u=x/W,v=y/H,k=1-.112*u-.039*v;
+   return [fmt((138+271*u-105*v+14*d)/k),fmt((23+60*u+157*v+15*d)/k)];
  }
- solar+=edge(0,1,side?'@edge':'@front',white,1.55)+edge(.13,.22,'@frost',ice,.55)+edge(.39,.67,dark,'#6793a9',.6)+edge(.81,.94,'#26506a',ice,.65);
- for(const t of side?[.09,.23,.77,.91]:[.08,.92]){
-  solar+=place(...p(t,.54),group('rotate('+(side?39:19)+') scale(.78 '+(side?.95:.38)+')',dot(0,0,4,'@brass',gold)+dot(0,0,2.4,dark)));
+ const contour=points=>'M'+points.map(p=>project(...p).join(' ')).join('L');
+ const plate=(pts,fill,c='none',s=.8)=>face(contour(pts)+'Z',fill,c,s);
+ const surface=(r,f,c='none',s=.8)=>plate([[r,r],[W-r,r],[W-r,H-r],[r,H-r]],f,c,s);
+ function rail(a,b,w){
+   const len=fmt(Math.hypot(b[0]-a[0],b[1]-a[1]));
+   return place(...a,group('rotate('+fmt(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)+')',
+     rect(0,-w/2,len,w,'@pvBeam','#a0c6dd',1,.75)+
+     line('M1 0h'+(len-2),'#041725',w*.28)+line('M1 '+(-w*.32)+'h'+(len-2),'#caebf7',.65)));
  }
+ const pin=(x,y)=>place(x,y,dot(0,0,5.5,'#091e33','#94bbd1',1)+dot(0,0,3.7,'@brass','#ffdcaa',.65)+
+   face('M-2 0l1-1.75h2L2 0l-1 1.75h-2Z','#0d2b43','none'));
+ function foot(x,y){
+   return place(x,y,face('M-8 0L102-66 121-61 10 6Z','@pvRim','#b4d6ea')+
+     face('M10 6L121-61v7L10 13Z','@pvSidewall',ice)+
+     face('M-8 0L10 6V13L-8 7Z','#0a1d2c',ice)+
+     line('M12 9L119-56','#061529',1.4)+
+     rail([5,1],[5,-29],11)+rail([105,-56],[64,-143],11)+
+     pin(5,1)+pin(105,-56));
+ }
+ let s=group('translate(258 245) rotate(13)','<ellipse rx="235" ry="75" fill="url(#pvShadow)"/>')+
+   foot(76,220)+rail([84,219],[350,307],7)+foot(343,310);
+ // A recessed, anodised sidewall with one groove and countersunk screws.
+ for(const right of [false,true]){
+   const p=(t,d)=>right?[W,H*(1-t),d]:[W*t,H,d];
+   const edge=(a,b,f,c='none',w=.8)=>plate([p(0,a),p(1,a),p(1,b),p(0,b)],f,c,w);
+   s+=edge(0,1,right?'@pvSidewall':'@pvRim','#aecee6',1.15)+
+     edge(.05,.14,'#caecf6')+edge(.31,.71,'#0e2940')+edge(.64,.72,'#7297b1')+
+     edge(.89,.99,'#749bb5');
+   for(const t of (right?[.094,.8]:[.082,.92])){
+     const [x,y]=project(...p(t,.5));
+     s+=place(x,y,group('rotate('+(right?31:17)+') scale(1 '+(right?.88:.56)+')',
+       dot(0,0,3.7,'#142d42','#abc9dc',.7)+dot(0,0,2,'@pvSilver')+line('M-1 0H1',dark,1)));
+   }
+ }
+ s+=surface(0,'@pvFrame','#dbf8ff',1.4)+surface(3.4,'@pvSidewall','#406381')+
+    surface(5,'#030d20','#c5dff1',.8)+surface(7,'#accada','#091929',1.3);
+ // Chamfered single-crystal wafers. Three continuous silver busbars per string.
+ const cells=[],fingers=[],bus=[],busShade=[],ties=[];
+ for(let col=0;col<8;col++){
+   const x=9+col*49.2;
+   for(let row=0;row<5;row++){
+     const y=9+row*48.7,w=47.7,h=47.2,r=4.1;
+     cells.push(contour([[x+r,y],[x+w-r,y],[x+w,y+r],[x+w,y+h-r],[x+w-r,y+h],[x+r,y+h],[x,y+h-r],[x,y+r]])+'Z');
+     for(let k=1;k<13;k++){
+       const dy=h*k/13, inset=Math.max(0,r-Math.min(dy,h-dy))+.6;
+       fingers.push(contour([[x+inset,y+dy],[x+w-inset,y+dy]]));
+     }
+   }
+   for(const dx of [10.4,23.85,37.3]){
+     bus.push(contour([[x+dx,8],[x+dx,252]]));
+     busShade.push(contour([[x+dx+1,8],[x+dx+1,252]]));
+   }
+   if(col<7){const ty=col%2===0?8:252;ties.push(contour([[x+10,ty],[x+86.5,ty]]));}
+ }
+ s+=face(cells.join(''),'@pvSilicon','#1f4665',.58)+
+  line(fingers.join(''),'#5b8ac0',.48,'opacity=".47"')+
+  line(busShade.join(''),'#030f23',.88)+line(bus.join(''),'@pvSilver',.85,'opacity=".89"')+
+  line(ties.join(''),'#ecc48e',1.5)+surface(6,'@pvLight','#85bdd7',.65);
+ // Reflections lie under the frame lip, with a bright bevel on the sunward edge.
+ s+=plate([[6,6],[116,6],[26,254],[6,254]],'#abd9ff09')+
+  plate([[229,6],[241,6],[95,254],[83,254]],'#b1dfff16')+
+  plate([[295,6],[403,6],[403,254],[149,254]],'@pvSky')+
+  line(contour([[1,H-1],[1,1],[W-1,1]]),'#ebfcff',1.25)+
+  line(contour([[4,H-4],[W-4,H-4],[W-4,4]]),'#e2f6ff',.95);
+ for(const [x,y] of [[0,0],[0,H],[W,H],[W,0]])s+=line(contour([[x,y],[x?W-6:6,y?H-6:6]]),'#243d53',.95);
+ s+=line(contour([[20,1],[230,1]]),'@pvGlint',2.5)+
+    line(contour([[181,H-1],[W-1,H-1]]),'@pvGlint',2);
+ // The same reflection catches the polished lower extrusion.
+ const [lx,ly]=project(301,H,0);
+ s+=place(lx,ly,group('rotate(16)',line('M-41 0H41','@pvGlint',1.6)+
+   face('M-14 0L-1 -1L0 -4L1 -1L14 0L1 1L0 4L-1 1Z','#f6ffff','none')));
+ return s;
 }
-symbol('wafer',face('M-17-23H17L23-17V17L17 23H-17L-23 17V-17Z','@pvGlass','#9ad1ea',1.05)+
- line(repeat(11,i=>'M-20 '+(-16.5+3.3*i)+'h40'),'#5488af',.46,'opacity=".68"')+
- line('M-11-23V23M11-23V23','#9ac3da',1.05)+line('M-9.5-22V22M12.5-22V22','#3c6f8b',.5));
-symbol('waferRow',repeat(6,i=>use('wafer',34+i*50,0)));
-solar+=group('matrix('+[ux/318,uy/318,-vx/218,-vy/218,ax+vx,ay+vy].join(' ')+')',
- rect(0,0,318,218,'@pvLip',white,2,2)+rect(4,4,310,210,'#071d32','#87b7cc',.5,1.4)+
- rect(7,7,304,204,'#133551','#6aacc2',0,1)+repeat(4,i=>use('waferRow',0,34+50*i))+
- line(repeat(3,i=>'M'+(34+100*i)+' 10h50')+repeat(2,i=>'M'+(84+100*i)+' 208h50'),gold,1.9)+
- line(repeat(6,i=>'M'+(34+50*i)+' 12V206'),'#8fc7d8',.7)+
- rect(6,6,306,206,'@pvSheen','#b9e4f4',1,.65)+line('M2 216V2H316','#f1fcff',1.25)+
- line('M0 0l6 6M318 0l-6 6M0 218l6-6M318 218l-6-6','#334f64',1.25)+
- line('M4 214H313M313 5V214',ice,1.4)+line('M10 205V11H307','#a5e5fb',.75,'opacity=".65"'));
-solar+=leader(148,106,-44,-44,-79)+leader(393,207,40,-40,56)+leader(213,240,-60,60,-73);
-study('solar',solar);
+study('solar',panelStudy());
 
 // V0.3: March 2026 EasyEDA design, reduced to a unitless display grid.
 // Artwork and approximate component envelopes, not fabrication data.
