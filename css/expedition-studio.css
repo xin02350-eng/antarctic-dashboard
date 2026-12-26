@@ -2534,3 +2534,234 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
   .trial-photos figcaption p { overflow-wrap:anywhere; }
   html[data-paper=true] .trial-report .trial-row span { white-space:normal; }
 }
+/* Glass edges use inset highlights and a shaded lower face. Keep table cells
+   and plot canvases free of decorative layers and live backdrop filters. */
+@media screen {
+  html[data-paper=true] {
+    --paper:#e0ebf2;
+    --ice-radius:13px;
+    --ice-lip:inset 0 1px 0 #fff,inset 1px 0 0 #ffffffdb,inset -1px 0 0 #f2fdffbd,
+      inset 0 -1px 0 #7295af75,inset 0 -3px 1px #e7f9ffab,inset 0 -5px 8px #78adca16;
+    --ice-shadow:0 1px 0 #99b2c1,0 3px 2px -1px #7899af7a,
+      0 7px 12px -7px #1338514f,0 21px 34px -21px #123e5c52;
+    --frosted:radial-gradient(ellipse at 102% -8%,#91c9de80,transparent 43%),
+      linear-gradient(123deg,#ffffffd9 3%,#ffffff6b 21%,#fff2 38%,transparent 38.3% 66%,#ffffff4d 79%,transparent 93%),
+      linear-gradient(148deg,#ebf7ffeb,#ffffffc9 54%,#cce5f2b8);
+    --mountain:url("../assets/polar/antarctic-ridge-v1.webp");
+    --deep-edge:inset 0 1px 0 #e7fdfff2,inset 1px 0 0 #cff9ffab,inset -1px 0 0 #bcf5ff80,
+      inset 0 -1px 0 #061f3b92,inset 0 -3px 0 #75bdd866,inset 0 -6px 8px #051f3680;
+    --deep-shadow:0 1px 0 #224a62c4,0 5px 8px -4px #183d5a61,0 22px 32px -20px #0c3b5c73;
+    --polar-shine:linear-gradient(122deg,#ecffff29 0%,#d6fbff08 17%,transparent 28% 60%,#d4fdff0f 70%,transparent 76%),
+      radial-gradient(ellipse at 87% -20%,#99efff30,transparent 55%);
+    --rime:url("../assets/polar/rime-edge.svg");
+  }
+  html[data-paper=true] body:not([data-view=dashboard]) {
+    background:radial-gradient(ellipse at 8% 9%,#f7fcff 0%,transparent 46%),
+      radial-gradient(ellipse at 98% 42%,#b4d4e133,transparent 54%),
+      linear-gradient(153deg,#d6e6ef,#edf4f8 58%,#d4e4ed);
+  }
+  html[data-paper=true] #polarAtmosphere {
+    background:linear-gradient(145deg,#a8c4d4,#c4dae5 48%,#8fb6ca);
+    -webkit-mask-image:linear-gradient(90deg,#0009,transparent 22% 70%,#000a);
+    mask-image:linear-gradient(90deg,#0009,transparent 22% 70%,#000a);
+  }
+  html[data-paper=true] .analysis-body {
+    overflow:visible; box-shadow:none; background:transparent;
+    gap:clamp(18px,1.55vw,34px); margin-block:clamp(22px,2vw,38px);
+  }
+  html[data-paper=true] :is(.analysis-body .coverage,.sampling,.network-summary,.signal-stage,
+      .trial-ledger,.hardware-showcase .hardware-telemetry,.download-story dl,.concept-layout .hardware-file),
+  html[data-paper=true] #stationDetails .overview-lower {
+    position:relative; isolation:isolate; border-radius:var(--ice-radius); background:var(--frosted);
+    box-shadow:var(--ice-lip),var(--ice-shadow); border:0;
+  }
+  html[data-paper=true] :is(.analysis-summary,.trial-note,.photo-layout .hardware-file,.energy-panel,.channel-list) {
+    position:relative; isolation:isolate; overflow:hidden; border-radius:var(--ice-radius);
+    box-shadow:var(--deep-edge),var(--deep-shadow); border:0;
+  }
+  html[data-paper=true] :is(.trial-note,.photo-layout .hardware-file,.field-strip .strip-header) {
+    background:var(--polar-shine),var(--contour-panel);
+  }
+  html[data-paper=true] :is(.trial-note,.photo-layout .hardware-file) {
+    background-size:auto,auto,auto 100%,cover;
+  }
+  html[data-paper=true] .analysis-summary {
+    background:var(--polar-shine),url("../assets/polar/contour-lines.svg") right center/72% 100% no-repeat,
+      linear-gradient(110deg,#09243cf0,#0b3652eb 44%,#114666ce 74%,#18506a8c),
+      var(--mountain) center 47%/cover,#0c3049;
+  }
+  html[data-paper=true] .analysis-summary .metric { border-color:#d7f7ff47; }
+  html[data-paper=true] .analysis-summary .metric :is(span,small) { color:#e1f4ff; }
+  html[data-paper=true] .analysis-total strong { color:#a3efec; text-shadow:0 2px 4px #041d3570; }
+  html[data-paper=true] .analysis-summary .metric strong { text-shadow:0 2px 4px #041d3570; }
+  html[data-paper=true] .analysis-body .coverage-row { border-color:#a8bfcd63; }
+  html[data-paper=true] .analysis-body .coverage :is(small,.method-note,.section-heading>span),
+  html[data-paper=true] .sampling .section-heading>span { color:#3f5a6d; }
+  html[data-paper=true] .analysis-body .coverage-row>span { color:#496577; }
+  html[data-paper=true] :is(.analysis-summary,.energy-panel,.coverage,.sampling,.trial-note,.hardware-file) {
+    transition:box-shadow .25s var(--ease);
+  }
+  html[data-paper=true] .coverage-row:hover { background-color:#d9f0f86b; }
+  html[data-paper=true] .coverage-track {
+    height:6px; border-radius:3px; background:#d8e6ef;
+    box-shadow:inset 0 1px 2px #284e6926,0 1px 0 #fff;
+  }
+  html[data-paper=true] .coverage-track i {
+    border-radius:inherit; background:linear-gradient(90deg,#1d5276,#218897 85%,#3da8b0);
+    box-shadow:inset 0 1px 0 #fff6,inset 0 -1px 0 #103a5766;
+  }
+  html[data-paper=true] .energy-panel {
+    background:var(--polar-shine),linear-gradient(180deg,#0e3655ad,#15537852 45%,#092943df 91%),
+      var(--mountain) 80% 50%/cover,#133650;
+    min-height:300px;
+  }
+  html[data-paper=true] .energy-panel .energy-ring+p {
+    color:#e2f6ff; font-weight:500; letter-spacing:.06em; margin-top:8px; text-shadow:0 1px 4px #041a31;
+  }
+  html[data-paper=true] .energy-panel .energy-ring {
+    padding:6px; width:clamp(140px,12.8vw,222px); height:auto; aspect-ratio:1;
+    background:conic-gradient(#86edf1 0%,#d1fffc var(--charge),#517891 var(--charge),#29485d 100%);
+    box-shadow:0 0 0 2px #14364d,0 0 0 3px #d8f7ffb8,0 0 0 8px #c3e7fb30,
+      0 1px 0 8px #d1f7ff6b,0 5px 5px 6px #051f384d,0 15px 27px 4px #031c3559;
+  }
+  html[data-paper=true] .energy-ring>div {
+    background:radial-gradient(ellipse at 35% -20%,#4f839bcc,transparent 57%),
+      radial-gradient(ellipse at 75% 105%,#23608780,transparent 50%),linear-gradient(145deg,#113b53,#061a30);
+    box-shadow:inset 0 2px 7px #021c327d,inset 0 -1px 0 #bbf7ff61;
+    border:3px solid #16384b;
+  }
+  html[data-paper=true] .energy-ring:before {
+    content:""; position:absolute; inset:9px; border-radius:50%; pointer-events:none;
+    background:linear-gradient(155deg,#fff4 5%,#fff1 32%,transparent 32.4% 78%,#d4faff0c 79%);
+    box-shadow:inset 0 1px 1px #ebffffa1;
+  }
+  html[data-paper=true] .energy-ring:after {
+    content:""; inset:-23px; position:absolute; border-radius:50%; pointer-events:none;
+    background:repeating-conic-gradient(#f0ffffe3 0deg .85deg,transparent .85deg 6deg);
+    -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),black calc(100% - 4px));
+    mask:radial-gradient(closest-side,transparent calc(100% - 5px),black calc(100% - 4px));
+  }
+  html[data-paper=true] .energy-panel a.energy-ring:focus-visible { outline-color:white; outline-offset:26px; }
+  html[data-paper=true] .channel-list { background:var(--polar-shine),linear-gradient(155deg,#1b4e68,#102e45 40%,#081f35); }
+  html[data-paper=true] .channel-list button[aria-pressed=true] {
+    background:linear-gradient(115deg,#94d9df,#c0f3f1 55%,#84cbd5);
+    box-shadow:inset 3px 0 0 #4aaeb8,inset 0 1px 0 #ecffff,0 2px 5px #00182e4a;
+  }
+  html[data-paper=true] .table-scroll,html[data-paper=true] .power-comparison table {
+    box-shadow:var(--ice-lip),var(--ice-shadow); border-radius:10px;
+  }
+  html[data-paper=true] .table-scroll table thead th,html[data-paper=true] .trial-head {
+    background:linear-gradient(175deg,#204b64,#0e3048); box-shadow:inset 0 1px 0 #c4f6ffad;
+  }
+  html[data-paper=true] body[data-view=dashboard] .hero-field-notes {
+    background:linear-gradient(116deg,#d9edf6,#ffffff 50%,#e6f6fc 80%,#c7e3ef);
+    box-shadow:var(--ice-lip),var(--ice-shadow); border-radius:var(--ice-radius);
+  }
+  html[data-paper=true] .field-strip .strip-header {
+    isolation:isolate; overflow:hidden; box-shadow:var(--deep-edge);
+  }
+  html[data-paper=true] :is(.analysis-summary,.trial-note,.energy-panel,.photo-layout .hardware-file,.strip-header):before {
+    content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+    background:var(--rime) right top/min(70%,395px) auto no-repeat,
+      radial-gradient(ellipse at 0 0,#d2f5ff4a,transparent 22%);
+    opacity:.92;
+  }
+  html[data-paper=true] :is(.analysis-summary,.trial-note,.photo-layout .hardware-file):after {
+    content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+    background:var(--rime) right top/min(50%,235px) auto no-repeat;
+    transform:rotate(180deg); opacity:.65;
+  }
+  html[data-paper=true] .route-page .analysis-summary:before { background-size:min(47%,455px) auto,auto; }
+  html[data-paper=true] .analysis-body .coverage:after { background-size:min(53%,398px) auto; }
+  html[data-paper=true] .route-page .sampling:after { transform:scaleX(-1); }
+  html[data-paper=true] .trend-workspace .signal-stage:after { background-size:min(32%,208px) auto; }
+  html[data-paper=true] .route-page .network-summary:after { background-size:min(20%,200px) auto; }
+  html[data-paper=true] .hardware-showcase .hardware-telemetry:after { background-size:min(28%,255px) auto; }
+  html[data-paper=true] .analysis-body .energy-panel:before { background-size:min(100%,420px) auto,auto; }
+  html[data-paper=true] :is(.analysis-body .coverage,.sampling,.network-summary,.signal-stage,
+      .hardware-showcase .hardware-telemetry,.concept-layout .hardware-file,.download-story dl):after {
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    z-index:-1;
+    background:var(--rime) top right/min(45%,332px) auto no-repeat;
+    opacity:.98;
+  }
+  html[data-paper=true] .network-summary { border-radius:0 0 var(--ice-radius) var(--ice-radius); }
+  html[data-paper=true] :is(.orbital-atlas,.globe-stage,.instrument-stage:not(.photo-mode)) {
+    border-radius:var(--ice-radius); box-shadow:var(--deep-shadow);
+  }
+  html[data-paper=true] .orbital-atlas { border-radius:var(--ice-radius) var(--ice-radius) 0 0; }
+  html[data-paper=true] .atlas-dossier { border-radius:10px; background:var(--frosted); box-shadow:var(--ice-lip),var(--ice-shadow); }
+  html[data-paper=true] .node-roster { gap:clamp(10px,1.2vw,20px); padding-top:22px; }
+  html[data-paper=true] .node-roster .node-entry {
+    background:var(--frosted); box-shadow:var(--ice-lip),var(--ice-shadow); border:0; border-radius:10px;
+  }
+  html[data-paper=true] .node-roster .node-entry.selected {
+    background:linear-gradient(135deg,#efffff,#bfebed); box-shadow:inset 0 3px #228592,var(--ice-shadow);
+  }
+  html[data-paper=true] :is(.lab-plates .trial-photos a,.has-photos .photo-stage .photo-original,
+      .has-photos .photo-rail .photo-preview,.assembly-plate img) {
+    box-shadow:var(--shelf),0 0 0 2px #ffffffb3,0 5px 10px #1743681c; border-radius:8px;
+  }
+  html[data-paper=true] :is(.day-count,.trial-row,.node-entry):focus-visible { outline-offset:-2px; }
+  @media(max-width:768px) {
+    html[data-paper=true] { --ice-radius:10px; }
+    html[data-paper=true] .energy-panel { min-height:264px; padding-block:26px; }
+    html[data-paper=true] .energy-panel .energy-ring { width:138px; }
+    html[data-paper=true] .strip-header { position:relative; }
+  }
+  @media(max-width:664px) {
+    html[data-paper=true] body[data-view=dashboard] .hero-field-notes { border-radius:0; }
+    html[data-paper=true] .analysis-summary .metric { border:0; }
+  }
+
+  html[data-paper=true] .analysis-body .energy-panel:after {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:0 -340px -204px 0; opacity:.85;
+    background:url("../assets/polar/ice-grains-v1.svg") 0 0/340px 204px;
+    --ice-x:340px; --ice-y:204px;
+  }
+  html[data-paper=true] .energy-panel .energy-ring { transition:transform .32s var(--ease); }
+  html[data-paper=true] .energy-panel .energy-ring:after { filter:drop-shadow(0 1px 1px #0d284a99); }
+  html[data-paper=true] .energy-panel .energy-ring:before { z-index:1; }
+  html[data-paper=true] .energy-panel .energy-ring :is(strong,span) { position:relative; z-index:2; }
+  html[data-paper=true] .energy-panel p { position:relative; }
+  html[data-paper=true] .energy-panel .energy-ring>div { overflow:hidden; }
+  html[data-paper=true] .energy-panel .energy-ring:before { transition:opacity .3s; opacity:.82; }
+  html[data-paper=true] .energy-panel .energy-ring:hover:before { opacity:1; }
+  html[data-paper=true] .trial-row:hover:not([aria-pressed=true]) { background:#daeff788; }
+  html[data-paper=true] .signal-stage .featured-chart { background:#ffffff61; }
+  html[data-paper=true] .node-entry,html[data-paper=true] .strip-reading { transition:transform .26s var(--ease),background-color .2s; }
+  @media(prefers-reduced-motion:no-preference) {
+    html[data-paper=true] .analysis-body .energy-panel:after { animation:ice-drift 9s linear infinite; }
+  }
+  @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    html[data-paper=true] .energy-panel a.energy-ring:is(:hover,:focus-visible) { transform:translateY(-3px) scale(1.025); }
+    html[data-paper=true] .node-roster .node-entry:is(:hover,:focus-visible) { transform:translateY(-3px); }
+    html[data-paper=true] .strip-reading:is(:hover,:focus-visible) { transform:translateY(-2px); }
+    html[data-paper=true] :is(.analysis-summary,.trial-note,.photo-layout .hardware-file,.energy-panel):hover {
+      box-shadow:inset 0 1px 0 white,inset 0 0 17px #bdecff21,var(--deep-edge),var(--deep-shadow);
+    }
+    html[data-paper=true] :is(.analysis-body .coverage,.sampling):hover {
+      box-shadow:inset 0 1px 1px white,inset 0 -2px 1px #a9d6e370,var(--ice-lip),var(--ice-shadow);
+    }
+    html[data-paper=true] .energy-panel a.energy-ring:hover:before { transform:rotate(-12deg); }
+    html[data-paper=true] .energy-panel a.energy-ring:before { transition:transform .55s var(--ease),opacity .3s; }
+  }
+  @media(min-width:769px) {
+    html[data-paper=true] body[data-view=dashboard] .hero-field-notes .strip-reading:first-child { padding-left:clamp(15px,2.25vw,48px); }
+  }
+  @media(max-width:900px) {
+    html[data-paper=true] .analysis-body .coverage-row { column-gap:6px; }
+  }
+  @media(max-width:440px) {
+    html[data-paper=true] .route-page .analysis-summary:after { opacity:.22; }
+  }
+  html[data-client=mobile] :is(.coverage,.signal-stage,.energy-panel,.hardware-telemetry,.trial-note) {
+    box-shadow:inset 0 1px 0 #dcfaff61,inset 0 -2px 1px #97d3f32b,0 10px 18px -12px #00132480;
+    background:linear-gradient(127deg,#315772d6,#0c2239f2 53%,#133849ed);
+  }
+  html[data-client=mobile] .energy-panel {
+    background:url("../assets/polar/rime-edge.svg") right top/100% auto no-repeat,
+      linear-gradient(130deg,#1a485fe8,#091e33e8); border-radius:10px;
+  }
+}

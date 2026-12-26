@@ -31,3 +31,14 @@ test('decorative snow is pointer-transparent, motion-aware and cached with the s
   assert.match(css,/@media \(prefers-reduced-motion: reduce\), print \{[^}]+revision-rail:after[^}]+animation:none/);
   assert.ok(read('scene-cache-worker.js').includes('assets/polar/ice-grains-v1.svg'));
 });
+
+test('frost stays behind the instrument and its wind layer respects motion preferences',()=>{
+  const css=read('css/expedition-studio.css');
+  const snow=css.match(/\.analysis-body \.energy-panel:after\s*\{[^{}]*ice-grains-v1\.svg[^{}]*\}/);
+  assert.ok(snow);
+  assert.match(snow[0],/pointer-events:none/);
+  assert.match(snow[0],/z-index:-1/);
+  assert.match(css,/@media\(prefers-reduced-motion:no-preference\)\s*\{\s*html\[data-paper=true\] \.analysis-body \.energy-panel:after \{ animation:ice-drift/);
+  assert.ok(read('scene-cache-worker.js').includes('assets/polar/rime-edge.svg'));
+  assert.doesNotMatch(read('assets/polar/rime-edge.svg'),/<script|<image|<filter|href="(?!#)/i);
+});
