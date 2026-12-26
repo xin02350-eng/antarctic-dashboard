@@ -153,7 +153,7 @@
   ];
   function labPlates(){
     return `<section class="lab-plates"><header class="research-heading"><div><span class="research-index">04 / TESTING</span>
-      <h2>${t('从接线到整机试验','From wiring to system tests')}</h2></div>${active==='hardware'?revisionLink(t('查看设备演进','Instrument evolution')):link('hardware',t('设备图版','Instrument plates')+' →','revision-link')}</header>
+      <h2>${t('从接线到整机试验','From wiring to system tests')}</h2></div>${link('hardware',t('设备图版','Instrument plates')+' →','revision-link')}</header>
       <div class="trial-photos">${fieldPhotos.map(([src,zh,en,cn,eng],i)=>`<figure><a href="./assets/hardware/${src}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original')} · ${t(zh,en)}"><img src="./assets/hardware/${src}" alt="${t(zh,en)}" loading="lazy" decoding="async" fetchpriority="low"></a><figcaption><i>0${i+1}</i><b>${t(zh,en)}</b><p>${t(cn,eng)}</p></figcaption></figure>`).join('')}</div>
     </section>`;
   }
@@ -528,7 +528,7 @@
   }
   function instrumentChannels(){
     const gps=D.summary(rows,station).gps;
-    return `<section class="instrument-channels"><div><h2>${t('观测能力','Observation capability')}</h2><p>${D.channels(station).map(c=>c[lang]).join(' / ')} / GPS</p></div><div><h2>${t('最近有效定位','Latest valid position')}</h2><p class="gps-reading">${gps?n(gps.x,6)+'° / '+n(gps.y,6)+'°':'—'}</p><p>${date(gps?.time)} · ${t('卫星数','Satellites')} ${gps?.n??'—'}</p>${link('location',t('查看部署位置','View deployment')+' →')}</div></section>`;
+    return `<section class="instrument-channels"><div><h2>${t('观测能力','Observation capability')}</h2><p>${D.channels(station).map(c=>c[lang]).join(' / ')} / GPS</p>${station==='a01'&&!client?.mobile?revisionLink(t('查看设备演进','Instrument evolution')):''}</div><div><h2>${t('最近有效定位','Latest valid position')}</h2><p class="gps-reading">${gps?n(gps.x,6)+'° / '+n(gps.y,6)+'°':'—'}</p><p>${date(gps?.time)} · ${t('卫星数','Satellites')} ${gps?.n??'—'}</p>${link('location',t('查看部署位置','View deployment')+' →')}</div></section>`;
   }
   function networkSummary(){
     const s=D.summary(rows,station),r=s.latest,c=D.channels(station);
@@ -544,7 +544,7 @@
     // Finish the detached draft first; connected scene frames must never be removed just to update a readout.
     const draft=document.createElement('div');draft.innerHTML=renderers[active]();
     if(active==='network'){const atlas=draft.querySelector('.atlas');atlas.classList.add('orbital-atlas');atlas.innerHTML=orbitalNetwork();}
-    if(active==='hardware')draft.insertAdjacentHTML('beforeend',instrumentChannels()+(station==='a01'&&!client?.mobile?labPlates():''));
+    if(active==='hardware')draft.insertAdjacentHTML('beforeend',instrumentChannels());
     if(['network','location'].includes(active))draft.querySelector('.atlas').insertAdjacentHTML('afterend',networkSummary());
     if(status==='ready'&&client?.offline(station)&&active!=='dashboard')draft.insertAdjacentHTML('afterbegin',`<div class="offline-banner" role="status">${t('离线快照 · 非实时','Offline snapshot · Not live')} <time>${date(rows[0]?.time)}</time><button data-action="refresh">${t('重新连接','Reconnect')}</button></div>`);
     if(status==='error')draft.insertAdjacentHTML('afterbegin',`<div class="error-banner" role="alert">${t('未能读取观测数据，当前不展示过期读数。','Could not read data. Stale readings have been cleared.')} <button data-action="refresh">${t('重试','Retry')}</button></div>`);
