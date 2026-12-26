@@ -130,7 +130,7 @@
       <li><div><span>${stamp}</span><strong>${localize(title)}</strong></div><p>${localize(detail)}</p></li>`).join('')}</ol>`:'';
     return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${overview}${events}</div>
       <figure class="revision-study">
-        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=6#${drawings[activeVersion]}" alt="${localize(version.name)} · ${illustration}">
+        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=9#${drawings[activeVersion]}" alt="${localize(version.name)} · ${illustration}">
         <figcaption>${version.id} &nbsp; / &nbsp; ${illustration}</figcaption>
       </figure>`;
   }
