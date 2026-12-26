@@ -128,7 +128,7 @@ test('data export uses the active access gate, omits derived fields and preserve
 test('temperature comparison uses actual time, shared gap boundaries and independent nulls',()=>{
   const rows=D.normalize([record('2026-01-01 00:00:00',1,0),record('2026-01-02 00:00:00',2,null),record('2026-01-10 00:00:00',3,-5)]);
   const canvas={setAttribute(){}},defs=D.channels('a01');let result;
-  const ctx=vm.createContext({D,rows,station:'a01',lang:'zh',range:'100',compareKey:'j',charts:[],chartStates:new WeakMap(),
+  const ctx=vm.createContext({D,rows,station:'a01',lang:'zh',range:'100',compareKey:'j',fieldPause:()=>false,charts:[],chartStates:new WeakMap(),
     $:()=>canvas,window:{Chart:true,ExpeditionCharts:charts},Chart:class{constructor(_,config){result=config;}}});
   vm.runInContext(block('referenceFor','comparisonControl')+block('drawChart','mapLoadState'),ctx);
   ctx.drawChart('signalChart',defs[2],rows);

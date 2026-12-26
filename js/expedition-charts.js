@@ -158,7 +158,7 @@
     const plugins=options.plugins||(options.plugins={});
     const optics=plugins.polarOptics||(plugins.polarOptics={});
     optics.paper=paper;
-    if(optics.periods?.length)layout.padding.top=optics.nextPhase?57:32;
+    if(optics.periods?.length||optics.nextPhase)layout.padding.top=optics.periods?.length&&optics.nextPhase?57:32;
     const tooltip=plugins.tooltip||(plugins.tooltip={});
     Object.assign(tooltip,{enabled:!mini,backgroundColor:'#081925fa',titleColor:'#a8c0d1',bodyColor:'#edf6fc',padding:{top:11,right:14,bottom:12,left:14},cornerRadius:4,borderColor:ink+'66',borderWidth:1,displayColors:false,caretSize:0,caretPadding:14,bodySpacing:6,titleMarginBottom:7,titleFont:{family:typeface,size:mobile?13:12,weight:'normal'},bodyFont:{family:typeface,size:mobile?14:13,weight:'600'}});
     if(paper)Object.assign(tooltip,{backgroundColor:'#142c40f7',titleColor:'#ccdeea',bodyColor:'#ffffff',borderColor:'#142c40',cornerRadius:3});
@@ -207,22 +207,24 @@
   }
   function drawPeriods(chart){
     const periods=chart.options?.plugins?.polarOptics?.periods,area=chart.chartArea,axis=chart.scales?.x,ctx=chart.ctx;
-    if(!periods?.length||!finiteArea(area)||axis?.type!=='linear')return;
+    const next=chart.options?.plugins?.polarOptics?.nextPhase;
+    if(!finiteArea(area)||(!next&&!periods?.length))return;
     ctx.save();
     try{
       ctx.font='500 12px '+typeface;
       ctx.textBaseline='middle';ctx.textAlign='center';
-      const next=chart.options.plugins.polarOptics.nextPhase;
       if(next){
+        const y=area.top-(periods?.length?50:25);
         const width=Math.min(area.right-area.left,ctx.measureText(next).width+26);
         const left=area.right-width;
         ctx.fillStyle='#e1e6f7';
-        ctx.fillRect(left,area.top-50,width,21);
+        ctx.fillRect(left,y,width,21);
         ctx.fillStyle='#344c78';
-        ctx.fillText(next,left+width/2,area.top-39,width-12);
+        ctx.fillText(next,left+width/2,y+11,width-12);
         ctx.fillStyle='#627ba9';
-        ctx.fillRect(area.right-2,area.top-50,2,46);
+        ctx.fillRect(area.right-2,y,2,area.top-y-4);
       }
+      if(!periods?.length||axis?.type!=='linear')return;
       for(const [index,period] of periods.entries()){
         const x=Math.max(area.left,axis.getPixelForValue(period.from)),end=Math.min(area.right,axis.getPixelForValue(period.to));
         if(end<=x)continue;

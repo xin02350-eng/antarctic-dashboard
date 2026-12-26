@@ -32,7 +32,7 @@
   const url=(view,node=station)=>'./expedition.html?view='+view+'&station='+node+clientQuery;
   const link=(view,text,cls='')=>`<a class="${cls}" href="${url(view)}" data-route="${view}">${text}</a>`;
   const pageNames={calendar:['观测日历','Observation calendar'],evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
-  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'||active==='sensors'&&range!=='all'&&fieldPause()?phaseStatus():''}</header>`;
+  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'?phaseStatus():''}</header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
   function fieldPause(){
     const phase=historyBook.currentTrial(station);
@@ -358,9 +358,9 @@
     const extent=interval.length?date(interval[interval.length-1].time)+' — '+date(interval[0].time):'—';
     const periods=!client?.mobile&&interval.length?
       (window.ExpeditionCharts?.gapIntervals(prepareTimeline(interval).ordered)||[]).filter(gap=>gap.to||!fieldPause()):[];
-    const pause=range==='all'&&fieldPause()?historyBook.currentTrial(station):null;
+    const pause=fieldPause()?historyBook.currentTrial(station):null;
     const pausedNote=pause?trialLink(pause,phaseCaption(pause)+t('，数据暂停更新',' · Updates paused')+' →'):'';
-    const compactNotes=periods.length||pause?`<aside id="signalGaps" class="period-notes"><strong>${t('缺测时段','Observation gaps')}</strong>
+    const compactNotes=periods.length||pause?`<aside id="signalGaps" class="period-notes">${periods.length?`<strong>${t('缺测时段','Observation gaps')}</strong>`:''}
       ${periods.map(gap=>`<time>${date(gap.from).slice(0,10)} — ${gap.to?date(gap.to).slice(0,10):t('至今','present')} · ${historyBook.gapReason(station,gap.from,gap.to,lang)}</time>`).join('')}${pausedNote}</aside>`:'';
     const compactChannels=client?.mobile?'':`<label class="variable-picker"><span>${t('观测变量','Variable')}</span>
       <select data-variable aria-label="${t('选择观测变量','Select observation variable')}">${defs.map(c=>`<option value="${c.key}" ${channel===c.key?'selected':''}>${c[lang]} · ${c.unit}</option>`).join('')}</select>
@@ -917,9 +917,9 @@
         from:D.time(p.start+' 00:00:00'),to:p.end?D.time(p.end+' 00:00:00'):D.time(ordered[ordered.length-1].time),label:trialLabel(p),short:localize(p.label)
       }));
       config.options.plugins.polarOptics.station=station;
-      // Keep the milestone outside the time scale: it follows the last sample.
-      if(fieldPause())config.options.plugins.polarOptics.nextPhase=phaseCaption(historyBook.currentTrial(station));
     }
+    // The field milestone follows the last measurement in every range.
+    if(id==='signalChart'&&fieldPause())config.options.plugins.polarOptics.nextPhase=phaseCaption(historyBook.currentTrial(station));
     if(pair){
       const samples=ordered.map(r=>D.valid(r[pair.key])?Number(r[pair.key]):null);
       const reference=maintenanceEnabled&&window.ExpeditionCharts?.gapSeries?window.ExpeditionCharts.gapSeries(ordered,samples,rawLabels).data:samples;

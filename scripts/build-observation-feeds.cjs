@@ -16,4 +16,14 @@ function build(root=path.resolve(__dirname,'..')){
     return {station,records:records.length,total:rows.length,bytes:Buffer.byteLength(contents)};
   });
 }
-module.exports={build};if(require.main===module)console.log(JSON.stringify(build()));
+// Apply the A01 exclusion only to the public copy, even if the uploader replays it.
+function buildPublic(directory){
+  if(path.resolve(directory)===path.resolve(__dirname,'..'))throw Error('Expected staged site');
+  const file=path.join(directory,D.sources.a01);
+  const raw=JSON.parse(fs.readFileSync(file,'utf8'));
+  const clean=raw.filter(row=>row?.time!=='2026-12-26 22:45:10');
+  if(clean.length!==raw.length)fs.writeFileSync(file,JSON.stringify(clean));
+  return build(directory);
+}
+module.exports={build,buildPublic};
+if(require.main===module)console.log(JSON.stringify(process.argv[2]==='--public'?buildPublic(process.argv[3]):build()));

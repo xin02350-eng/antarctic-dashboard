@@ -8,6 +8,15 @@ function fixture(t){
   for(const file of Object.values(D.sources))fs.writeFileSync(path.join(root,file),JSON.stringify(raw));build(root);
   return {raw,feed:JSON.parse(fs.readFileSync(path.join(root,'assets/observations/a01.latest.json'))),root};
 }
+test('public A01 excludes the replayed sample but retains subsequent readings and other nodes',t=>{
+  const {root}=fixture(t);
+  const sample={time:'2026-12-26 22:45:10',t:-11.63},later={time:'2026-12-27 12:30:00',t:0};
+  for(const file of Object.values(D.sources))fs.writeFileSync(path.join(root,file),JSON.stringify([sample,later]));
+  require('../scripts/build-observation-feeds.cjs').buildPublic(root);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,D.sources.a01))),[later]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,D.sources.a02))),[sample,later]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root,'assets/observations/a01.latest.json'))).summary.total,1);
+});
 function harness(f){
   const requests=[],renders=[],loader=createLoader(async file=>{requests.push(file);return new Response(JSON.stringify(file.includes('latest')?f.feed:f.raw));},D);
   const context=vm.createContext({window:{ObservationLoader:loader},D,client:null,active:'analysis',station:'a01',range:'100',rows:[],status:'loading',generation:0,controller:null,AbortController,setTimeout,clearTimeout,networkRows:{},presentation:null,refreshing:false,

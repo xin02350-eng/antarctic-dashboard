@@ -110,10 +110,6 @@ jobs:
           node --test tests/route-preparation.test.cjs
           node --test tests/instrument-history.test.cjs tests/research-workspace.test.cjs tests/charge-integration.test.cjs tests/polar-typography.test.cjs tests/field-readouts.test.cjs
 
-      - name: Build latest-observation feeds
-        # Feeds are regenerated from this checkout, including data-only releases.
-        run: node scripts/build-observation-feeds.cjs
-
       - name: Stage public site only
         run: |
           mkdir -p "$RUNNER_TEMP/site"
@@ -122,6 +118,7 @@ jobs:
             if [ "$entry" != test.html ]; then cp "$entry" "$RUNNER_TEMP/site/"; fi
           done
           cp data.json data02.json data03.json manifest.webmanifest scene-cache-worker.js "$RUNNER_TEMP/site/"
+          node scripts/build-observation-feeds.cjs --public "$RUNNER_TEMP/site"
           test -s "$RUNNER_TEMP/site/assets/observations/a01.latest.json"
 
       - name: Upload Pages artifact

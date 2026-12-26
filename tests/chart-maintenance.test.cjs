@@ -3,6 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const {gapIntervals,gapSeries,annotateGaps,finish,gapBands,gapLabelPositions}=require('../js/expedition-charts.js');
 const day=86400000;
+test('the field marker renders above short trends even without a historical phase strip',()=>{
+  const text=[],ctx={save(){},restore(){},fillRect(){},measureText(){return {width:100}},fillText(label,x,y){text.push([label,y])}};
+  for(const type of ['category','linear']){
+    finish(false).beforeDatasetsDraw({ctx,chartArea:{top:32,bottom:200,left:20,right:420},scales:{x:{type}},options:{plugins:{polarOptics:{nextPhase:'field'}}}});
+  }
+  assert.deepEqual(text,[['field',18],['field',18]]);
+});
 const row=(days,value=0)=>({time:new Date(Date.UTC(2026,10,1)+days*day).toISOString(),t:value});
 
 test('only intervals longer than four full days receive maintenance notes',()=>{
