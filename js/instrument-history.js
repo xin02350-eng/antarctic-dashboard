@@ -45,6 +45,7 @@
   // Endpoints are the last and next days with samples. Only the days strictly
   // between them are eligible for the maintenance hatch on the calendar.
   const maintenance=[
+    {station:'a01',from:'2026-10-23',to:'2026-10-27',reason:['设备调试','Device testing']},
     {station:'a01',from:'2026-10-27',to:'2026-12-05',reason:['设备升级调试','Device commissioning']}
   ];
   function gapReason(station,from,to,lang){

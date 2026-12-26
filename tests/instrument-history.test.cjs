@@ -79,5 +79,7 @@ test('only the annotated maintenance window carries the commissioning label',()=
   assert.match(book.gapReason('a01',start,end,'en'),/commissioning/);
   assert.equal(book.gapReason('a02',start,end,'zh'),'采集间断');
   assert.equal(book.gapReason('a01',start,null,'en'),'Observation gap');
-  assert.equal(book.gapReason('a01','2026-10-23',start,'zh'),'采集间断');
+  assert.equal(book.gapReason('a01','2026-10-23',start,'zh'),'设备调试');
+  assert.equal(book.gapReason('a01','2026-10-23',start,'en'),'Device testing');
+  assert.equal(book.gapReason('a01','2026-10-22',start,'zh'),'采集间断');
 });

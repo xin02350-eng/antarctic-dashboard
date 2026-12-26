@@ -23,8 +23,10 @@ function calendar(rows,selectedDay,station='a01',lang='zh',historyBook=require('
 test('calendar explains every missing day without replacing the samples on either side of a service window',()=>{
   const rows=D.normalize(['2026-10-23','2026-10-27','2026-12-05'].map(day=>record(day+' 12:00:00',2,1)));
   const html=calendar(rows,'2026-11-16');
-  assert.equal((html.match(/day-count level-0 service/g)||[]).length,38);
-  assert.equal((html.match(/day-count level-0 interruption/g)||[]).length,3);
+  assert.equal((html.match(/day-count level-0 service/g)||[]).length,41);
+  assert.doesNotMatch(html,/采集间断|level-0 interruption/);
+  for(const day of [24,25,26])assert.ok(html.includes('2026-10-'+day+' · 0 条记录 · 设备调试 ·'));
+  assert.match(html,/2026-10-27 · 1 条记录 · 低温长测/);
   assert.equal((html.match(/day-count level-4/g)||[]).length,3);
   assert.match(html,/10\.24 – 10\.26/);assert.match(html,/10\.28 – 12\.04/);
   assert.match(html,/2026-11-16 · 0 条记录 · 设备升级调试 · 电路修订 · 四层板设计 · 新增三路光伏电流监测<\/output>/);
@@ -32,7 +34,7 @@ test('calendar explains every missing day without replacing the samples on eithe
   assert.match(html,/2026-12-05 · 1 条记录 · V0\.3 温度循环 · 恢复采集/);
   assert.doesNotMatch(html,/测站版本|V0\.4/);
   const other=calendar(rows,'2026-11-16','a02','en');
-  assert.doesNotMatch(other,/commissioning|V0\.3|PCB design|data-phase=/);
+  assert.doesNotMatch(other,/Device testing|commissioning|V0\.3|PCB design|data-phase=/);
   assert.equal((other.match(/day-count level-0 interruption/g)||[]).length,41);
   assert.match(other,/3 days/);assert.match(other,/38 days/);
 });
