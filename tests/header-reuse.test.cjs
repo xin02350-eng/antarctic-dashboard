@@ -10,8 +10,8 @@ function harness(code,mobile=false){
   vm.createContext(context);vm.runInContext(labels+'\n'+code,context);
   return{context,document,nodes,writes,calls,render(){context.header();},replace(id){nodes[id]=container(id);}};
 }
-test('every page, node and language retains the original navigation plus the evolution route',()=>{
-  for(const mobile of [false,true]){const a=harness(reference.replace("'analysis','hardware'].map(navItem)","'analysis','hardware','evolution'].map(navItem)"),mobile),b=harness(current,mobile);for(const active of ['dashboard','evolution','network','location','sensors','telemetry','analysis','hardware','globe','download'])for(const station of ['a01','a02','a03'])for(const lang of ['zh','en']){
+test('every page, node and language retains the original navigation plus calendar and evolution',()=>{
+  for(const mobile of [false,true]){const a=harness(reference.replace("'analysis','hardware'].map(navItem)","'calendar','analysis','hardware','evolution'].map(navItem)"),mobile),b=harness(current,mobile);for(const active of ['dashboard','evolution','network','location','sensors','telemetry','calendar','analysis','hardware','globe','download'])for(const station of ['a01','a02','a03'])for(const lang of ['zh','en']){
     Object.assign(a.context,{active,station,lang});Object.assign(b.context,{active,station,lang});a.render();b.render();for(const id of ['appHeader','appFooter'])assert.equal(b.nodes[id].innerHTML,a.nodes[id].innerHTML);assert.equal(b.document.title,a.document.title);assert.deepEqual(b.document.documentElement,a.document.documentElement);assert.deepEqual(b.document.body.dataset,a.document.body.dataset);
   }}
 });

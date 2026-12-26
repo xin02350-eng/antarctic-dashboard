@@ -10,8 +10,8 @@
   const D=window.ExpeditionData, globalIds=new Set(['view','content','appHeader','appFooter','stationSelect','clock','recordWorkspace','telemetryData','mapStyle']);
   const $=id=>globalIds.has(id)?document.getElementById(id):viewRoot?.querySelector('#'+id);
   const viewQuery=selector=>viewRoot?.querySelector(selector);
-  const views=['dashboard','network','location','sensors','telemetry','hardware','analysis','globe','download','evolution'];
-  const labels={evolution:['设备演进','Evolution'],dashboard:['任务现场','Mission'],network:['观测网络','Network'],location:['节点定位','Location'],sensors:['观测曲线','Trends'],telemetry:['观测档案','Records'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Globe'],download:['客户端','Client']};
+  const views=['dashboard','network','location','sensors','telemetry','calendar','hardware','analysis','globe','download','evolution'];
+  const labels={calendar:['观测日历','Calendar'],evolution:['设备演进','Evolution'],dashboard:['任务现场','Mission'],network:['观测网络','Network'],location:['节点定位','Location'],sensors:['观测曲线','Trends'],telemetry:['观测档案','Records'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Globe'],download:['客户端','Client']};
   let lang='zh';try{lang=localStorage.getItem('anx-lang')==='en'?'en':'zh';}catch(e){}
   let active='dashboard', station='a01', channel=null, compareKey=null, range='100', photo=0, deviceView='photos', instrumentSeen=false;
   let rows=[],status='loading',generation=0,controller,charts=[],map, networkRows={}, refreshing=false,paintFrame,earthObserver,fieldObserver;
@@ -31,7 +31,7 @@
   const date=(v,full=false)=>v?esc(String(v).replace('T',' ').slice(0,full?19:16)):'—';
   const url=(view,node=station)=>'./expedition.html?view='+view+'&station='+node+clientQuery;
   const link=(view,text,cls='')=>`<a class="${cls}" href="${url(view)}" data-route="${view}">${text}</a>`;
-  const pageNames={evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
+  const pageNames={calendar:['观测日历','Observation calendar'],evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
   const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div></header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
   const badge=()=>`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
@@ -42,7 +42,7 @@
     // while keeping the existing mobile refresh and navigation-rail behavior.
     if(client?.mobile||!headerState||headerState.key!==key||headerState.header!==headerNode||headerState.footer!==footerNode){
       const navItem=(v,i)=>`<a href="${url(v)}" data-route="${v}" ${active===v||(v==='network'&&active==='location')?'aria-current="page"':''}><span class="nav-index" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${labels[v][lang==='zh'?0:1]}</span><span class="nav-arrow" aria-hidden="true">→</span></a>`;
-      $('appHeader').innerHTML=`<div class="navigation-rail"><a class="wordmark" href="${url('dashboard')}" data-route="dashboard"><b>DMS<span>POLAR SYSTEMS</span></b></a><nav class="primary-nav" aria-label="${t('主导航','Main navigation')}">${['dashboard','network','sensors','telemetry','analysis','hardware','evolution'].map(navItem).join('')}</nav><div class="header-end"><label class="station-select"><span class="sr-only">${t('观测节点','Observation node')}</span><select id="stationSelect">${['a01','a02','a03'].map(s=>`<option value="${s}" ${s===station?'selected':''}>DMS–${s.toUpperCase()}</option>`).join('')}</select></label><button class="language" data-action="language" aria-label="${t('Switch to English','切换中文')}">${t('EN','中')}</button></div></div>`;
+      $('appHeader').innerHTML=`<div class="navigation-rail"><a class="wordmark" href="${url('dashboard')}" data-route="dashboard"><b>DMS<span>POLAR SYSTEMS</span></b></a><nav class="primary-nav" aria-label="${t('主导航','Main navigation')}">${['dashboard','network','sensors','telemetry','calendar','analysis','hardware','evolution'].map(navItem).join('')}</nav><div class="header-end"><label class="station-select"><span class="sr-only">${t('观测节点','Observation node')}</span><select id="stationSelect">${['a01','a02','a03'].map(s=>`<option value="${s}" ${s===station?'selected':''}>DMS–${s.toUpperCase()}</option>`).join('')}</select></label><button class="language" data-action="language" aria-label="${t('Switch to English','切换中文')}">${t('EN','中')}</button></div></div>`;
       $('appFooter').innerHTML=`<span>DMS / POLAR</span><div>${link('globe',t('全球视野','Global view'))}${link('download',t('客户端下载','Download app'))}<a href="${client?.mobile?'./field-frame.html?profile=instrument&client=mobile&lang='+lang+'&station='+station:'./observatory.html?station='+station}">${t('沉浸现场','Immersive field')} →</a></div><time id="clock"></time>`;
       $('stationSelect').addEventListener('change',e=>navigate(active,e.target.value));
       headerState={key,header:headerNode,footer:footerNode};
@@ -511,7 +511,7 @@
     return `${title()}<div class="device-tabs view-tabs"><button data-device="photos" aria-pressed="${deviceView==='photos'}">${t('实物照片','Photos')}</button><button data-device="concept" aria-pressed="${deviceView==='concept'}">${t('三维结构','3D structure')}</button></div><div class="hardware-showcase ${deviceView==='photos'?'photo-layout':'concept-layout'} ${station==='a01'&&deviceView==='photos'?'has-photos':''}"><section class="instrument-stage ${deviceView==='photos'?'photo-mode':''}">${instrumentSeen?scene('instrument',deviceView!=='concept'):''}${deviceView==='photos'?gallery:`<div class="instrument-legend"><ol><li><b>01</b><span>${t('三面光伏','Tri-face solar')}</span></li><li><b>02</b><span>${t('环境监测舱','Environmental enclosure')}</span></li><li><b>03</b><span>${t('通信与地面锚定','Communication & foundation')}</span></li></ol><p>${t('结构示意 · 非比例图','Schematic · not to scale')}</p></div>`}</section>${deviceView==='photos'&&station==='a01'?drawing:''}<div class="engineering-sheet"><section class="hardware-file"><h2>${t('工程档案','Engineering file')}</h2><dl>${[[t('设备编号','Designation'),'DMS–'+station.toUpperCase()],[t('防护等级','Enclosure'),'IP66'],[t('电池','Battery'),t('钛酸锂电池','Lithium titanate')],[t('通信','Communication'),'GPS / LoRa'],[t('安装方式','Mounting'),t('地面测试场地 · 锚定','Ground test site · anchor')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section><section class="hardware-telemetry"><h2>${t('测站读数','Station readings')}</h2><div class="hardware-metrics">${metric(t('电压','Voltage'),n(r.v,3),'V')}${metric(t('电流','Current'),n(r.a),'mA')}${metric(t('舱内温度','Cabin temperature'),n(r[c[0].key]),'°C')}${metric(t('太阳辐射','Solar irradiance'),n(r[c[4].key],0),'W/m²')}</div><p>${badge()} · ${date(r.time)}</p></section></div></div>`;
   }
   function samplingCalendar(summary){
-    if(client?.mobile||!summary.total)return '';
+    if(!summary.total)return '';
     const days=D.dailyCounts(rows,station);
     if(!days?.length)return '';
     const first=days[0][0],last=days[days.length-1][0],counts=new Map(days);
@@ -531,8 +531,10 @@
     const calendarEnd=showStart?nextKey:last;
     const lastCursor=+end+(showStart?oneDay:0);
     const activeDay=selectedDay&&selectedDay>=firstKey&&selectedDay<=calendarEnd?selectedDay:calendarEnd;
+    const scale=100/(1+Math.round((lastCursor-from)/oneDay));
+    const markPosition=i=>((i+.5)*scale).toFixed(4)+'%';
     const short=iso=>iso.slice(5).replace('-','.');
-    const gaps=[];
+    const gaps=[],bars=[];
     let available=0,activeLabel='';
     for(let cursor=+from;cursor<=lastCursor;cursor+=oneDay){
       const day=new Date(cursor),iso=day.toISOString().slice(0,10),count=counts.get(iso)||0;
@@ -548,6 +550,7 @@
       const maintenance=!count&&historyBook.maintenanceDay(station,iso);
       const pending=iso>last;
       const kind=pending?'trial-start':count?'':maintenance?'service':'interruption';
+      bars.push({count,kind});
       if(phase)group.phases.add(phase);
       const notes=[iso];
       if(!pending)notes.push(count+t(' 条记录',count===1?' record':' records'));
@@ -565,7 +568,7 @@
       if(event)notes.push(localize(event.label),event.detail?localize(event.detail):'');
       const label=notes.filter(Boolean).join(' · ');
       if(iso===activeDay)activeLabel=label;
-      group.cells.push(`<button type="button" data-day="${iso}" class="day-count level-${bin}${kind?' '+kind:''}${event||phase?.start===iso&&phase.id==='field'?' milestone':''}" aria-pressed="${iso===activeDay}" aria-label="${esc(label)}" title="${esc(label)}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
+      group.cells.push(`<button type="button" data-day="${iso}" data-marker="${markPosition(bars.length-1)}" class="day-count level-${bin}${kind?' '+kind:''}${event||phase?.start===iso&&phase.id==='field'?' milestone':''}" aria-pressed="${iso===activeDay}" aria-label="${esc(label)}" title="${esc(label)}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
     }
     const weekdays=lang==='zh'?['一','二','三','四','五','六','日']:['M','T','W','T','F','S','S'];
     const totalDays=1+Math.round((end-from)/oneDay);
@@ -586,13 +589,41 @@
       const span=short(gap.start)+(gap.end===gap.start?'':' – '+short(gap.end));
       return `<li class="${gap.kind}"><i aria-hidden="true"></i><span>${esc(gap.reason)}</span><time>${span}</time><b>${gap.length}${t(' 天',gap.length===1?' day':' days')}</b></li>`;
     }).join('');
-    return `<section class="sampling" aria-label="${t('采集日历','Sampling calendar')}">
-      <div class="section-heading"><h2>${t('采集日历','Sampling calendar')}</h2><span>${t('有记录','Days with data')} &nbsp; ${available} / ${totalDays}${t(' 天','')}</span></div>
+    const timeline=`<div class="calendar-overview">
+      <div class="calendar-span">
+        <span>${t('有记录','Days with data')}</span>
+        <strong aria-label="${available} / ${totalDays}${t(' 天',' days')}">${available}<small> / ${totalDays}${t(' 天',' days')}</small></strong>
+        <time>${firstKey} — ${last}</time>
+      </div>
+      <div class="calendar-volume">
+        <div><span>${t('每日记录数','Daily records')}</span><span>${t('峰值 ','Peak ')}${peak}</span></div>
+        <div class="volume-plot" aria-hidden="true">
+          <svg viewBox="0 0 ${bars.length*10} 100" preserveAspectRatio="none">
+            ${bars.map(({count,kind},i)=>{
+              if(!count)return kind==='trial-start'?'':`<line class="${kind}" x1="${10*i}" x2="${10*i+10}" y1="100" y2="100" vector-effect="non-scaling-stroke"/>`;
+              const height=100*count/peak;
+              return `<rect class="${kind}" x="${10*i+1.5}" y="${100-height}" width="7" height="${height}"/>`;
+            }).join('')}
+          </svg>
+          <i style="left:${markPosition(Math.round((Date.parse(activeDay)-from)/oneDay))}"></i>
+        </div>
+        <div class="volume-months" aria-hidden="true">${months.map(m=>`<span style="width:${m.cells.length*scale}%">${m.key.slice(-2)}${t(' 月','')}</span>`).join('')}</div>
+      </div>
+    </div>`;
+    return `<section class="sampling" aria-label="${t('观测日历','Observation calendar')}">
+      ${timeline}
       <div class="calendar-months">${months.map(monthCard).join('')}</div>
       ${gapList?`<ul class="calendar-gaps">${gapList}</ul>`:''}
-      <div class="calendar-key"><span>${t('每日记录数','Records per day')}</span><span>1</span><i></i><i></i><i></i><i></i><span>${peak}</span>
+      <div class="calendar-key"><span>${t('记录数','Records')}</span><span>1</span><i></i><i></i><i></i><i></i><span>${peak}</span>
       <output aria-live="polite">${esc(activeLabel)}</output></div>
     </section>`;
+  }
+  function calendar(){
+    const summary=D.summary(rows,station);
+    const body=samplingCalendar(summary);
+    if(body)return title()+body;
+    const message=summary.total?t('暂无每日汇总','Daily totals unavailable'):note();
+    return title()+(status==='error'?'':`<section class="empty-state">${message}</section>`);
   }
   function analysis() {
     const s=D.summary(rows,station);
@@ -621,10 +652,9 @@
       </a>`}
       ${s.voltage!=null?`<p>${n(s.voltage,3)} V</p>`:''}
     </aside></section>
-    ${samplingCalendar(s)}
     <section class="chronology">
       <dl class="measurement-dates">${[[s.first,t('首次采集','First observation')],...modes].map(([r,l])=>`<div><dt>${l}</dt><dd><time>${date(r.time)}</time></dd></div>`).join('')}</dl>
-      ${trials}
+      <div class="chronology-links">${link('calendar',t('观测日历','Calendar')+' →','revision-link')}${trials}</div>
     </section>`;
   }
   function globe() {
@@ -712,7 +742,7 @@
     const preserveCharts=active===renderedView;
     cancelAnimationFrame(paintFrame);destroyView(preserveCharts);header();
     document.documentElement.dataset.paper=client?.mobile?'false':'true';
-    const renderers={dashboard:overview,sensors,telemetry:archive,network,location:network,hardware,analysis,globe,download,evolution};
+    const renderers={dashboard:overview,sensors,telemetry:archive,network,location:network,hardware,analysis,calendar,globe,download,evolution};
     // Finish the detached draft first; connected scene frames must never be removed just to update a readout.
     const draft=document.createElement('div');draft.innerHTML=renderers[active]();
     if(active==='network'){const atlas=draft.querySelector('.atlas');atlas.classList.add('orbital-atlas');atlas.innerHTML=orbitalNetwork();}
@@ -725,6 +755,11 @@
     viewRoot.dataset.observationState=status;
     if(['dashboard','network'].includes(active))consumePreparedScene(viewRoot.querySelector(active==='dashboard'?'.field-frame':'.earth-frame'));
     window.ExpeditionView.renderDraft(viewRoot,draft);
+    if(active==='calendar'&&client?.mobile&&(!preserveCharts||!selectedDay)){
+      const strip=viewQuery('.calendar-months');
+      const month=strip?.querySelector('[aria-pressed=true]')?.closest('.calendar-month');
+      if(month)strip.scrollLeft=month.offsetLeft;
+    }
     renderedView=active;
     observeEarth();observeField();
     $('recordWorkspace').hidden=active!=='telemetry';
@@ -1061,10 +1096,12 @@
       if(active==='evolution')history.replaceState(history.state,'',url('evolution')+'&phase='+encodeURIComponent(activeTrial));
       return;
     }
-    if(b.dataset.day&&active==='analysis'){
+    if(b.dataset.day&&active==='calendar'){
       const current=viewQuery('.day-count[aria-pressed=true]');
       if(current){current.tabIndex=-1;current.setAttribute('aria-pressed','false');}
       selectedDay=b.dataset.day;b.tabIndex=0;b.setAttribute('aria-pressed','true');
+      const cursor=viewQuery('.volume-plot i');
+      if(cursor)cursor.style.left=b.dataset.marker;
       const output=viewQuery('.calendar-key output');if(output)output.textContent=b.getAttribute('aria-label');
       return;
     }
@@ -1083,7 +1120,7 @@
     if(['previous-photo','next-photo'].includes(b.dataset.action)){photo=photo===0?1:0;render();}
   });
   document.addEventListener('keydown',event=>{
-    if(active!=='analysis'||!event.target.matches?.('.day-count'))return;
+    if(active!=='calendar'||!event.target.matches?.('.day-count'))return;
     const days=Array.from(viewRoot.querySelectorAll('.day-count')),i=days.indexOf(event.target);
     const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7,Home:-i,End:days.length-1-i}[event.key];
     if(!Number.isInteger(step))return;

@@ -20,6 +20,15 @@ function calendar(rows,selectedDay,station='a01',lang='zh',historyBook=require('
   vm.runInContext(block('trialLabel','periodRibbon')+block('samplingCalendar','analysis'),ctx);
   return ctx.samplingCalendar(D.summary(rows,station));
 }
+test('calendar is independent from analysis and its volume plot uses counts only on observed days',()=>{
+  const html=calendar(D.normalize([record('2026-10-23 00:00:00',1,2),record('2026-10-27 16:00:00',1,2)]),'2026-10-26');
+  assert.equal((html.match(/<rect /g)||[]).length,2);
+  assert.equal((html.match(/<line class="service"/g)||[]).length,3);
+  assert.match(html,/data-day="2026-10-26" data-marker="70\.0000%"/);
+  assert.match(html,/left:70\.0000%/);
+  assert.doesNotMatch(block('analysis','globe'),/samplingCalendar\(/);
+  assert.match(block('analysis','globe'),/link\('calendar'/);
+});
 test('calendar explains every missing day without replacing the samples on either side of a service window',()=>{
   const rows=D.normalize(['2026-10-23','2026-10-27','2026-12-05'].map(day=>record(day+' 12:00:00',2,1)));
   const html=calendar(rows,'2026-11-16');
