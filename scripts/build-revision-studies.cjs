@@ -146,15 +146,47 @@ symbol('wafer',line('M-16-19H16L20-15V15L16 19H-16L-20 15V-15Z','#a9c8e4',.9,'fi
  line(repeat(11,i=>'M-18 '+(-15+3*i)+'h36'),'#749fc1',.6)+
  line('M-11-19v38M0-19v38M11-19v38','#c5ddef',1.15));
 symbol('solarRow',repeat(8,i=>use('wafer',-147+i*42,0)));
-const solar='<g transform="matrix(1.01 .32 -.45 .85 260 174)">'+
- line('M-177 110H177L183 123H-171Z','#cbf0fc',1,'fill="url(#whiteSide)"')+
- line('M177-110L183-97V123L177 110Z',ice,1,'fill="url(#front)"')+
- rect(-177,-110,354,220,'@steel',white,1.5,2)+rect(-172,-105,344,210,'#0e2335','#4a728c',1,1.7)+
- rect(-169,-101,338,202,'#82a0bd',white)+repeat(5,i=>use('solarRow',0,-80+40*i))+
+// Inclined aluminum extrusion, with the cell grid in the front plane.
+// The two side rails share the same triangular mounting geometry.
+gradient('pvRail',['#25506c','#6e9bb1','#2d5874','#163c57','#50829e']);
+gradient('pvSide',['#15314a','#396580','#173c55'],true);
+const metalFace=(d,fill,edge=ice)=>line(d,edge,1.15,'fill="'+paint(fill)+'"');
+function pivot(x,y){
+ return dot(x,y,6.8,'#0c2a42',white)+dot(x,y,4.5,'@steel')+dot(x,y,2.2,'#14374e');
+}
+function strut(x1,y1,x2,y2,w){
+ const length=fmt(Math.hypot(x2-x1,y2-y1)),angle=fmt(Math.atan2(y2-y1,x2-x1)*180/Math.PI);
+ return '<g transform="translate('+x1+' '+y1+') rotate('+angle+')">'+
+ rect(0,-w/2,length,w,'@pvSide',white,1,1.1)+
+ line('M1 '+(-w/2+2)+'h'+(length-2),'#aacddd',1.6)+line('M0 1H'+length,'#09263a',1.8)+'</g>';
+}
+function rack(x,y){
+ return '<g transform="translate('+x+' '+y+')">'+
+ metalFace('M-10 26l138-69 18 6-138 69Z','@alloy')+
+ metalFace('M8 32l138-69v9L8 41Z','@pvSide')+
+ metalFace('M-10 26l18 6v9l-18-6Z','@front')+
+ strut(12,26,12,-11,12)+strut(125,-29,89,-117,13)+strut(52,8,105,-74,8)+
+ pivot(12,26)+pivot(125,-29)+pivot(105,-74)+pivot(52,8)+
+ '</g>';
+}
+let solar=rack(72,209)+strut(102,230,330,300,9)+rack(312,283);
+// Front corners (44,200) and (342,292); rear extrusion offset (17,12).
+solar+=metalFace('M44 200L342 292L359 304L61 212Z','@pvRail')+
+ metalFace('M342 292L463 112L480 124L359 304Z','@pvSide')+
+ line('M50 204L348 296M355 301L476 121','#d8f4ff',1.25)+
+ line('M55 208L353 300M349 297L470 117','#092d46',1.7)+
+ line('M359 304L480 124','#bddcea',1.6);
+for(const t of [.13,.49,.86]){
+ const x=342+17/2+121*t,y=298-180*t;
+ solar+=dot(fmt(x),fmt(y),3.4,'#0a2034','#a3cada')+dot(fmt(x),fmt(y),1.6,'@steel');
+}
+solar+='<g transform="matrix(.841808 .259887 -.55 .818182 253.5 156)">'+
+ rect(-177,-110,354,220,'@steel',white,1.5,2)+rect(-170,-103,340,206,'#0e2335','#4a728c',1,1.7)+
+ rect(-168,-100,336,200,'#93afc7',white)+repeat(5,i=>use('solarRow',0,-80+40*i))+
  line(repeat(8,i=>'M'+(-147+42*i)+'-99v198'),'#cfdeef',1.2)+
- rect(-169,-101,338,202,'@glass','#8dbece',0,1.1)+
+ rect(-168,-100,336,200,'@glass','#8dbece',0,1.1)+
  line('M-176-109l6 7M176-109l-6 7M-176 109l6-7M176 109l-6-7','#25405a',1.4)+
- line('M-173 114h350','#abd4e6',1.4)+line('M-171 121h350','#35516a',2)+'</g>';
+ line('M-174 107H174M-174 107V-107H174','#efffff',1.2)+'</g>';
 study('solar',solar);
 
 // V0.3: March 2026 EasyEDA design, reduced to a unitless display grid.
