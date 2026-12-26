@@ -2306,7 +2306,9 @@ html[data-paper=true] .field-hero .field-vignette {
     linear-gradient(0deg,#041e37cb,transparent 33%),linear-gradient(180deg,#02192c55,transparent 25%),
     radial-gradient(ellipse at 85% 4%,#65cfc222,transparent 53%);
 }
-html[data-paper=true] body[data-view=dashboard] .hero-copy { top:52%; }
+@media(min-width:769px) {
+  html[data-paper=true] body[data-view=dashboard] .hero-copy { top:47%; }
+}
 html[data-paper=true] body[data-view=dashboard] .hero-copy h1 {
   font-size:clamp(44px,min(5.13vw,8vh),96px); color:#f4f8fb; line-height:1.2; letter-spacing:.08em; margin-top:clamp(20px,3.45vh,52px);
 }
