@@ -158,13 +158,17 @@
     </section>`;
   }
   function boardComparison(){
+    const designs=[
+      ['2026-08-03',t('电池电流监测','Battery current'),t('双层板，1 路电池电流检测','Two-layer board with one battery current sensor')],
+      ['2026-11-16',t('新增三路光伏监测','Three solar inputs added'),t('四层板，1 路电池和 3 路光伏电流检测','Four-layer board with one battery and three solar current sensors')]
+    ];
     return `<section class="board-study">
       <div class="board-copy"><span class="research-index">03 / PCB</span>
         <h2>${t('从双层板到四层板','Two layers to four')}</h2>
-        <p>${t('8 月的电路板采用双层设计。11 月增加两层内铜，调整了板形和元件布局。','The August board had two copper layers. The November design added two inner layers and changed the board shape and component layout.')}</p>
-        <small>${t('图中标出外层走线与焊盘，两图比例不同。','The drawings show outer traces and pads at different scales.')}</small>
+        <p>${t('双层板测量电池电流。四层板还可以分别测量三块光伏板的电流，比较不同朝向下的输出差异。','The two-layer board measures battery current. The four-layer design also measures each solar panel separately to compare output across three orientations.')}</p>
+        <div class="board-key"><span>${t('电池电流','Battery current')}</span><span>${t('光伏电流','Solar current')}</span></div>
       </div>
-      ${['2026-08-03','2026-11-16'].map((day,i)=>`<figure><img src="./assets/hardware/board-${day}.svg" loading="lazy" width="240" height="234" alt="${day} PCB"><figcaption><time>${day}</time><b>${i?4:2} ${t('层铜','copper layers')}</b></figcaption></figure>`).join('')}
+      ${designs.map(([day,label,description])=>`<figure><img src="./assets/hardware/board-${day}.svg?v=2" loading="lazy" width="240" height="234" alt="${description}"><figcaption><time datetime="${day}">${day}</time><b>${label}</b></figcaption></figure>`).join('')}
     </section>`;
   }
   function evolution(){

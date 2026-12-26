@@ -2482,8 +2482,14 @@ html[data-client=mobile] .research-heading .revision-link { color:#a7e4e4; }
 .board-study .research-index { color:#9adfe2; }
 .board-copy h2 { font:400 clamp(25px,2.2vw,44px)/1.4 var(--type); letter-spacing:.025em; }
 .board-copy p { color:#d1e0eb; margin:19px 0; font-size:15px; line-height:1.9; }
-.board-copy small { display:block; color:#acbdcb; font-size:12px; line-height:1.75; }
-.board-study figure { margin:0; min-width:0; }
+.board-key { display:flex; flex-wrap:wrap; gap:8px 22px; color:#d1e0eb; font:13px/1.6 var(--type); }
+.board-key span { display:inline-flex; align-items:center; gap:8px; }
+.board-key span:before {
+  content:""; width:12px; height:12px; border-radius:50%; border:1.5px solid currentColor;
+  color:#85efef; background:radial-gradient(circle,currentColor 0 2px,transparent 2.5px);
+}
+.board-key span+span:before { color:#ffc174; }
+.board-study figure { margin:0; min-width:0; align-self:start; }
 .board-study img { width:100%; height:auto; display:block; background:linear-gradient(#b6d9f00b 1px,transparent 1px),linear-gradient(90deg,#b6d9f00b 1px,transparent 1px); background-size:20px 20px; }
 .board-study figcaption { padding-top:11px; border-top:1px solid #a1c3d53d; display:flex; justify-content:space-between; color:#bfd7e5; font:13px var(--type); flex-wrap:wrap; gap:4px; }
 .board-study figcaption b { color:#f1f7fa; font:400 14px var(--type); }
@@ -2504,7 +2510,7 @@ html[data-client=mobile] .evolution-page .trial-row strong small,html[data-clien
 @media(max-width:664px){
   html[data-paper=true] .record-period { letter-spacing:0; }
   .board-copy p { font-size:14px; margin:10px 0; }
-  .board-study figcaption { font-size:11px; }
+  .board-study figcaption { font-size:11px; flex-direction:column; }
   .board-study figcaption b { font-size:12px; }
   .trial-photos figcaption p { overflow-wrap:anywhere; }
   html[data-paper=true] .trial-report .trial-row span { white-space:normal; }
