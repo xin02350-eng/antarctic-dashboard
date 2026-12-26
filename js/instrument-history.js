@@ -57,6 +57,8 @@
     {station:'a01',from:'2026-10-27',to:'2026-12-05',reason:['设备升级调试','Device commissioning']}
   ];
   function gapReason(station,from,to,lang){
+    if(!to&&from?.slice(0,10)==='2026-12-26'&&currentTrial(station))
+      return lang==='en'?'Field testing and hardware upgrades':'野外测试与硬件升级';
     const entry=maintenance.find(m=>m.station===station&&m.from===from?.slice(0,10)&&m.to===to?.slice(0,10));
     if(entry)return entry.reason[lang==='en'?1:0];
     return lang==='en'?'Observation gap':'采集间断';

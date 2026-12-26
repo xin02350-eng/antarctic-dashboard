@@ -3471,3 +3471,11 @@ body[data-view=analysis] .page-title .field-status { align-self:center; }
   body[data-view=analysis] .page-title { flex-wrap:wrap; }
   .network-toolbar .field-status { max-width:16em; }
 }
+
+body[data-view=sensors] .page-title:has(.field-status) { flex-wrap:wrap; align-items:center; gap:6px 18px; }
+body[data-view=sensors] .signal-stats>span:empty { display:none; }
+html[data-paper=true] .field-strip .strip-header:has(.field-status) h2 { font-size:clamp(16px,1.35vw,25px); }
+@media(max-width:1100px){
+  html[data-paper=true] .field-strip .strip-header:has(.field-status) { gap:2px 4px; }
+  html[data-paper=true] .field-strip .strip-header .field-status { font-size:11px; gap:5px; letter-spacing:0; }
+}

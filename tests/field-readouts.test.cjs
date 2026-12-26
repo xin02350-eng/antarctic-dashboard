@@ -7,12 +7,19 @@ const source=fs.readFileSync(path.join(__dirname,'../js/expedition-app.js'),'utf
 const helpers=source.slice(source.indexOf('  function trace('),source.indexOf('  function overview()'));
 const routing=source.slice(source.indexOf('  function readRoute()'),source.indexOf('  function navigate('));
 function dashboard(rows=[]){
-  const context=vm.createContext({D,rows,stationExpanded:false,URLSearchParams,window:{},lang:'zh',active:'dashboard',station:'a01',channel:null,range:'all',
-    views:['dashboard','sensors'],location:{search:'',pathname:'/expedition.html'},badge:()=>'',date:s=>s||'—',
+  const context=vm.createContext({D,rows,client:null,historyBook:{currentTrial:()=>null},stationExpanded:false,URLSearchParams,window:{},lang:'zh',active:'dashboard',station:'a01',channel:null,range:'all',
+    views:['dashboard','sensors'],location:{search:'',pathname:'/expedition.html'},badge:()=>'',t:zh=>zh,date:s=>s||'—',
     n:(v,d)=>D.valid(v)?Number(v).toFixed(d):'—',url:view=>'./expedition.html?view='+view+'&station=a01'});
-  vm.runInContext(helpers+'\n'+routing,context);
+  vm.runInContext(source.slice(source.indexOf('  function fieldPause('),source.indexOf('  function phaseStatus('))+helpers+'\n'+routing,context);
   return context;
 }
+test('field pause ends when new observations arrive and does not apply to other nodes',()=>{
+  const page=dashboard([{time:'2026-12-26 22:24:55'}]);
+  Object.assign(page,{status:'ready',historyBook:{currentTrial:id=>id==='a01'?{id:'field'}:null}});
+  assert.equal(page.fieldPause(),true);
+  page.station='a02';assert.equal(page.fieldPause(),false);
+  page.station='a01';page.rows.unshift({time:'2026-12-27 00:30:00'});assert.equal(page.fieldPause(),false);
+});
 const point=(day,t)=>({time:'2026-01-'+String(day).padStart(2,'0')+' 12:00:00',t});
 test('home keeps one introduction and builds the detailed chart only on request',()=>{
   const page=dashboard([point(1,0)]);

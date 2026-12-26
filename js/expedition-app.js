@@ -32,12 +32,17 @@
   const url=(view,node=station)=>'./expedition.html?view='+view+'&station='+node+clientQuery;
   const link=(view,text,cls='')=>`<a class="${cls}" href="${url(view)}" data-route="${view}">${text}</a>`;
   const pageNames={calendar:['观测日历','Observation calendar'],evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
-  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'?phaseStatus():''}</header>`;
+  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'||active==='sensors'&&fieldPause()?phaseStatus():''}</header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
+  function fieldPause(){
+    const phase=historyBook.currentTrial(station);
+    return !!(phase&&status==='ready'&&rows.length&&rows[0].time.slice(0,10)==='2026-12-26'&&!client?.offline(station));
+  }
   function phaseStatus(){
     const phase=historyBook.currentTrial(station);
     if(!phase)return '';
-    const text=localize(phase.label)+' · '+localize(phase.title);
+    const paused=fieldPause()&&(['sensors','telemetry'].includes(active)||active==='dashboard'&&client?.mobile);
+    const text=localize(phase.label)+' · '+localize(phase.title)+(paused?t('，数据暂停更新',', updates paused'):'');
     return `<a class="data-badge field-status" href="${url('evolution')}&amp;phase=${phase.id}" data-route="evolution" data-phase="${phase.id}"><i></i>${esc(text)}</a>`;
   }
   const badge=()=>status==='ready'&&rows.length&&!client?.offline(station)&&phaseStatus()||`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
@@ -99,7 +104,7 @@
   function fieldStrip(definitions,latest){
     const fields=[[2,2],[7,2],[6,3]];
     return `<div class="field-strip">
-      <header class="strip-header"><h2>${lang==='zh'?'最新观测':'Latest observations'}</h2>${summaryToggle()}<div>${badge()}<time>${date(latest.time,true)}</time></div></header>
+      <header class="strip-header"><h2>${typeof fieldPause==='function'&&fieldPause()?t('数据暂停更新','Updates paused'):t('最新观测','Latest observations')}</h2>${summaryToggle()}<div>${badge()}<time>${date(latest.time,true)}</time></div></header>
       <div class="strip-readings">${fields.map(([i,precision])=>{
         const c=definitions[i];
         return `<a class="strip-reading" href="${url('sensors')}&amp;sensor=${c.key}" data-route="sensors" data-sensor="${c.key}"><span>${c[lang]}</span><div><strong>${n(latest[c.key],precision)}<small>${c.unit}</small></strong>${trace(c.key)}</div></a>`;
@@ -351,13 +356,13 @@
     if(!other||other.key!==compareKey||status==='ready'&&!D.valueRange(interval,other.key).count)compareKey=null;
     const extent=interval.length?date(interval[interval.length-1].time)+' — '+date(interval[0].time):'—';
     const periods=!client?.mobile&&interval.length?
-      window.ExpeditionCharts?.gapIntervals(prepareTimeline(interval).ordered)||[]:[];
+      (window.ExpeditionCharts?.gapIntervals(prepareTimeline(interval).ordered)||[]).filter(gap=>gap.to||!fieldPause()):[];
     const compactNotes=periods.length?`<aside id="signalGaps" class="period-notes"><strong>${t('缺测时段','Observation gaps')}</strong>
       ${periods.map(gap=>`<time>${date(gap.from).slice(0,10)} — ${gap.to?date(gap.to).slice(0,10):t('至今','present')} · ${historyBook.gapReason(station,gap.from,gap.to,lang)}</time>`).join('')}</aside>`:'';
     const compactChannels=client?.mobile?'':`<label class="variable-picker"><span>${t('观测变量','Variable')}</span>
       <select data-variable aria-label="${t('选择观测变量','Select observation variable')}">${defs.map(c=>`<option value="${c.key}" ${channel===c.key?'selected':''}>${c[lang]} · ${c.unit}</option>`).join('')}</select>
     </label>`;
-    return `${title()}<div class="trend-workspace">${compactChannels}<aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map(c=>channelButton(c,precision(c.key))).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity ${compareKey?'paired':''}"><h2>${selected[lang]}</h2><div class="signal-value">${n(sampleValue(rows[0],channel),precision(channel))}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近 100 条','Last 100')],['24h',t('近 24 小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="series-period"><span>${t('时段','Period')}</span><time>${extent}</time>${comparisonControl(other,interval)}</div><div class="chart-box featured-chart ${compactNotes?'has-periods':''}"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count||compareKey||status==='error'?'':`<p class="chart-empty">${interval.length?t('此时段暂无有效读数','No readings in this period'):note()}</p>`}</div>${compactNotes}${periodRibbon(interval)}${channel==='power'?`<p class="power-note">${t('功率（W）= 电压（V）× 电流（mA）÷ 1000，正负号表示电流方向。','Power (W) = voltage (V) × current (mA) ÷ 1000. The sign indicates current direction.')}</p>`:''}<div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,precision(channel)):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,precision(channel)):'—',selected.unit)}${metric(t('有效 / 总记录','Valid / total'),stats.count.toLocaleString()+' / '+interval.length.toLocaleString())}<span>${interval.length?badge():''}</span></div></section></div>${powerComparison(interval)}`;
+    return `${title()}<div class="trend-workspace">${compactChannels}<aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map(c=>channelButton(c,precision(c.key))).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity ${compareKey?'paired':''}"><h2>${selected[lang]}</h2><div class="signal-value">${n(sampleValue(rows[0],channel),precision(channel))}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近 100 条','Last 100')],['24h',t('近 24 小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="series-period"><span>${t('时段','Period')}</span><time>${extent}</time>${comparisonControl(other,interval)}</div><div class="chart-box featured-chart ${compactNotes?'has-periods':''}"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count||compareKey||status==='error'?'':`<p class="chart-empty">${interval.length?t('此时段暂无有效读数','No readings in this period'):note()}</p>`}</div>${compactNotes}${periodRibbon(interval)}${channel==='power'?`<p class="power-note">${t('功率（W）= 电压（V）× 电流（mA）÷ 1000，正负号表示电流方向。','Power (W) = voltage (V) × current (mA) ÷ 1000. The sign indicates current direction.')}</p>`:''}<div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,precision(channel)):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,precision(channel)):'—',selected.unit)}${metric(t('有效 / 总记录','Valid / total'),stats.count.toLocaleString()+' / '+interval.length.toLocaleString())}<span>${interval.length&&!fieldPause()?badge():''}</span></div></section></div>${powerComparison(interval)}`;
   }
   function archive() {
     const stage=station==='a01'&&rows.length&&!historyBook.currentTrial(station)?historyBook.period(station,rows[0].time):null;
@@ -382,7 +387,7 @@
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
   }
   function recordMaintenance(){
-    if(client?.mobile||status!=='ready'||!rows.length||!window.ExpeditionCharts?.gapIntervals([rows[0]]).some(gap=>gap.to===null))return '';
+    if(client?.mobile||status!=='ready'||!rows.length||typeof fieldPause==='function'&&fieldPause()||!window.ExpeditionCharts?.gapIntervals([rows[0]]).some(gap=>gap.to===null))return '';
     return `<p class="record-maintenance" role="status">${t('采集间断 · 最近一次采集已超过 4 天','Observation gap · over four days since last sample')}</p>`;
   }
   function syncRecordMaintenance(){
