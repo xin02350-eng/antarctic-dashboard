@@ -42,12 +42,30 @@
   // Only add a per-station attribution when the acquisition log identifies the
   // hardware and its actual effective dates. Test dates alone are insufficient.
   const installations=[];
-  // A project maintenance annotation and a hardware version are independent.
-  // Do not label future outages as an upgrade solely because of their length.
+  // Endpoints are the last and next days with samples. Only the days strictly
+  // between them are eligible for the maintenance hatch on the calendar.
+  const maintenance=[
+    {station:'a01',from:'2026-10-27',to:'2026-12-05',reason:['设备升级调试','Device commissioning']}
+  ];
   function gapReason(station,from,to,lang){
-    const upgrade=station==='a01'&&from?.slice(0,10)==='2026-10-27'&&to?.slice(0,10)==='2026-12-05';
-    if(upgrade)return lang==='en'?'Device commissioning':'设备升级调试';
+    const entry=maintenance.find(m=>m.station===station&&m.from===from?.slice(0,10)&&m.to===to?.slice(0,10));
+    if(entry)return entry.reason[lang==='en'?1:0];
     return lang==='en'?'Observation gap':'采集间断';
+  }
+  // Dated engineering events are independent of station sample counts.
+  const milestones=[
+    {station:'a01',day:'2026-08-03',label:['双层板设计','Two-layer PCB design']},
+    {station:'a01',day:'2026-08-25',label:['首次采集','First observations']},
+    {station:'a01',day:'2026-10-27',label:['短时恢复采集','Brief resumption'],detail:['缺少电流读数，无法计算功率','No current readings for power calculation']},
+    {station:'a01',day:'2026-11-16',label:['四层板设计','Four-layer PCB design'],detail:['新增三路光伏电流监测','Three PV current inputs added']},
+    {station:'a01',day:'2026-12-05',label:['恢复采集','Sampling resumed']}
+  ];
+  // No exact day is known for this test, so it only appears on the month card.
+  const monthlyNotes=[
+    {station:'a01',month:'2026-09',when:['月底','Late Sep'],label:['光伏板测试','Solar panel tests']}
+  ];
+  function maintenanceDay(station,day){
+    return maintenance.find(m=>m.station===station&&day>m.from&&day<m.to);
   }
   const contains=(entry,time)=>time>=entry.start&&(!entry.end||time<entry.end);
   function lookup(station,time,assignments=installations){
@@ -113,5 +131,5 @@
     });
     memo.set(rows,groups);return groups;
   }
-  return {versions,periods,period,lookup,power,powerCases,summarize,gapReason};
+  return {versions,periods,period,lookup,power,powerCases,summarize,gapReason,monthlyNotes,maintenanceDay,milestones};
 });

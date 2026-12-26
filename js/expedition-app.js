@@ -518,35 +518,68 @@
     const start=new Date(first+'T00:00:00Z'),end=new Date(last+'T00:00:00Z');
     if(!Number.isFinite(+start)||!Number.isFinite(+end))return '';
     const months=[],oneDay=86400000,windowStart=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-11,1));
-    // Limit the interactive overview to twelve calendar months; the archive and
-    // full series retain all observations. UTC is used only for calendar math.
+    // Keep calendar math on the recorded date. Neither snapshots nor the full
+    // series require another request to explain days between observations.
     const from=start>windowStart?start:windowStart;
     const firstKey=from.toISOString().slice(0,10);
     const peak=Math.max(...days.filter(([day])=>day>=firstKey).map(([,count])=>count));
     const activeDay=selectedDay&&selectedDay>=firstKey&&selectedDay<=last?selectedDay:last;
-    let cursor=+from,available=0;
-    while(cursor<=+end){
+    const short=iso=>iso.slice(5).replace('-','.');
+    const gaps=[];
+    let available=0,activeLabel='';
+    for(let cursor=+from;cursor<=+end;cursor+=oneDay){
       const day=new Date(cursor),iso=day.toISOString().slice(0,10),count=counts.get(iso)||0;
       const monthKey=iso.slice(0,7);
       if(!months.length||months[months.length-1].key!==monthKey){
         const mondayIndex=(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),1)).getUTCDay()+6)%7;
-        months.push({key:monthKey,cells:[],offset:mondayIndex+day.getUTCDate()-1});
+        const events=historyBook.milestones.filter(e=>e.station===station&&e.day.startsWith(monthKey)&&e.day<=last);
+        months.push({key:monthKey,cells:[],events,offset:mondayIndex+day.getUTCDate()-1});
       }
       const group=months[months.length-1],bin=count?Math.ceil(4*count/peak):0;
+      const phase=historyBook.period(station,iso),version=historyBook.lookup(station,iso);
+      const event=group.events.find(e=>e.day===iso);
+      const maintenance=!count&&historyBook.maintenanceDay(station,iso);
+      const kind=count?'':maintenance?'service':'interruption';
+      if(phase)group.phase=phase;
+      const notes=[iso,count+t(' 条记录',count===1?' record':' records')];
       if(count)available++;
-      const label=iso+' · '+count+t(' 条记录',' records');
-      group.cells.push(`<button type="button" data-day="${iso}" class="day-count level-${bin}" aria-pressed="${iso===activeDay}" aria-label="${label}" title="${label}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
-      cursor+=oneDay;
+      else{
+        const reason=maintenance?localize(maintenance.reason):t('采集间断','Observation gap');
+        const prev=gaps[gaps.length-1];
+        if(prev&&prev.kind===kind&&prev.reason===reason&&prev.until===cursor){
+          prev.end=iso;prev.until+=oneDay;prev.length++;
+        }else gaps.push({kind,reason,start:iso,end:iso,until:cursor+oneDay,length:1});
+        notes.push(reason);
+      }
+      if(version)notes.push(t('测站版本 ','Station ')+version);
+      if(phase)notes.push(trialLabel(phase));
+      if(event)notes.push(localize(event.label),event.detail?localize(event.detail):'');
+      const label=notes.filter(Boolean).join(' · ');
+      if(iso===activeDay)activeLabel=label;
+      group.cells.push(`<button type="button" data-day="${iso}" class="day-count level-${bin}${kind?' '+kind:''}${event?' milestone':''}" aria-pressed="${iso===activeDay}" aria-label="${esc(label)}" title="${esc(label)}" tabindex="${iso===activeDay?0:-1}">${day.getUTCDate()}</button>`);
     }
     const weekdays=lang==='zh'?['一','二','三','四','五','六','日']:['M','T','W','T','F','S','S'];
     const totalDays=1+Math.round((end-from)/oneDay);
+    const monthCard=group=>{
+      const phase=group.phase;
+      const stage=phase?trialLink(phase,esc(trialLabel(phase))+' →'):'';
+      const entries=group.events.map(e=>`<div><time datetime="${e.day}">${short(e.day)}</time>${esc(localize(e.label))}</div>`).join('');
+      const notes=historyBook.monthlyNotes.filter(e=>e.station===station&&e.month===group.key)
+        .map(e=>`<div><span>${esc(localize(e.when))}</span>${esc(localize(e.label))}</div>`).join('');
+      return `<div class="calendar-month"><h3>${group.key}</h3><div class="calendar-grid">
+        ${weekdays.map(day=>`<span aria-hidden="true">${day}</span>`).join('')}${'<i aria-hidden="true"></i>'.repeat(group.offset)}${group.cells.join('')}
+      </div>${stage||entries||notes?`<div class="calendar-phase">${stage}${entries}${notes}</div>`:''}</div>`;
+    };
+    const gapList=gaps.map(gap=>{
+      const span=short(gap.start)+(gap.end===gap.start?'':' – '+short(gap.end));
+      return `<li class="${gap.kind}"><i aria-hidden="true"></i><span>${esc(gap.reason)}</span><time>${span}</time><b>${gap.length}${t(' 天',gap.length===1?' day':' days')}</b></li>`;
+    }).join('');
     return `<section class="sampling" aria-label="${t('采集日历','Sampling calendar')}">
       <div class="section-heading"><h2>${t('采集日历','Sampling calendar')}</h2><span>${t('有记录','Days with data')} &nbsp; ${available} / ${totalDays}${t(' 天','')}</span></div>
-      <div class="calendar-months">${months.map(group=>`<div class="calendar-month"><h3>${group.key}</h3><div class="calendar-grid">
-        ${weekdays.map(day=>`<span aria-hidden="true">${day}</span>`).join('')}${'<i aria-hidden="true"></i>'.repeat(group.offset)}${group.cells.join('')}
-      </div></div>`).join('')}</div>
-      <div class="calendar-key"><span>${t('每日记录数','Records per day')}</span><span>0</span><i></i><i></i><i></i><i></i><i></i><span>${peak}</span>
-      <output aria-live="polite">${activeDay} · ${counts.get(activeDay)||0}${t(' 条记录',' records')}</output></div>
+      <div class="calendar-months">${months.map(monthCard).join('')}</div>
+      ${gapList?`<ul class="calendar-gaps">${gapList}</ul>`:''}
+      <div class="calendar-key"><span>${t('每日记录数','Records per day')}</span><span>1</span><i></i><i></i><i></i><i></i><span>${peak}</span>
+      <output aria-live="polite">${esc(activeLabel)}</output></div>
     </section>`;
   }
   function analysis() {

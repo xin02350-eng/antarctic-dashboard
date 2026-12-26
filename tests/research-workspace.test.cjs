@@ -14,11 +14,38 @@ test('daily counts preserve recorded dates, exclusions and duplicate samples acr
   assert.deepEqual(D.dailyCounts(rows,'a01'),[['2026-09-30',1],['2026-10-01',2]]);
   assert.deepEqual(D.dailyCounts([],'a03'),[]);
 });
+function calendar(rows,selectedDay,station='a01',lang='zh',historyBook=require('../js/instrument-history.js')){
+  const ctx=vm.createContext({D,rows,station,selectedDay,client:{},lang,historyBook,esc:String,url:v=>'./'+v,
+    t:(zh,en)=>lang==='zh'?zh:en,localize:pair=>pair[lang==='zh'?0:1]});
+  vm.runInContext(block('trialLabel','periodRibbon')+block('samplingCalendar','analysis'),ctx);
+  return ctx.samplingCalendar(D.summary(rows,station));
+}
+test('calendar explains every missing day without replacing the samples on either side of a service window',()=>{
+  const rows=D.normalize(['2026-10-23','2026-10-27','2026-12-05'].map(day=>record(day+' 12:00:00',2,1)));
+  const html=calendar(rows,'2026-11-16');
+  assert.equal((html.match(/day-count level-0 service/g)||[]).length,38);
+  assert.equal((html.match(/day-count level-0 interruption/g)||[]).length,3);
+  assert.equal((html.match(/day-count level-4/g)||[]).length,3);
+  assert.match(html,/10\.24 – 10\.26/);assert.match(html,/10\.28 – 12\.04/);
+  assert.match(html,/2026-11-16 · 0 条记录 · 设备升级调试 · 电路修订 · 四层板设计 · 新增三路光伏电流监测<\/output>/);
+  assert.match(html,/data-phase="cycle">V0\.3 温度循环/);
+  assert.match(html,/2026-12-05 · 1 条记录 · V0\.3 温度循环 · 恢复采集/);
+  assert.doesNotMatch(html,/测站版本|V0\.4/);
+  const other=calendar(rows,'2026-11-16','a02','en');
+  assert.doesNotMatch(other,/commissioning|V0\.3|PCB design|data-phase=/);
+  assert.equal((other.match(/day-count level-0 interruption/g)||[]).length,41);
+  assert.match(other,/3 days/);assert.match(other,/38 days/);
+});
+test('a backfill inside maintenance wins over an annotation and splits the displayed range',()=>{
+  const rows=D.normalize(['2026-11-13','2026-11-16','2026-11-19'].map(day=>record(day+' 01:00:00',2,1)));
+  const html=calendar(rows,'2026-11-16','a01','en');
+  assert.match(html,/11\.14 – 11\.15/);assert.match(html,/11\.17 – 11\.18/);
+  assert.match(html,/2026-11-16 · 1 record · Circuit revision · Four-layer PCB design/);
+  assert.equal((html.match(/day-count level-0 service/g)||[]).length,4);
+});
 test('a calendar spans leap day and displays the exact number of records on days without readings',()=>{
   const rows=D.normalize([record('2024-02-28 13:00:00',-5,1),record('2024-03-01 10:10:00',0,1)]);
-  const ctx=vm.createContext({D,rows,station:'a01',selectedDay:'2024-02-29',client:{},lang:'zh',t:zh=>zh});
-  vm.runInContext(block('samplingCalendar','analysis'),ctx);
-  const html=ctx.samplingCalendar(D.summary(rows,'a01'));
+  const html=calendar(rows,'2024-02-29');
   assert.match(html,/2 \/ 3 天/);assert.match(html,/2024-02-29 · 0 条记录/);
   assert.equal((html.match(/tabindex="0"/g)||[]).length,1);
 });
