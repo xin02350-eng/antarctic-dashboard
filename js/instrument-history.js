@@ -33,7 +33,7 @@
     {id:'assembly',start:'2026-08-25',end:'2026-09-01',label:['8 月','Aug'],title:['PCB 联调','PCB commissioning'],
       detail:['检查电路板供电和耐低温线材。8 月 25 日，A01 首次记录观测数据。','In August, the team checked the power supply and cold-rated wiring on the two-layer board. The first A01 record dates to 25 August.']},
     {id:'endurance',start:'2026-09-01',end:'2026-11-01',label:['9–10 月','Sep–Oct'],title:['低温长测','Cold endurance'],
-      detail:['9 月底至 10 月初测试光伏板。10 月 27 日的 163 条记录缺少电流读数，无法计算功率。','Solar panel tests ran from late September to early October. All 163 samples from 27 October lack current readings, so no power can be calculated for that day.']},
+      detail:['9 月底至 10 月初测试光伏板。','Solar panel tests ran from late September to early October.']},
     {id:'revision',start:'2026-11-01',end:'2026-12-01',label:['11 月','Nov'],title:['电路修订','Circuit revision'],
       detail:['重新布置电路板上的元件。A01 本月没有观测记录。','The board layout changed. A01 recorded no observations this month.']},
     {id:'cycle',prototype:'V0.3',start:'2026-12-01',end:'2026-12-27',label:['12.01–26','1–26 Dec'],title:['温度循环','Thermal cycling'],
@@ -59,7 +59,7 @@
   const milestones=[
     {station:'a01',day:'2026-08-03',label:['双层板设计','Two-layer PCB design']},
     {station:'a01',day:'2026-08-25',label:['首次采集','First observations']},
-    {station:'a01',day:'2026-10-27',label:['短时恢复采集','Brief resumption'],detail:['缺少电流读数，无法计算功率','No current readings for power calculation']},
+    {station:'a01',day:'2026-10-27',label:['短时恢复采集','Brief resumption']},
     {station:'a01',day:'2026-11-16',label:['四层板设计','Four-layer PCB design'],detail:['新增三路光伏电流监测','Three PV current inputs added']},
     {station:'a01',day:'2026-12-05',label:['恢复采集','Sampling resumed']}
   ];

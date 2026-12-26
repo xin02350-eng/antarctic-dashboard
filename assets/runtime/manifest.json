@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.d300c9a4d45e.js",
-      "src": "./assets/runtime/app.d300c9a4d45e.js",
-      "url": "./assets/runtime/app.d300c9a4d45e.js",
-      "sha256": "d300c9a4d45e8af493bcb7beb5847a4498cdb7dda2d1398c821eb5f6ed39dc38",
-      "bytes": 196778,
-      "gzipBytes": 63339,
+      "file": "assets/runtime/app.1dcc2479e335.js",
+      "src": "./assets/runtime/app.1dcc2479e335.js",
+      "url": "./assets/runtime/app.1dcc2479e335.js",
+      "sha256": "1dcc2479e335cbfd1d64191ab7ba84f149ec08812de6c5664fe0b62447974434",
+      "bytes": 196512,
+      "gzipBytes": 63219,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -39,8 +39,8 @@
         },
         {
           "file": "js/instrument-history.js",
-          "sha256": "13c31258937f5ca66064d376d667bae2433af961af56e1739981727c9814a051",
-          "bytes": 10282
+          "sha256": "0609e312e9fc5b5efdea108266b687e276618ad7fc76db109b635a184d5b38e5",
+          "bytes": 10016
         },
         {
           "file": "js/observation-loader.js",
