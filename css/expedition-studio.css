@@ -3407,3 +3407,24 @@ html[data-client=mobile] .calendar-key { padding-bottom:12px; }
   html[data-paper=true] body[data-view=network] .orbital-heading h1 { font-size:clamp(32px,5.8vh,40px); }
   html[data-paper=true] body[data-view=network] .orbital-copy { top:6%; bottom:6%; }
 }
+
+/* Reserve the archive controls' actual height, even when the form wraps. */
+@media screen and (min-width:769px) {
+  html[data-paper=true] body[data-view=telemetry] #content {
+    display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+    height:100vh; height:100svh; min-height:540px;
+  }
+  html[data-paper=true] body[data-view=telemetry] #recordWorkspace {
+    display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
+    padding-bottom:clamp(14px,2.2vh,28px);
+  }
+  html[data-paper=true] #telemetryData { min-height:0; }
+  html[data-paper=true] #telemetryData .table-scroll { height:100%; max-height:none; min-height:0; }
+  html[data-paper=true] body[data-view=telemetry] .page-title { padding-block:clamp(12px,2.4vh,32px); }
+  html[data-paper=true] #recordWorkspace .telemetry-access { padding-block:clamp(6px,1.25vh,14px); }
+}
+@media screen and (min-width:769px) and (max-height:680px) {
+  html[data-paper=true] body[data-view=telemetry] .page-title { padding-block:8px; }
+  html[data-paper=true] .archive-toolbar { padding-bottom:12px; }
+  html[data-paper=true] #recordWorkspace .telemetry-access { margin-top:12px; }
+}
