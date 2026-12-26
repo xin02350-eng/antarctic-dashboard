@@ -67,10 +67,10 @@ test('responsive refinement adds no external request and uses the same compresse
     assert.ok(match[1].startsWith('./') || match[1] === 'data:,', 'entry assets stay local: ' + match[1]);
   }
   const stage = rule('.mission-stage', rules).declarations;
-  assert.match(stage.background, /antarctic-daylight-v1\.webp/);
+  assert.match(stage.background, /antarctic-ridge-v1\.webp/);
   assert.doesNotMatch(JSON.stringify(stage), /\.png\b|image-set\(/);
-  assert.doesNotMatch(css, /antarctic-daylight-v1\.png/);
-  assert.ok(fs.existsSync(path.join(__dirname, '../assets/polar/antarctic-daylight-v1.webp')));
+  assert.doesNotMatch(css, /antarctic-ridge-v1\.png/);
+  assert.ok(fs.existsSync(path.join(__dirname, '../assets/polar/antarctic-ridge-v1.webp')));
 });
 
 test('short desktop rules are explicitly isolated from the landscape phone client', () => {

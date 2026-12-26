@@ -27,8 +27,8 @@ window.ExpeditionTerrainWorkerURL='./assets/runtime/terrain.RUNTIME.js'; // runt
       if(earth)pending.push(preload('./assets/runtime/earth.RUNTIME.js','script',priority)); // runtime-preload:earth
       // The frame's deferred scripts wait for its stylesheet. Start that small
       // request alongside its runtime, not one iframe navigation later.
-      pending.push(preload(device?'./css/field-finish.css?v=20261226s':'./css/earth-frame.css?v=20261226s','style',priority));
-      pending.push(preload(device?'./assets/polar/antarctic-daylight-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
+      pending.push(preload(device?'./css/field-finish.css?v=20261226u':'./css/earth-frame.css?v=20261226u','style',priority));
+      pending.push(preload(device?'./assets/polar/antarctic-ridge-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2','image',priority));
       // A complete field reveal needs both original snow materials. Discover them
       // before iframe construction, below the priority of the UI and scene scripts.
       if(device){

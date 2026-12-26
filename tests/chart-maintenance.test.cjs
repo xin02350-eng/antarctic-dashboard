@@ -42,7 +42,7 @@ test('one compact explanation updates in place and disappears after ongoing gaps
   const {host,canvas}=surface(),last=row(0);
   annotateGaps(canvas,[{from:last.time,to:null}],'zh',{top:10,bottom:180,left:40,right:400},420,[{left:200,right:400}]);
   assert.equal(host.children.length,1);
-  const note=host.children[0];assert.equal(note.children[0].textContent,'V2 设备升级调试中\n2026-11-01 — 至今');
+  const note=host.children[0];assert.equal(note.children[0].textContent,'采集间断\n2026-11-01 — 至今');
   assert.equal(canvas.getAttribute('aria-describedby'),note.id);
   assert.equal(note.children[0].style.top,'18px');
   annotateGaps(canvas,[{from:last.time,to:row(6).time}],'en');
@@ -54,7 +54,7 @@ test('historical and ongoing gaps both remain explained without adding site-stat
   const {host,canvas}=surface(),records=[row(0),row(6),row(12)];
   annotateGaps(canvas,gapIntervals(records,Date.parse(row(20).time)));
   assert.equal(host.children.length,1);
-  assert.deepEqual(host.children[0].children.map(child=>child.textContent),['V2 设备升级调试中\n2026-11-01 — 2026-11-07','V2 设备升级调试中\n2026-11-07 — 2026-11-13','V2 设备升级调试中\n2026-11-13 — 至今']);
+  assert.deepEqual(host.children[0].children.map(child=>child.textContent),['采集间断\n2026-11-01 — 2026-11-07','采集间断\n2026-11-07 — 2026-11-13','采集间断\n2026-11-13 — 至今']);
   assert.doesNotThrow(()=>annotateGaps({},[]));
 });
 
@@ -71,7 +71,7 @@ test('archive heading appears only for an ongoing desktop interruption longer th
   const source=fs.readFileSync(require('node:path').join(__dirname,'../js/expedition-app.js'),'utf8');
   const helper=source.slice(source.indexOf('  function recordMaintenance()'),source.indexOf('  function syncRecordMaintenance()'));
   const context=vm.createContext({client:{mobile:false},status:'ready',rows:[row(0)],Date:{now:()=>Date.parse(row(5).time)},window:{ExpeditionCharts:{gapIntervals:records=>gapIntervals(records,Date.parse(row(5).time))}},t:zh=>zh});
-  vm.runInContext(helper,context);assert.match(context.recordMaintenance(),/V2 设备升级调试中/);
+  vm.runInContext(helper,context);assert.match(context.recordMaintenance(),/采集间断/);
   context.rows=[row(1)];assert.equal(context.recordMaintenance(),'');
   context.rows=[row(0)];context.client.mobile=true;assert.equal(context.recordMaintenance(),'');
   context.client.mobile=false;context.status='error';assert.equal(context.recordMaintenance(),'');
@@ -92,7 +92,7 @@ test('ledger inserts a separate spanning row at a gap, including across append b
   const context=vm.createContext({client:{mobile:false},D:require('../js/expedition-data.js'),date:value=>value,t:zh=>zh,esc:String,mode:String});
   vm.runInContext(helper,context);
   const records=[row(8,-20),row(0,-30)],html=context.tableRows(records,['t']);
-  assert.match(html,/maintenance-table-row/);assert.doesNotMatch(html,/正在维护中/);assert.match(html,/V2 设备升级调试/);assert.match(html,/colspan="2"/);
+  assert.match(html,/maintenance-table-row/);assert.doesNotMatch(html,/正在维护中/);assert.match(html,/采集间断/);assert.match(html,/colspan="2"/);
   assert.equal((html.match(/<tr>/g)||[]).length,2,'the note is not an observation row');
   const tail=context.tableRows([records[1]],['t'],records[0]);assert.match(tail,/maintenance-table-row/);
   context.client.mobile=true;assert.doesNotMatch(context.tableRows(records,['t']),/maintenance-table-row/);

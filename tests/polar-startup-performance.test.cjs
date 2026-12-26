@@ -419,7 +419,7 @@ test('parallel material deadlines bound the coherent reveal and accept late full
 });
 
 test('lossless WebP delivery retains exact original dimensions and saves at least 25 percent per texture', () => {
-  for (const name of ['antarctic-daylight-v1', 'wind-carved-snow-v1', 'compacted-snow-crust-v2']) {
+  for (const name of ['antarctic-ridge-v1', 'wind-carved-snow-v1', 'compacted-snow-crust-v2']) {
     const source = fs.readFileSync(path.join(__dirname, '../assets/polar', name + '.png'));
     const packed = fs.readFileSync(path.join(__dirname, '../assets/polar', name + '.webp'));
     assert.equal(packed.toString('ascii', 0, 4), 'RIFF');
@@ -438,7 +438,7 @@ test('critical scene runtime and original panorama are preloaded with matching l
   assert.match(main, /<script id="scenePreload">/);
   assert.ok(!main.includes('src="./js/expedition-preload.js'),'the critical preload lane adds no parser-blocking network roundtrip');
   for (const file of ['field-frame.html', 'observatory.html']) {
-    assert.match(read(file), /rel="preload" as="image" type="image\/webp" fetchpriority="high" href="\.\/assets\/polar\/antarctic-daylight-v1\.webp"/);
+    assert.match(read(file), /rel="preload" as="image" type="image\/webp" fetchpriority="high" href="\.\/assets\/polar\/antarctic-ridge-v1\.webp"/);
   }
   for (const file of ['field-frame.html', 'observatory.html']) {
     const scripts = expandedScriptSources(file);
@@ -470,7 +470,7 @@ test('head preloads the active scene and blocking style with field details below
       const frameStyle=read(device?'field-frame.html':'globe-frame.html').match(/<link rel="stylesheet" href="([^"]+)"/)[1];
       assert.equal(links[2].href,frameStyle,'preload and actual frame style share the exact cache key');
       assert.equal(links[3].as,'image');assert.equal(links[3].type,'image/webp');
-      assert.equal(links[3].href,device?'./assets/polar/antarctic-daylight-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2');
+      assert.equal(links[3].href,device?'./assets/polar/antarctic-ridge-v1.webp':'./assets/geo/earth-surface-v1.webp?v=3568ac12e1d2');
       if(device){
         assert.deepEqual(links.slice(4).map(link=>link.href),['./assets/polar/compacted-snow-crust-v2.webp','./assets/polar/wind-carved-snow-v1.webp']);
         assert.ok(links.slice(4).every(link=>link.as==='image'&&link.type==='image/webp'&&link.fetchPriority==='low'));

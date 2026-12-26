@@ -16,7 +16,7 @@ sources = root / 'assets/vendor/legacy-home-fonts-20261207'
 target = root / 'assets/fonts/field-titles-v1.woff2'
 text = ('极地环境观测站分布式自主监系统任务现场网络趋势档案分析实物展示节点定位全球视野'
         '数据记录最新采集研究设备概况项目概览时段通道温度图表覆盖率时间线电量估算'
-        '始于，走向未知。工程装置原理说明三维结构客户端照片内部细节与方法')
+        '始于，走向未知。工程装置原理说明三维结构客户端照片内部细节与方法演进试验功从接到机双层板四研发变化前后')
 pending = set(map(ord, text))
 glyphs, metrics, cmap = {'.notdef': TTGlyphPen(None).glyph()}, {'.notdef': (1000,0)}, {}
 css = (sources / 'modern.css').read_text(encoding='utf8')

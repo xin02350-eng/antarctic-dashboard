@@ -155,15 +155,15 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
 @media (min-width: 960px) and (min-height: 540px) {
   html[data-profile=hero]:not([data-client=mobile]) #powerLabel {
     display: block; position: absolute; left: 0; top: 0; padding: 0 0 0 86px;
-    height: 0; color: #132e43; font: 500 13px/1.3 "Cascadia Mono", Consolas, monospace;
+    height: 0; color: #eaf4fa; font: 500 13px/1.3 "Cascadia Mono", Consolas, monospace;
     letter-spacing: .105em; white-space: nowrap; pointer-events: none;
-    text-shadow: 0 0 4px #fff,0 0 8px #fffe; opacity: 0; transition: opacity .22s;
+    text-shadow: 0 1px 4px #061525,0 1px 6px #061525; opacity: 0; transition: opacity .22s;
     margin: -52px 0 0 30px;
   }
   html[data-profile=hero] #powerLabel:before {
     content: ""; position:absolute; left:0; top:12px; width:77px; height:41px;
-    background: linear-gradient(135deg, transparent 48.5%,#33526dbd 49.5% 50.5%,transparent 51.5%) left bottom / 41px 41px no-repeat,
-                linear-gradient(#33526dbd,#33526dbd) right top / 37px 1px no-repeat;
+    background: linear-gradient(135deg, transparent 48.5%,#e3f2ffd4 49.5% 50.5%,transparent 51.5%) left bottom / 41px 41px no-repeat,
+                linear-gradient(#e3f2ffd4,#e3f2ffd4) right top / 37px 1px no-repeat;
     filter: drop-shadow(0 1px 1px #ffffff90);
   }
   html[data-profile=hero] #powerLabel:after {
@@ -186,7 +186,7 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
   html:not([data-client=mobile]) .controls button:hover:not(:disabled) { color:#1b405d; background-color:#e1ebf2; }
   html:not([data-client=mobile]) .controls button[aria-pressed=true] { background:#193d56; color:#fff; box-shadow:none; }
   html:not([data-client=mobile]) .controls button:focus-visible { outline:2px solid #357095; }
-  html[data-profile=hero]:not([data-client=mobile]) .controls { right:clamp(30px,5.8vw,160px); bottom:clamp(18px,2.6vh,36px); }
+  html[data-profile=hero]:not([data-client=mobile]) .controls { right:clamp(30px,5.8vw,160px); bottom:clamp(64px,8.3vh,99px); }
   html[data-profile=hero]:not([data-client=mobile]) #environmentStatus { color:#233f54; background:#f6f9fcdf; left:auto; right:5.8vw; bottom:88px; }
 }
 

@@ -121,10 +121,10 @@
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   host.appendChild(renderer.domElement);
-  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0xb1c8d8).convertSRGBToLinear(), 0.014);
+  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0x768da3).convertSRGBToLinear(), 0.014);
   var camera = new T.PerspectiveCamera(36, 1, 0.1, 600);
   scene.add(new T.HemisphereLight(0xdce7ef, 0x374550, 0.65));
-  var sun = new T.DirectionalLight(0xfffdf8, 1.65); sun.position.set(-5, 12, -10); sun.castShadow = true;
+  var sun = new T.DirectionalLight(0xf4f9ff, 1.45); sun.position.set(-5, 12, -10); sun.castShadow = true;
   sun.shadow.mapSize.set(quality.profile().shadowSize, quality.profile().shadowSize); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 12, bottom: -8, near: 0.5, far: 55 });
   sun.shadow.bias = -0.00015; sun.shadow.normalBias = 0.008; sun.shadow.radius = 2; scene.add(sun);
   var rim = new T.DirectionalLight(0xbcd9e6, 1.1); rim.position.set(6, 5, -10); scene.add(rim);

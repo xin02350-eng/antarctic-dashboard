@@ -81,7 +81,7 @@
     for(let i=0;i<gaps.length;i++){
       const gap=gaps[i];let label=note.children[i];
       if(!label){label=document.createElement('div');label.className='chart-maintenance-period';note.appendChild(label);}
-      const text=(language==='en'?'V2 device commissioning':'V2 设备升级调试中')+'\n'+period(gap.from)+' — '+(gap.to?period(gap.to):language==='en'?'present':'至今');
+      const text=(gap.reason||(language==='en'?'Observation gap':'采集间断'))+'\n'+period(gap.from)+' — '+(gap.to?period(gap.to):language==='en'?'present':'至今');
       if(label.textContent!==text)label.textContent=text;
       label.setAttribute('data-gap-from',period(gap.from));label.setAttribute('data-gap-to',gap.to?period(gap.to):'present');
       const position=positions[i];
@@ -152,6 +152,7 @@
     const plugins=options.plugins||(options.plugins={});
     const optics=plugins.polarOptics||(plugins.polarOptics={});
     optics.paper=paper;
+    if(optics.periods?.length)layout.padding.top=32;
     const tooltip=plugins.tooltip||(plugins.tooltip={});
     Object.assign(tooltip,{enabled:!mini,backgroundColor:'#081925fa',titleColor:'#a8c0d1',bodyColor:'#edf6fc',padding:{top:11,right:14,bottom:12,left:14},cornerRadius:4,borderColor:ink+'66',borderWidth:1,displayColors:false,caretSize:0,caretPadding:14,bodySpacing:6,titleMarginBottom:7,titleFont:{family:numbers,size:mobile?13:12,weight:'normal'},bodyFont:{family:numbers,size:mobile?14:13,weight:'600'}});
     if(paper)Object.assign(tooltip,{backgroundColor:'#142c40f7',titleColor:'#ccdeea',bodyColor:'#ffffff',borderColor:'#142c40',cornerRadius:3});
@@ -198,7 +199,30 @@
     }
     return config;
   }
-  function finish(mini=false){return {id:'polarOptics',beforeDatasetsDraw(chart){if(!mini)shadeGaps(chart);},afterDraw(chart){
+  function drawPeriods(chart){
+    const periods=chart.options?.plugins?.polarOptics?.periods,area=chart.chartArea,axis=chart.scales?.x,ctx=chart.ctx;
+    if(!periods?.length||!finiteArea(area)||axis?.type!=='linear')return;
+    ctx.save();
+    try{
+      ctx.font='12px "Segoe UI","Microsoft YaHei",sans-serif';
+      ctx.textBaseline='middle';ctx.textAlign='center';
+      for(const [index,period] of periods.entries()){
+        const x=Math.max(area.left,axis.getPixelForValue(period.from)),end=Math.min(area.right,axis.getPixelForValue(period.to));
+        if(end<=x)continue;
+        ctx.fillStyle=index%2?'#c4d7e4':'#dce8ef';
+        ctx.fillRect(x,area.top-24,Math.max(0,end-x-1),20);
+        const label=end-x>ctx.measureText(period.label).width+9?period.label:period.short;
+        if(label&&end-x>ctx.measureText(label).width+3){
+          ctx.fillStyle='#21445c';ctx.fillText(label,(x+end)/2,area.top-14);
+        }
+        if(x>area.left+1){
+          ctx.setLineDash([3,4]);ctx.strokeStyle='#496c894d';ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(x,area.top);ctx.lineTo(x,area.bottom);ctx.stroke();
+        }
+      }
+    }finally{ctx.restore();}
+  }
+  function finish(mini=false){return {id:'polarOptics',beforeDatasetsDraw(chart){if(!mini){drawPeriods(chart);shadeGaps(chart);}},afterDraw(chart){
     if(mini)return;
     const settings=chart?.options?.plugins?.polarOptics;
     annotateGaps(chart?.canvas,settings?.gaps||[],settings?.language||'zh',chart?.chartArea,chart?.width,gapBands(chart));

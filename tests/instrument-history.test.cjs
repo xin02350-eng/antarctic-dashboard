@@ -1,0 +1,62 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const book=require('../js/instrument-history.js');
+
+test('derived watts require simultaneous voltage and signed current in mA',()=>{
+  assert.equal(book.power({v:'13.62',a:39}),.53118);
+  assert.equal(book.power({v:12,a:-39}),-.468);
+  assert.equal(book.power({v:12,a:0}),0);
+  for(const a of [undefined,null,'','  ',false,'NA',NaN,Infinity]){
+    assert.equal(book.power({v:12,a}),null);
+    assert.equal(book.power({v:a,a:4}),null);
+  }
+});
+
+test('station calendar partitions include the start, exclude the end and preserve empty months',()=>{
+  const rows=[
+    ['2026-08-24',20],['2026-08-25',10],['2026-08-31 23:59:59',30],
+    ['2026-09-01 00:00:00',12],['2026-09-02',null],['2026-10-31',0],
+    ['2026-12-01',-25],['2027-01-01',10]
+  ].map(([time,a])=>({time,v:10,a})).reverse();
+  assert.deepEqual(book.summarize(rows,'a01').map(x=>[x.id,x.total,x.n,x.median,x.version]),[
+    ['assembly',2,2,.2,null],['endurance',3,2,.06,null],
+    ['revision',0,0,null,null],['cycle',1,1,-.25,null]
+  ]);
+  assert.equal(book.period('a01','2026-11-01').id,'revision');
+  assert.equal(book.period('a02','2026-11-01'),undefined);
+  assert.deepEqual(book.summarize(rows,'a02'),[]);
+});
+
+test('prototype trials and design dates never assign a station revision',()=>{
+  const time='2026-12-17 12:00:00';
+  assert.equal(book.period('a01',time).prototype,'V0.3');
+  assert.equal(book.lookup('a01',time),null);
+  assert.equal(book.lookup('a01','2026-03-26'),null);
+  const register=[{station:'a01',start:'2026-12-17',end:'2026-12-18',version:'test-a'}];
+  assert.equal(book.lookup('a01',time,register),'test-a');
+  assert.equal(book.lookup('a02',time,register),null);
+  assert.equal(book.lookup('a01','2026-12-18',register),null);
+  register.push({station:'a01',start:'2026-12-17',version:'test-b'});
+  assert.equal(book.lookup('a01',time,register),null);
+});
+
+test('daily comparisons require both days and use the median of individual products',()=>{
+  const rows=[[1,30],[2,10],[4,20],[999,null]].map(([v,a])=>({time:'2026-09-07',v,a}));
+  assert.deepEqual(book.powerCases(rows,'a01'),[]);
+  const complete=rows.concat({time:'2026-09-08 01:15:00',v:1,a:-12});
+  assert.deepEqual(book.powerCases(complete,'a01'),[[
+    {day:'2026-09-07',n:3,v:2,a:20,p:.03},
+    {day:'2026-09-08',n:1,v:1,a:-12,p:-.012}
+  ]]);
+  assert.deepEqual(book.powerCases(complete,'a03'),[]);
+});
+
+test('only the annotated maintenance window carries the commissioning label',()=>{
+  const start='2026-10-27 20:49:19',end='2026-12-05 21:47:10';
+  assert.match(book.gapReason('a01',start,end,'zh'),/设备升级调试/);
+  assert.match(book.gapReason('a01',start,end,'en'),/commissioning/);
+  assert.equal(book.gapReason('a02',start,end,'zh'),'采集间断');
+  assert.equal(book.gapReason('a01',start,null,'en'),'Observation gap');
+  assert.equal(book.gapReason('a01','2026-10-23',start,'zh'),'采集间断');
+});
