@@ -27,10 +27,10 @@ test('interactive surface reflection has keyboard and pointer parity', () => {
 test('every changed visual module has a matching fresh parent cache boundary', () => {
   const html = read('expedition.html');
   const versions = {
-    'css/expedition-studio.css': '20261226v',
+    'css/expedition-studio.css': '20261226w',
     'css/expedition-actions.css': '20261004g',
     'js/expedition-client.js': '20261004m',
-    'css/expedition-mobile.css': '20261226u'
+    'css/expedition-mobile.css': '20261226w'
   };
   for (const [file, version] of Object.entries(versions)) {
     assert.ok(html.includes(file + '?v=' + version), file);
@@ -39,12 +39,12 @@ test('every changed visual module has a matching fresh parent cache boundary', (
   for (const module of ['actions', 'atmosphere', 'charts', 'specular', 'app']) {
     assert.ok(appBundle.sources.some(source => source.file === `js/expedition-${module}.js`));
   }
-  assert.ok(read('field-frame.html').includes('css/field-finish.css?v=20261226u'));
+  assert.ok(read('field-frame.html').includes('css/field-finish.css?v=20261226w'));
   assertCurrentBundle('field-frame.html', 'field');
   const globe = read('globe-frame.html');
-  assert.ok(globe.includes('css/earth-frame.css?v=20261226u'));
+  assert.ok(globe.includes('css/earth-frame.css?v=20261226w'));
   assert.ok(assertCurrentBundle('globe-frame.html', 'earth').sources.some(source => source.file === 'js/expedition-globe.js'));
-  assert.ok(read('observatory.html').includes('css/observatory.css?v=20261226u'));
+  assert.ok(read('observatory.html').includes('css/observatory.css?v=20261226w'));
   for (const frame of ['field', 'globe']) {
     const version = read('js/expedition-app.js').match(new RegExp(`${frame}-frame\\.html[^\x60]+&v=(\\d{8}[a-z]+)`));
     assert.ok(version && version[1] >= '20261008b', `${frame} parent URL invalidates the progressive-reveal frame release`);

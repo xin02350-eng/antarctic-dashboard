@@ -1,7 +1,13 @@
+@font-face {
+  font-family:"Polar Sans";
+  src:url("../assets/fonts/polar-sans-v1.woff2") format("woff2");
+  font-weight:100 900; font-style:normal; font-display:swap;
+}
+:root { --type:"Polar Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
 html, body {
   margin: 0; width: 100%; height: 100%; overflow: hidden;
   background: transparent; color: #dbe4eb;
-  font: 1rem/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; color-scheme: normal;
+  font: 1rem/1.6 var(--type); color-scheme: normal;
 }
 .earth-aura {
   position: absolute; inset: 0; pointer-events: none;
@@ -32,7 +38,7 @@ html.earth-unavailable .earth-caption { visibility: visible; }
 .earth-label small { display: none; }
 .earth-label b { display: block; font-size: .875rem; font-weight: 500; line-height: 1.7; color: #edf6fa; }
 .earth-label em {
-  display: block; font: .75rem/1.6 Consolas, monospace; color: #a7bdcc;
+  display: block; font: .75rem/1.6 var(--type); color: #a7bdcc;
   font-style: normal; letter-spacing: .015em; font-variant-numeric: tabular-nums;
 }
 .earth-label:before {
@@ -82,7 +88,7 @@ html.earth-unavailable .earth-caption { visibility: visible; }
 .earth-caption {
   position: absolute; right: 1rem; bottom: .875rem; left: 1rem; display: flex;
   justify-content: space-between; flex-wrap: wrap; gap: .25rem 1.25rem; color: #91a4b3;
-  font: .75rem/1.5 Consolas, "Microsoft YaHei", monospace; letter-spacing: .025em; pointer-events: none;
+  font: .75rem/1.5 var(--type); letter-spacing: .025em; pointer-events: none;
 }
 .earth-touch-hint { display: none; }
 #globeFallback {
@@ -107,13 +113,13 @@ html.earth-unavailable .earth-caption { visibility: visible; }
     padding: .32rem .72rem .36rem;
     color: #edf6fc; background: linear-gradient(110deg, #071521e6, #071521a6);
     box-shadow: inset 0 0 0 1px #bfecff24;
-    text-shadow: none; font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    text-shadow: none; font-family: var(--type);
   }
   html:not([data-client=mobile]) .earth-label b {
     color: #f2fbff; letter-spacing: .05em; font-weight: 500; line-height: 1.6;
   }
   html:not([data-client=mobile]) .earth-label em {
-    color: #abd2de; font-family: "Cascadia Mono", Consolas, monospace;
+    color: #abd2de; font-family: var(--type);
     font-size: .71875rem; line-height: 1.55; letter-spacing: .01em;
   }
   html:not([data-client=mobile]) .earth-label:before {
@@ -136,7 +142,7 @@ html.earth-unavailable .earth-caption { visibility: visible; }
   html:not([data-client=mobile]) .earth-toolbar button {
     display: inline-flex; gap: 7px; align-items: center; justify-content: center;
     padding-inline: .75rem; white-space: nowrap; border-radius: 7px;
-    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    font-family: var(--type);
     font-size: .8125rem; line-height: 1.45; letter-spacing: .045em;
     color: #d0deea; transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
   }

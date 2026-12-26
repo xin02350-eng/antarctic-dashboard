@@ -4,7 +4,7 @@
   // Field screens and compact context charts sit on dark scene backgrounds.
   const palette=Object.freeze({t:'#add9eb',j:'#add9eb',k:'#a4c6e0',h:'#a4c6e0',s:'#d6efff',l:'#d6efff',a:'#b6c9dd',v:'#aedacc',wind:'#9fcbe1',b:'#a5ccff',d:'#c3dbe8'});
   const printInk=Object.freeze({t:'#215985',j:'#215985',k:'#286678',h:'#286678',s:'#665b46',l:'#665b46',a:'#465a76',v:'#206962',wind:'#305c7c',b:'#365574',d:'#475e73'});
-  const numbers='"Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace';
+  const typeface='"Polar Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   const gradients=new WeakMap(),resizeJobs=new WeakMap();
   const color=value=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:'#b8d2df';
   const can=(ctx,names)=>ctx&&names.every(name=>typeof ctx[name]==='function');
@@ -154,7 +154,7 @@
     optics.paper=paper;
     if(optics.periods?.length)layout.padding.top=32;
     const tooltip=plugins.tooltip||(plugins.tooltip={});
-    Object.assign(tooltip,{enabled:!mini,backgroundColor:'#081925fa',titleColor:'#a8c0d1',bodyColor:'#edf6fc',padding:{top:11,right:14,bottom:12,left:14},cornerRadius:4,borderColor:ink+'66',borderWidth:1,displayColors:false,caretSize:0,caretPadding:14,bodySpacing:6,titleMarginBottom:7,titleFont:{family:numbers,size:mobile?13:12,weight:'normal'},bodyFont:{family:numbers,size:mobile?14:13,weight:'600'}});
+    Object.assign(tooltip,{enabled:!mini,backgroundColor:'#081925fa',titleColor:'#a8c0d1',bodyColor:'#edf6fc',padding:{top:11,right:14,bottom:12,left:14},cornerRadius:4,borderColor:ink+'66',borderWidth:1,displayColors:false,caretSize:0,caretPadding:14,bodySpacing:6,titleMarginBottom:7,titleFont:{family:typeface,size:mobile?13:12,weight:'normal'},bodyFont:{family:typeface,size:mobile?14:13,weight:'600'}});
     if(paper)Object.assign(tooltip,{backgroundColor:'#142c40f7',titleColor:'#ccdeea',bodyColor:'#ffffff',borderColor:'#142c40',cornerRadius:3});
     if(paired){
       // Both traces use the same ordered sample indices. Use each row's own raw
@@ -178,9 +178,9 @@
       Object.assign(grid,{color:key==='y'?context=>context?.tick?.value===0?'#b2dceb42':'#adcfe624':'#adcfe613',drawTicks:false});
       const border=scale.border||(scale.border={});border.display=false;
       const title=scale.title||(scale.title={});
-      Object.assign(title,{display:!mini&&!!title.text,color:'#c0d7e4',padding:{top:compact?6:8,bottom:compact?6:8},font:{family:'"Segoe UI", "Microsoft YaHei", sans-serif',size:mobile?13:12,weight:'normal',lineHeight:1.4}});
+      Object.assign(title,{display:!mini&&!!title.text,color:'#c0d7e4',padding:{top:compact?6:8,bottom:compact?6:8},font:{family:typeface,size:mobile?13:12,weight:'normal',lineHeight:1.4}});
       const ticks=scale.ticks||(scale.ticks={});
-      Object.assign(ticks,{color:'#a6bfd0',padding:mobile?8:10,sampleSize:24,font:{family:numbers,size:mobile?12:11,weight:'normal'}});
+      Object.assign(ticks,{color:'#a6bfd0',padding:mobile?8:10,sampleSize:24,font:{family:typeface,size:mobile?12:11,weight:'normal'}});
       if(paper){
         // A quiet rectangular coordinate frame with a stronger zero reference.
         scale.alignToPixels=true;
@@ -204,7 +204,7 @@
     if(!periods?.length||!finiteArea(area)||axis?.type!=='linear')return;
     ctx.save();
     try{
-      ctx.font='12px "Segoe UI","Microsoft YaHei",sans-serif';
+      ctx.font='500 12px '+typeface;
       ctx.textBaseline='middle';ctx.textAlign='center';
       for(const [index,period] of periods.entries()){
         const x=Math.max(area.left,axis.getPixelForValue(period.from)),end=Math.min(area.right,axis.getPixelForValue(period.to));
@@ -295,5 +295,5 @@
       ctx.setLineDash([]);ctx.strokeStyle=paper?'#215985':'#9eeefa';ctx.beginPath();ctx.moveTo(opticalX,area.bottom-5);ctx.lineTo(opticalX,area.bottom);ctx.moveTo(area.left,opticalY);ctx.lineTo(area.left+5,opticalY);ctx.stroke();
     }finally{ctx.restore();}
   }};}
-  return {fill,finish,configure,palette,gapIntervals,gapSeries,annotateGaps,gapBands,gapLabelPositions};
+  return {fill,finish,configure,typeface,palette,gapIntervals,gapSeries,annotateGaps,gapBands,gapLabelPositions};
 });

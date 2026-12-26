@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const client=window.ExpeditionClient;
-  // The daylight plate owns its weather. Data pages need no animated backdrop.
+  // Desktop uses scene particles and composited snow tiles, without a second full-screen canvas.
   if(!client?.mobile)window.ExpeditionAtmosphere?.destroy?.();
   const clientQuery=client?.mobile?'&client=mobile':new URLSearchParams(location.search).get('client')==='desktop'?'&client=desktop':'';
   let viewRoot=null;
@@ -68,8 +68,8 @@
     const next=Math.max(0,Math.min(limit,current+delta));
     if(next!==current)nav.scrollLeft=next;
   }
-  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226u" loading="eager"></iframe>`;}
-  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261226u" loading="eager"></iframe>`;}
+  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226w" loading="eager"></iframe>`;}
+  function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261226w" loading="eager"></iframe>`;}
   function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><span class="scene-kicker" aria-hidden="true">POLAR NETWORK</span><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
   // A compact trace of recent measured values. Missing observations and time
   // gaps break the line. The chart workspace owns the full interactive series.
@@ -623,7 +623,7 @@
         pointHoverBorderWidth:2,pointHitRadius:12,fill:'start',spanGaps:false,tension:.12
       }]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
-        plugins:{polarOptics:{gaps,spans:series.spans,language:lang},legend:{display:false},tooltip:{enabled:!mini,backgroundColor:'#111e2af5',titleColor:'#adbfca',bodyColor:'#e1ebf1',padding:12,cornerRadius:9,borderColor:'#d3e5ef2e',borderWidth:1,titleFont:{family:'Consolas',size:11,weight:'normal'},bodyFont:{family:'Segoe UI',size:13}}},
+        plugins:{polarOptics:{gaps,spans:series.spans,language:lang},legend:{display:false},tooltip:{enabled:!mini,backgroundColor:'#111e2af5',titleColor:'#adbfca',bodyColor:'#e1ebf1',padding:12,cornerRadius:9,borderColor:'#d3e5ef2e',borderWidth:1,titleFont:{family:window.ExpeditionCharts?.typeface||'sans-serif',size:11,weight:'normal'},bodyFont:{family:window.ExpeditionCharts?.typeface||'sans-serif',size:13}}},
         scales:{x:{display:!mini,title:{display:!mini,text:axisTime},grid:{display:!mini},ticks:{color:'#9bb0be',maxTicksLimit:6,maxRotation:0,callback:function(value){return this.getLabelForValue(value).slice(5,16);}}},
           y:{display:!mini,title:{display:!mini,text:axisValue},grid:{color:'#bbd4e610'},border:{display:false},ticks:{color:'#9bb0be',maxTicksLimit:5}}}
       }
@@ -916,6 +916,10 @@
   setInterval(tick,1000);setInterval(()=>{if(!document.hidden&&!refreshing)load(true);},60000);
   // Desktop panes can be narrower than a phone in landscape. Width changes
   // reflow this document without destroying the user's selection or 3D state.
+  // Chart.js rasterizes text once. Refresh charts that painted before the font arrived.
+  document.fonts?.load?.('500 13px "Polar Sans"').then(()=>{
+    for(const chart of charts)chart.update('none');
+  }).catch(()=>{});
   readRoute();
   document.documentElement.dataset.lang=lang;window.dispatchEvent(new Event('anx:langchange'));load();
 })();

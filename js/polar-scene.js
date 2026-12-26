@@ -227,22 +227,30 @@
   for (i = 0; i < 24; i++) { scanColors[i * 3] = 0.35 + i / 36; scanColors[i * 3 + 1] = 0.45 + i / 44; scanColors[i * 3 + 2] = 0.50 + i / 48; }
   var scanGeometry = new T.BufferGeometry(); scanGeometry.setAttribute('position', new T.BufferAttribute(scanPositions, 3)); scanGeometry.setAttribute('color', new T.BufferAttribute(scanColors, 3));
   var scan = new T.Line(scanGeometry, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false })); scan.frustumCulled = false; signals.add(scan);
-  // Airborne crystals and low-altitude blowing snow are batched in two draw calls.
+  // Airborne snow has a compact bright core. Keep the separate ground haze soft.
   var dot = document.createElement('canvas'); dot.width = dot.height = 32;
   var context = dot.getContext('2d'), gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
   gradient.addColorStop(0, '#ffffff'); gradient.addColorStop(0.18, '#ffffffa0'); gradient.addColorStop(1, '#ffffff00'); context.fillStyle = gradient; context.fillRect(0, 0, 32, 32);
   var particleTexture = new T.CanvasTexture(dot), particlePositions = new Float32Array(2600 * 3);
-  for (i = 0; i < particlePositions.length; i += 3) { particlePositions[i] = (random() - 0.5) * 70; particlePositions[i + 1] = random() * 13; particlePositions[i + 2] = (random() - 0.5) * 70; }
+  var flake = document.createElement('canvas'); flake.width = flake.height = 32;
+  var paint = flake.getContext('2d'), ice = paint.createRadialGradient(16, 16, 0, 16, 16, 16);
+  ice.addColorStop(0, '#ffffff'); ice.addColorStop(0.41, '#f9fdfff5');
+  ice.addColorStop(0.69, '#e5f4ff85'); ice.addColorStop(1, '#dfedff00');
+  paint.fillStyle = ice; paint.fillRect(0, 0, 32, 32);
+  // Denser local volume and slightly different fall speeds without adding vertices.
+  var snowExtent = 23, flakeRates = new Float32Array(2600);
+  for (i = 0; i < flakeRates.length; i++) flakeRates[i] = 0.56 + (i * 37 % 101) * 0.006;
+  for (i = 0; i < particlePositions.length; i += 3) { particlePositions[i] = (random() - 0.5) * 2 * snowExtent; particlePositions[i + 1] = random() * 13; particlePositions[i + 2] = (random() - 0.5) * 2 * snowExtent; }
   var particleGeometry = new T.BufferGeometry(); particleGeometry.setAttribute('position', new T.BufferAttribute(particlePositions, 3));
-  scene.add(new T.Points(particleGeometry, new T.PointsMaterial({ color: 0xd6e9fa, size: 0.095, map: particleTexture, transparent: true, opacity: 0.56, depthWrite: false })));
+  scene.add(new T.Points(particleGeometry, new T.PointsMaterial({ color: 0xf6fbff, size: 0.17, map: new T.CanvasTexture(flake), transparent: true, opacity: 0.86, toneMapped: false, depthWrite: false })));
   // Directional snow streaks occupy real world space and remain occluded by the instrument.
   var streakPositions = new Float32Array(1200 * 6), streakSeeds = new Float32Array(1200 * 4);
   for (i = 0; i < 1200; i++) {
     streakSeeds[i * 4] = (random() - 0.5) * 58; streakSeeds[i * 4 + 1] = random() * 18;
-    streakSeeds[i * 4 + 2] = (random() - 0.5) * 58; streakSeeds[i * 4 + 3] = 0.18 + random() * 0.52;
+    streakSeeds[i * 4 + 2] = (random() - 0.5) * 58; streakSeeds[i * 4 + 3] = 0.09 + random() * 0.23;
   }
   var streakGeometry = new T.BufferGeometry(); streakGeometry.setAttribute('position', new T.BufferAttribute(streakPositions, 3));
-  var streaks = new T.LineSegments(streakGeometry, new T.LineBasicMaterial({ color: 0xd9e7f4, transparent: true, opacity: 0.32, depthWrite: false }));
+  var streaks = new T.LineSegments(streakGeometry, new T.LineBasicMaterial({ color: 0xe4efff, transparent: true, opacity: 0.39, depthWrite: false }));
   streaks.frustumCulled = false; scene.add(streaks);
   var driftPositions = new Float32Array(360 * 3);
   for (i = 0; i < driftPositions.length; i += 3) { driftPositions[i] = (random() - 0.5) * 44; driftPositions[i + 2] = (random() - 0.5) * 44; driftPositions[i + 1] = environment.heightAt(driftPositions[i], driftPositions[i + 2]) + 0.15; }
@@ -511,10 +519,13 @@
       }
       scanGeometry.attributes.position.needsUpdate = true;
       for (var j = 0; j < powderCount * 3; j += 3) {
-        particlePositions[j] += dt * 11 * gust; particlePositions[j + 1] -= dt * 1.9; particlePositions[j + 2] += dt * 2.4;
-        if (particlePositions[j] > 35) particlePositions[j] = -35;
+        var rate = flakeRates[j / 3];
+        particlePositions[j] += dt * (3.6 + rate * 1.9) * gust;
+        particlePositions[j + 1] -= dt * (0.55 + rate * 1.55);
+        particlePositions[j + 2] += dt * rate * 1.4;
+        if (particlePositions[j] > snowExtent) particlePositions[j] -= 2 * snowExtent;
         if (particlePositions[j + 1] < 0) particlePositions[j + 1] = 13;
-        if (particlePositions[j + 2] > 35) particlePositions[j + 2] = -35;
+        if (particlePositions[j + 2] > snowExtent) particlePositions[j + 2] -= 2 * snowExtent;
       }
       particleGeometry.attributes.position.needsUpdate = true;
       for (j = 0; j < driftCount * 3; j += 3) {

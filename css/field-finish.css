@@ -1,3 +1,9 @@
+@font-face {
+  font-family:"Polar Sans";
+  src:url("../assets/fonts/polar-sans-v1.woff2") format("woff2");
+  font-weight:100 900; font-style:normal; font-display:swap;
+}
+:root { --type:"Polar Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
 /* A machined graphite rail: readable at rest, a cold upper edge, no looping glow. */
 html { font-size: 100%; }
 .controls {
@@ -15,7 +21,7 @@ html { font-size: 100%; }
 }
 .controls button {
   position: relative; min-height: 44px; min-width: 44px; padding: 0 .625rem; border: 0; border-radius: 7px;
-  font: .875rem/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; font-weight: 500; letter-spacing: .025em;
+  font: .875rem/1.5 var(--type); font-weight: 500; letter-spacing: .025em;
   color: #cbd7df; background: transparent; box-shadow: none; backdrop-filter: none;
   transition: color .18s ease, background .18s ease;
 }
@@ -66,7 +72,7 @@ html[data-profile=hero] #sceneFallback {
   html:not([data-client=mobile]) .controls button {
     display: inline-flex; gap: 7px; align-items: center; justify-content: center;
     padding-inline: .6875rem; white-space: nowrap; border-radius: 7px;
-    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", sans-serif;
+    font-family: var(--type);
     font-size: .8125rem; line-height: 1.45; letter-spacing: .045em;
     color: #d0deea; transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
   }
@@ -155,7 +161,7 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
 @media (min-width: 960px) and (min-height: 540px) {
   html[data-profile=hero]:not([data-client=mobile]) #powerLabel {
     display: block; position: absolute; left: 0; top: 0; padding: 0 0 0 86px;
-    height: 0; color: #eaf4fa; font: 500 13px/1.3 "Cascadia Mono", Consolas, monospace;
+    height: 0; color: #eaf4fa; font: 500 13px/1.3 var(--type);
     letter-spacing: .105em; white-space: nowrap; pointer-events: none;
     text-shadow: 0 1px 4px #061525,0 1px 6px #061525; opacity: 0; transition: opacity .22s;
     margin: -52px 0 0 30px;
@@ -198,3 +204,4 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
   html:not([data-client=mobile]) .controls button:before,html:not([data-client=mobile]) .controls button:after { display:none; }
   html:not([data-client=mobile]) #sceneFallback { top:16%; left:12px; right:12px; background:#fff; color:#183d56; }
 }
+html,body { font-family:var(--type); font-variant-numeric:tabular-nums; }
