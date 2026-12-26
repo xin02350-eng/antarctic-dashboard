@@ -2352,8 +2352,7 @@ html[data-paper=true] .power-comparison tbody tr:last-child td:last-child { colo
 .trial-note h3 { font-size:clamp(22px,1.95vw,35px); font-weight:400; margin:15px 0 14px; }
 .trial-note p { color:#e0edf5; font-size:15px; line-height:1.9; }
 .trial-note footer { margin-top:auto; padding-top:24px; }
-.provenance,.trial-method,.power-note { color:#536d7c; font-size:13px; line-height:1.75; margin-top:15px; }
-.provenance { padding-top:15px; border-top:1px solid var(--line); }
+.trial-method,.power-note { color:#536d7c; font-size:13px; line-height:1.75; margin-top:15px; }
 .lab-plates { border-top:1px solid var(--line); }
 .trial-photos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,1.7vw,28px); }
 .trial-photos figure { margin:0; }
@@ -2462,7 +2461,7 @@ html[data-paper=true] .signal-stage .featured-chart { height:clamp(225px,calc(10
   .trial-photos figcaption b { font-size:13px; }
 }
 html[data-client=mobile] .evolution-page { --line:#b0ccdf42; --ink:#e2eff7;   }
-html[data-client=mobile] .evolution-page :is(h2,.trial-photos figcaption b,.trial-photos figcaption p,.trial-method,.provenance,.research-index,.trial-head,.revision-link) { color:#d3e5f0; }
+html[data-client=mobile] .evolution-page :is(h2,.trial-photos figcaption b,.trial-photos figcaption p,.trial-method,.research-index,.trial-head,.revision-link) { color:#d3e5f0; }
 html[data-client=mobile] .trial-row:is([aria-pressed=true],:hover) { background:#29465c; }
 html[data-client=mobile] .trial-note { background:#102838; }
 html[data-client=mobile] .channel-list button[aria-pressed=true] { background:#9ddfe1; border-color:#9ddfe1; }

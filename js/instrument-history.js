@@ -24,7 +24,7 @@
       text:['用 PCB 替代面包板，LoRa 与主控分开供电，加装稳压电容。整机在户外连续测试 72 小时。','A PCB replaced the breadboard. Separate LoRa power and stabilizing capacitors were tested outdoors for 72 hours.'],
       events:[['2026.07.12',['电路改进','Circuit update'],['加装耐低温电池与外壳，RA-08 联动休眠，隔离单路传感器故障。','Cold-rated cells and housing were added. The RA-08 sleeps with the controller. A sensor fault can be isolated.']],
               ['2026.07.20',['低温试验','Cold testing'],['主控、通信模块与传感器在 −30 °C 下连续测试一周。','Controller, radio and sensors were tested at −30 °C for one week.']],
-              ['2026.12.17',['温度循环','Thermal cycling'],['组会记录了同版原型的降温与回温试验。','The lab reported cooling and warming trials on this revision.']]]},
+              ['2026.12',['温度循环','Thermal cycling'],['反复降温、回温，观察原型机材料的变化。','The team cooled and warmed the prototype repeatedly to check for changes in its materials.']]]},
     {id:'V0.4',date:['设计方案','Design stage'],name:['低功耗协同','Power management'],
       text:['在联动休眠和故障隔离的基础上，进一步考虑低温充电和通信中断时的数据保存。','The design extends coordinated sleep and sensor isolation to address cold charging and interrupted transmissions.'],
       events:[['01',['低温供电','Cold operation'],['选用钛酸锂电池，面向低温充电工况。','The design specifies lithium titanate cells for charging in the cold.']],
@@ -32,13 +32,13 @@
   ];
   const periods=[
     {id:'assembly',start:'2026-08-25',end:'2026-09-01',label:['8 月','Aug'],title:['PCB 联调','PCB commissioning'],
-      detail:['7 月 30 日建成观测网页。8 月 3 日导出双层 PCB 制板文件，装配后检查供电和低温线材。A01 首条归档记录来自 8 月 25 日。','The web display was developed on 30 July. Two-layer PCB files followed on 3 August. Power and wiring were checked before the first archived record on 25 August.']},
+      detail:['8 月，团队检查了双层电路板的供电和低温线材。A01 的首条观测记录来自 8 月 25 日。','In August, the team checked the power supply and cold-rated wiring on the two-layer board. The first A01 record dates to 25 August.']},
     {id:'endurance',start:'2026-09-01',end:'2026-11-01',label:['9–10 月','Sep–Oct'],title:['低温长测','Cold endurance'],
       detail:['比对电池读数、传感器数据和接收日志。9 月底至 10 月初测试光伏板。10 月 27 日有 163 条记录，均缺少电流读数，无法计算功率。','The team cross-checked battery readings, sensor data and receiver logs, and tested solar panels in late September and early October. All 163 samples from 27 October lack current readings, so no power can be calculated for that day.']},
     {id:'revision',start:'2026-11-01',end:'2026-12-01',label:['11 月','Nov'],title:['电路修订','Circuit revision'],
-      detail:['11 月 16 日留有 PCB 工程、网表与物料清单。A01 整月没有归档样本，曲线保留空白。','PCB design files, a netlist and a bill of materials are dated 16 November. A01 has no archived samples for this month.']},
+      detail:['11 月，电路板从双层改为四层，重新布置了元件。A01 当月没有观测记录。','The November design moved from two to four copper layers and rearranged the components. A01 has no observations for this month.']},
     {id:'cycle',prototype:'V0.3',start:'2026-12-01',end:'2027-01-01',label:['12 月','Dec'],title:['温度循环','Thermal cycling'],
-      detail:['12 月 5 日恢复采集。12 月 17 日组会记录了 V0.3 原型的降温与回温试验，观察材料在反复温变后的状态。','Collection resumed on 5 December. The 17 December report describes cooling and warming the V0.3 prototype to inspect its materials after repeated cycles.']}
+      detail:['12 月 5 日，A01 恢复采集。同期，团队对 V0.3 原型机反复降温、回温，观察材料的变化。','A01 resumed sampling on 5 December. That month, the team also tested how the materials in the V0.3 prototype responded to repeated cooling and warming.']}
   ];
   // Only add a per-station attribution when the acquisition log identifies the
   // hardware and its actual effective dates. Test dates alone are insufficient.

@@ -130,7 +130,7 @@
       <a href="${chartUrl}" data-route="sensors" data-sensor="power" data-range="all" class="revision-link">${t('查看功率曲线','View power series')} →</a></header>
       <div class="trial-compose">
         <div class="trial-ledger">
-          <div class="trial-head"><span>${t('试验期','Period')}</span><span>${t('试验内容','Activity')}</span><span>${t('有效样本','Samples')}</span><span>${t('功率中位数','Median power')}</span></div>
+          <div class="trial-head"><span>${t('试验期','Period')}</span><span>${t('同期试验','Concurrent trials')}</span><span>${t('有效样本','Samples')}</span><span>${t('功率中位数','Median power')}</span></div>
           ${historyBook.periods.map(p=>{
             const summary=byPeriod.find(d=>d.id===p.id);
             return `<button type="button" class="trial-row" data-trial="${p.id}" aria-pressed="${highlight.id===p.id}">
@@ -143,7 +143,6 @@
           <footer>${t('A01 归档','A01 archive')} &nbsp; ${selected?n(selected.total,0):'—'} ${t('条','records')}${selected?.version?' · '+esc(selected.version):''}</footer>
         </article>
       </div>
-      <p class="provenance">${t('分期依据试验记录和 A01 采集时间。V0.3 为 12 月报告所载试验原型，原始数据未逐条记录硬件版本。','Periods follow lab notes and A01 timestamps. The December report identifies the V0.3 test prototype. Individual samples have no hardware revision field.')}</p>
     </section>`;
   }
   const fieldPhotos=[
@@ -153,17 +152,17 @@
     ['power-bench.png','任务耗电测量','Power measurements','用示波器观察唤醒与发送过程，核对采样电流。','Checking current during wake-up and transmission on the oscilloscope.']
   ];
   function labPlates(){
-    return `<section class="lab-plates"><header class="research-heading"><div><span class="research-index">04 / LAB NOTES</span>
+    return `<section class="lab-plates"><header class="research-heading"><div><span class="research-index">04 / TESTING</span>
       <h2>${t('从接线到整机试验','From wiring to system tests')}</h2></div>${active==='hardware'?revisionLink(t('查看设备演进','Instrument evolution')):link('hardware',t('设备图版','Instrument plates')+' →','revision-link')}</header>
       <div class="trial-photos">${fieldPhotos.map(([src,zh,en,cn,eng],i)=>`<figure><a href="./assets/hardware/${src}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original')} · ${t(zh,en)}"><img src="./assets/hardware/${src}" alt="${t(zh,en)}" loading="lazy" decoding="async" fetchpriority="low"></a><figcaption><i>0${i+1}</i><b>${t(zh,en)}</b><p>${t(cn,eng)}</p></figcaption></figure>`).join('')}</div>
-      <p class="provenance">${t('资料来源　《南极分布式智能感知系统》研发历程、制板文件、2026 年 12 月课题组进展报告及试验照片。','Sources include the project log, fabrication files, December 2026 reports and laboratory photographs.')}</p></section>`;
+    </section>`;
   }
   function boardComparison(){
     return `<section class="board-study">
       <div class="board-copy"><span class="research-index">03 / PCB</span>
         <h2>${t('从双层板到四层板','Two layers to four')}</h2>
-        <p>${t('8 月的制板文件包含顶层和底层。11 月的设计增加了两层内铜，板框与器件布局也做了调整。','The August fabrication files contain top and bottom copper. The November design adds two internal layers and revises the outline and placement.')}</p>
-        <small>${t('按制板文件绘制，展示板框、外层走线与焊盘位置。两图分别缩放。','Simplified outlines, outer traces and pad positions from the fabrication files. Scales differ.')}</small>
+        <p>${t('8 月的电路板采用双层设计。11 月增加两层内铜，调整了板形和元件布局。','The August board had two copper layers. The November design added two inner layers and changed the board shape and component layout.')}</p>
+        <small>${t('图中标出外层走线与焊盘，两图比例不同。','The drawings show outer traces and pads at different scales.')}</small>
       </div>
       ${['2026-08-03','2026-11-16'].map((day,i)=>`<figure><img src="./assets/hardware/board-${day}.svg" loading="lazy" width="240" height="234" alt="${day} PCB"><figcaption><time>${day}</time><b>${i?4:2} ${t('层铜','copper layers')}</b></figcaption></figure>`).join('')}
     </section>`;
@@ -256,7 +255,7 @@
       <header><h2 id="powerShiftTitle">${t('功率变化前后','Power shifts')}</h2><span>A01 &nbsp; / &nbsp; 2026</span></header>
       <table><thead><tr><th scope="col">${t('日期','Date')}</th><th scope="col">${t('样本','Samples')}</th><th scope="col">${t('电压','Voltage')} <small>V</small></th><th scope="col">${t('电流','Current')} <small>mA</small></th><th scope="col">${t('功率','Power')} <small>W</small></th></tr></thead>
       ${pairs.map(pair=>`<tbody>${pair.map(d=>`<tr><th scope="row"><time datetime="${d.day}">${d.day.slice(5)}</time></th><td>${n(d.n,0)}</td><td>${n(d.v,3)}</td><td>${n(d.a,1)}</td><td><strong>${n(d.p,3)}</strong></td></tr>`).join('')}</tbody>`).join('')}</table>
-      <p class="power-note">${t('选取两处功率变化，按日列出同批样本的电压、电流和功率中位数。两次变化都伴随电流变化，未查到同期换机记录。','Daily medians of matched voltage, current and power samples at two shifts in the series. Both coincide with current changes. Neither has a documented hardware changeover.')}</p>
+      <p class="power-note">${t('电压、电流和功率均取同批样本的日中位数。两次功率变化都伴随电流变化。','The table shows daily medians for the same set of samples. Current changed alongside power in both cases.')}</p>
     </section>`;
   }
   function sensors() {
@@ -407,7 +406,7 @@
       <figcaption><span>Fig. 02</span>${t('结构示意 · 非比例图','Schematic · not to scale')}</figcaption>
       <ol class="drawing-key"><li>${t('三面光伏','Solar array')}</li><li>${t('监测舱','Enclosure')}</li><li>${t('锚固','Anchor')}</li></ol>
     </figure>`;
-    const gallery=station==='a01'?`<div class="hardware-photo"><div class="photo-stage"><a class="photo-original" href="${photoSource(photo)}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original photograph')} · ${photoName(photo)}"><img class="hardware-main-image" src="${photoSource(photo)}" alt="DMS-A01 ${t('硬件实拍','hardware photograph')} ${photo+1}" width="1279" height="1706" decoding="async"><span class="photo-open">${t('查看原图','Original')} ↗</span></a><div class="photo-caption"><span class="photo-serial">0${photo+1}</span><span>${photoName(photo)}</span></div></div><div class="photo-rail" role="group" aria-label="${t('选择实物照片','Choose a hardware photograph')}">${[0,1].map(i=>`<button data-photo="${i}" aria-pressed="${photo===i}" aria-label="${t('查看实物照片','View hardware photograph')} ${i+1}"><span class="photo-preview"><img src="${photoSource(i)}" alt="" width="1279" height="1706" decoding="async"></span><span class="photo-caption"><span class="photo-serial">0${i+1}</span><span>${photoName(i)}</span><span class="photo-select" aria-hidden="true">→</span></span></button>`).join('')}</div><div class="photo-controls"><button data-action="previous-photo" aria-label="${t('上一张','Previous photo')}">←</button><span class="photo-index" aria-live="polite">0${photo+1} / 02</span><button data-action="next-photo" aria-label="${t('下一张','Next photo')}">→</button><span class="photo-provenance">${t('实物照片','PHOTOGRAPHS')}</span></div></div>`:`<div class="empty-state"><span class="eyebrow">DMS—${station.toUpperCase()}</span><h2>${t('实物档案待补充','Hardware photographs pending')}</h2><p>${t('不使用其他节点的照片代替。','Other nodes’ photographs are not used as substitutes.')}</p></div>`;
+    const gallery=station==='a01'?`<div class="hardware-photo"><div class="photo-stage"><a class="photo-original" href="${photoSource(photo)}" target="_blank" rel="noopener" aria-label="${t('查看原图','Open original photograph')} · ${photoName(photo)}"><img class="hardware-main-image" src="${photoSource(photo)}" alt="DMS-A01 ${t('硬件实拍','hardware photograph')} ${photo+1}" width="1279" height="1706" decoding="async"><span class="photo-open">${t('查看原图','Original')} ↗</span></a><div class="photo-caption"><span class="photo-serial">0${photo+1}</span><span>${photoName(photo)}</span></div></div><div class="photo-rail" role="group" aria-label="${t('选择实物照片','Choose a hardware photograph')}">${[0,1].map(i=>`<button data-photo="${i}" aria-pressed="${photo===i}" aria-label="${t('查看实物照片','View hardware photograph')} ${i+1}"><span class="photo-preview"><img src="${photoSource(i)}" alt="" width="1279" height="1706" decoding="async"></span><span class="photo-caption"><span class="photo-serial">0${i+1}</span><span>${photoName(i)}</span><span class="photo-select" aria-hidden="true">→</span></span></button>`).join('')}</div><div class="photo-controls"><button data-action="previous-photo" aria-label="${t('上一张','Previous photo')}">←</button><span class="photo-index" aria-live="polite">0${photo+1} / 02</span><button data-action="next-photo" aria-label="${t('下一张','Next photo')}">→</button><span class="photo-provenance">${t('实物照片','PHOTOGRAPHS')}</span></div></div>`:`<div class="empty-state"><span class="eyebrow">DMS—${station.toUpperCase()}</span><h2>${t('暂无实物照片','No photographs available')}</h2></div>`;
     return `${title()}<div class="device-tabs view-tabs"><button data-device="photos" aria-pressed="${deviceView==='photos'}">${t('设备图版','Plates')}</button><button data-device="concept" aria-pressed="${deviceView==='concept'}">${t('三维结构','3D structure')}</button></div><div class="hardware-showcase ${deviceView==='photos'?'photo-layout':'concept-layout'} ${station==='a01'&&deviceView==='photos'?'has-photos':''}"><section class="instrument-stage ${deviceView==='photos'?'photo-mode':''}">${instrumentSeen?scene('instrument',deviceView!=='concept'):''}${deviceView==='photos'?gallery:`<div class="instrument-legend"><ol><li><b>01</b><span>${t('三面光伏','Tri-face solar')}</span></li><li><b>02</b><span>${t('环境监测舱','Environmental enclosure')}</span></li><li><b>03</b><span>${t('通信与地面锚定','Communication & foundation')}</span></li></ol><p>${t('概念结构示意，实物以档案照片为准。','Concept geometry. Refer to photographs for actual hardware.')}</p></div>`}</section>${deviceView==='photos'&&station==='a01'?drawing:''}<div class="engineering-sheet"><section class="hardware-file"><h2>${t('工程档案','Engineering file')}</h2><dl>${[[t('设备编号','Designation'),'DMS–'+station.toUpperCase()],[t('防护等级','Enclosure'),'IP66'],[t('电池','Battery'),t('钛酸锂电池','Lithium titanate')],[t('通信','Communication'),'GPS / LoRa'],[t('安装方式','Mounting'),t('地面测试场地 · 锚定','Ground test site · anchor')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section><section class="hardware-telemetry"><h2>${t('装置遥测','Instrument telemetry')}</h2><div class="hardware-metrics">${metric(t('电压','Voltage'),n(r.v,3),'V')}${metric(t('电流','Current'),n(r.a),'mA')}${metric(t('舱内温度','Cabin temperature'),n(r[c[0].key]),'°C')}${metric(t('太阳辐射','Solar irradiance'),n(r[c[4].key],0),'W/m²')}</div><p>${badge()} · ${date(r.time)}</p></section></div></div>`;
   }
   function samplingCalendar(summary){
