@@ -41,6 +41,12 @@
     {id:'field',start:'2026-12-27',end:null,label:['12.27 起','From 27 Dec'],title:['野外测试与硬件升级','Field testing and hardware upgrades'],
       detail:['12 月 27 日起，监测装置进入野外测试阶段，同步开展硬件升级。','Field testing of the monitoring station began on 27 December, alongside hardware upgrades.']}
   ];
+  // Current work is independent of the last uploaded measurement.
+  function currentTrial(station,now=Date.now()){
+    const day=new Date(now+8*3600000).toISOString().slice(0,10);
+    const entry=period(station,day);
+    return entry?.id==='field'?entry:null;
+  }
   // Only add a per-station attribution when the acquisition log identifies the
   // hardware and its actual effective dates. Test dates alone are insufficient.
   const installations=[];
@@ -134,5 +140,5 @@
     });
     memo.set(rows,groups);return groups;
   }
-  return {versions,periods,period,lookup,power,powerCases,summarize,gapReason,monthlyNotes,maintenanceDay,milestones};
+  return {versions,periods,period,currentTrial,lookup,power,powerCases,summarize,gapReason,monthlyNotes,maintenanceDay,milestones};
 });

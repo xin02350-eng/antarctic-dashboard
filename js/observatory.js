@@ -15,7 +15,9 @@
   function text(zh, en) { return language === 'zh' ? zh : en; }
   function updateState() {
     var names = { loading: ['连接中', 'CONNECTING'], ready: ['', ''], empty: ['等待首组数据', 'AWAITING DATA'], error: ['读取失败', 'UNAVAILABLE'] };
-    $('dataState').hidden = state === 'ready';
+    var trial = window.InstrumentHistory?.currentTrial(station);
+    if (trial) names.ready = trial.title.map(function (title, i) { return trial.label[i] + ' · ' + title; });
+    $('dataState').hidden = state === 'ready' && !trial;
     $('dataState').dataset.state = state;
     $('dataState').textContent = names[state][language === 'zh' ? 0 : 1];
   }

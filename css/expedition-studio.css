@@ -3457,3 +3457,17 @@ html[data-client=mobile] .calendar-key { padding-bottom:12px; }
   html[data-paper=true] .analysis-summary .analysis-total strong { font-size:40px; }
   html[data-paper=true] .analysis-body .coverage-row { min-height:24px; }
 }
+
+.field-status { line-height:1.5; white-space:normal; pointer-events:auto; }
+.field-status:hover { text-decoration:underline; text-underline-offset:4px; }
+.field-status i { flex:none; }
+html[data-paper=true] .data-badge.field-status { color:#315576; }
+html[data-paper=true] .strip-header .data-badge.field-status { color:#daefff; letter-spacing:0; }
+html[data-paper=true] .data-badge.field-status i { background:#7188b9; box-shadow:0 0 0 3px #7188b922; }
+html[data-paper=true] .strip-header .data-badge.field-status i { background:#c6d4ff; }
+.signal-stats .field-status { max-width:16em; }
+body[data-view=analysis] .page-title .field-status { align-self:center; }
+@media(max-width:768px){
+  body[data-view=analysis] .page-title { flex-wrap:wrap; }
+  .network-toolbar .field-status { max-width:16em; }
+}

@@ -52,6 +52,14 @@ test('station calendar partitions include the start, exclude the end and preserv
   assert.deepEqual(book.summarize(rows,'a02'),[]);
 });
 
+test('field work starts at midnight Beijing time and does not relabel old observations',()=>{
+  const start=Date.parse('2026-12-27T00:00:00+08:00');
+  assert.equal(book.currentTrial('a01',start-1),null);
+  assert.equal(book.currentTrial('a01',start).id,'field');
+  assert.equal(book.currentTrial('a02',start),null);
+  assert.equal(book.period('a01','2026-12-26 22:45:10').id,'cycle');
+});
+
 test('prototype trials and design dates never assign a station revision',()=>{
   const time='2026-12-17 12:00:00';
   assert.equal(book.period('a01',time).prototype,'V0.3');

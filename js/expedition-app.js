@@ -20,7 +20,7 @@
   const chartStates=new WeakMap();
   let selectedDay=null;
   const historyBook=window.InstrumentHistory;
-  let activeVersion=2,activeTrial='cycle',activePhoto=3,stationExpanded=false;
+  let activeVersion=2,activeTrial=null,activePhoto=3,stationExpanded=false;
   const localize=pair=>pair[lang==='zh'?0:1];
   const scenePreparations=new WeakMap();let sceneIntentGeneration=0;
   const trendSlices=new WeakMap(),chartTimelines=new WeakMap();
@@ -32,9 +32,15 @@
   const url=(view,node=station)=>'./expedition.html?view='+view+'&station='+node+clientQuery;
   const link=(view,text,cls='')=>`<a class="${cls}" href="${url(view)}" data-route="${view}">${text}</a>`;
   const pageNames={calendar:['观测日历','Observation calendar'],evolution:['设备演进','Instrument evolution'],sensors:['观测曲线','Observation series'],telemetry:['观测档案','Records'],network:['观测网络','Network'],location:['节点定位','Location'],hardware:['实物展示','Instruments'],analysis:['数据分析','Analysis'],globe:['全球视野','Global view']};
-  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div></header>`;
+  const title=()=>`<header class="page-title"><div><h1>${pageNames[active][lang==='zh'?0:1]}</h1></div>${active==='analysis'?phaseStatus():''}</header>`;
   const note=()=> status==='error'?t('数据读取失败，请重试','Data unavailable — retry'):status==='loading'?t('读取观测记录…','Loading observations…'):client?.offline(station)?t('离线快照 · 非实时','Offline snapshot · Not live'):({empty:t('等待首组观测','Awaiting first observation'),historical:t('历史观测数据','Historical observations'),updated:t('最近已更新','Recently updated')})[!rows.length?'empty':Date.now()-D.time(rows[0].time)>86400000?'historical':'updated'];
-  const badge=()=>`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
+  function phaseStatus(){
+    const phase=historyBook.currentTrial(station);
+    if(!phase)return '';
+    const text=localize(phase.label)+' · '+localize(phase.title);
+    return `<a class="data-badge field-status" href="${url('evolution')}&amp;phase=${phase.id}" data-route="evolution" data-phase="${phase.id}"><i></i>${esc(text)}</a>`;
+  }
+  const badge=()=>status==='ready'&&rows.length&&!client?.offline(station)&&phaseStatus()||`<span class="data-badge ${status==='error'?'error':status!=='ready'||!rows.length?'waiting':client?.offline(station)||Date.now()-D.time(rows[0].time)>86400000?'history':''}"><i></i>${note()}</span>`;
   const metric=(name,value,unit='',small='')=>`<div class="metric"><span>${name}</span><strong>${value}<small>${unit}</small></strong>${small?`<p>${small}</p>`:''}</div>`;
   function header() {
     const headerNode=$('appHeader'),footerNode=$('appFooter'),key=[active,station,lang,clientQuery,!!client?.mobile].join('|');
@@ -148,7 +154,7 @@
   }
   function trialPanel(){
     if(station!=='a01')return `<section class="trial-report"><h2>${t('本站暂无试验记录','No trials for this station')}</h2><a class="revision-link" data-route="evolution" data-node="a01" href="${url('evolution','a01')}">${t('查看 A01 记录','See A01 records')} →</a></section>`;
-    const byPeriod=trialData(),highlight=historyBook.periods.find(p=>p.id===activeTrial)||historyBook.periods[3];
+    const byPeriod=trialData(),highlight=historyBook.periods.find(p=>p.id===activeTrial)||historyBook.currentTrial(station)||historyBook.periods[3];
     const selected=byPeriod.find(p=>p.id===highlight.id);
     const extra=[],plot=temperatureTrace(selected);
     if(selected?.total>selected?.n)extra.push(t('共 '+n(selected.total,0)+' 条记录，'+n(selected.total-selected.n,0)+' 条缺少电压或电流',n(selected.total,0)+' records, '+n(selected.total-selected.n,0)+' missing voltage or current'));
@@ -354,7 +360,7 @@
     return `${title()}<div class="trend-workspace">${compactChannels}<aside class="channel-list" aria-label="${t('选择观测通道','Select a channel')}">${defs.map(c=>channelButton(c,precision(c.key))).join('')}</aside><section class="signal-stage"><div class="signal-top"><div class="signal-identity ${compareKey?'paired':''}"><h2>${selected[lang]}</h2><div class="signal-value">${n(sampleValue(rows[0],channel),precision(channel))}<small>${selected.unit}</small></div></div><div class="range-control" role="group" aria-label="${t('曲线范围','Chart range')}">${[['100',t('最近 100 条','Last 100')],['24h',t('近 24 小时','Last 24h')],['all',t('全部趋势','Full trend')]].map(([v,l])=>`<button data-range="${v}" aria-pressed="${range===v}">${l}</button>`).join('')}</div></div><div class="series-period"><span>${t('时段','Period')}</span><time>${extent}</time>${comparisonControl(other,interval)}</div><div class="chart-box featured-chart ${compactNotes?'has-periods':''}"><canvas id="signalChart" role="img" aria-label="${selected[lang]}"></canvas>${stats.count||compareKey||status==='error'?'':`<p class="chart-empty">${interval.length?t('此时段暂无有效读数','No readings in this period'):note()}</p>`}</div>${compactNotes}${periodRibbon(interval)}${channel==='power'?`<p class="power-note">${t('功率（W）= 电压（V）× 电流（mA）÷ 1000，正负号表示电流方向。','Power (W) = voltage (V) × current (mA) ÷ 1000. The sign indicates current direction.')}</p>`:''}<div class="signal-stats">${metric(t('区间最低','Minimum'),stats.count?n(stats.min,precision(channel)):'—',selected.unit)}${metric(t('区间最高','Maximum'),stats.count?n(stats.max,precision(channel)):'—',selected.unit)}${metric(t('有效 / 总记录','Valid / total'),stats.count.toLocaleString()+' / '+interval.length.toLocaleString())}<span>${interval.length?badge():''}</span></div></section></div>${powerComparison(interval)}`;
   }
   function archive() {
-    const stage=station==='a01'&&rows.length?historyBook.period(station,rows[0].time):null;
+    const stage=station==='a01'&&rows.length&&!historyBook.currentTrial(station)?historyBook.period(station,rows[0].time):null;
     return `${title()}${recordMaintenance()}<div class="archive-toolbar"><div>${rows.length?badge():''}<span id="recordCount"></span>${stage&&!client?.mobile?trialLink(stage,t('同期试验','Trial')+' · '+trialLabel(stage)+' →'):''}</div><div class="archive-actions"><button type="button" class="export-records" data-action="export-records" ${rows.length&&status==='ready'?'':'disabled'}>${t('导出 CSV','Export CSV')} ⇩</button><button class="outline-button" data-action="refresh">↻ ${t('刷新','Refresh')}</button></div></div>`;
   }
   function csvRecords(allowed,keys){
@@ -679,7 +685,7 @@
     const groups=D.analysisGroups(station),coverage=D.groupCoverage(rows,station);
     const modes=[[s.firstS,t('首次待机','First standby')],[s.firstE,t('首次应急','First emergency')]]
       .filter(([r])=>r?.time).sort(([a],[b])=>D.time(a.time)-D.time(b.time));
-    const period=historyBook.period(station,s.latest.time);
+    const period=historyBook.currentTrial(station)||historyBook.period(station,s.latest.time);
     const trials=station!=='a01'?'':period?trialLink(period,t('试验与功率记录','Trials and power')+' →'):revisionLink(t('试验与功率记录','Trials and power'));
 
     return `${title()}<section class="analysis-summary">
@@ -1020,7 +1026,7 @@
       }
     }catch(e){if(request!==generation)return;localController?.abort();rows=[];status='error';refreshing=false;render();}
   }
-  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';if(active==='sensors'&&p.has('sensor')&&(D.channels(station).some(c=>c.key===p.get('sensor'))||['power','soc'].includes(p.get('sensor')))){channel=p.get('sensor');range=['all','24h'].includes(p.get('range'))?p.get('range'):'100';}if(active==='evolution'&&p.has('phase')&&historyBook.periods.some(p1=>p1.id===p.get('phase')))activeTrial=p.get('phase');}
+  function readRoute(){const p=new URLSearchParams(location.search),entry=window.ExpeditionEntry;active=entry&&location.pathname?.split('/').pop()===entry.file&&views.includes(entry.view)?entry.view:views.includes(p.get('view'))?p.get('view'):'dashboard';station=Object.prototype.hasOwnProperty.call(D.sources,p.get('station'))?p.get('station'):'a01';if(active==='sensors'&&p.has('sensor')&&(D.channels(station).some(c=>c.key===p.get('sensor'))||['power','soc'].includes(p.get('sensor')))){channel=p.get('sensor');range=['all','24h'].includes(p.get('range'))?p.get('range'):'100';}if(active==='evolution')activeTrial=p.has('phase')&&historyBook.periods.some(p1=>p1.id===p.get('phase'))?p.get('phase'):null;}
   function navigate(view,node=station,sensor,phase){
     if(view==='hardware'&&active!=='hardware')deviceView='photos';
     if(view!==active||node!==station)stationExpanded=false;
@@ -1110,7 +1116,7 @@
     render();window.scrollTo({top:0,behavior:'smooth'});
   }
   document.addEventListener('click',e=>{
-    const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(a.dataset.sensor&&a.dataset.route==='sensors'){channel=a.dataset.sensor;compareKey=null;range=a.dataset.range==='all'?'all':'100';}if(a.dataset.phase)activeTrial=a.dataset.phase;navigate(a.dataset.route,a.dataset.node||station,a.dataset.sensor,a.dataset.phase);
+    const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(a.dataset.sensor&&a.dataset.route==='sensors'){channel=a.dataset.sensor;compareKey=null;range=a.dataset.range==='all'?'all':'100';}if(a.dataset.route==='evolution')activeTrial=a.dataset.phase||null;navigate(a.dataset.route,a.dataset.node||station,a.dataset.sensor,a.dataset.phase);
       if(a.dataset.phase)viewQuery('.trial-report')?.scrollIntoView({block:'start',behavior:'instant'});return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.action==='station-details'){
