@@ -2167,7 +2167,7 @@ html[data-paper=true] .sampling { padding:clamp(16px,1.85vw,36px); border:0; bac
 .level-2,.calendar-key i:nth-of-type(2) { background:#8fc9cf; color:#112f43; }
 .level-3,.calendar-key i:nth-of-type(3) { background:#286b80; color:white; }
 .level-4,.calendar-key i:nth-of-type(4) { background:#133950; color:white; }
-.day-count:hover,.day-count[aria-pressed=true] { outline:2px solid #966426; outline-offset:0; }
+.day-count:hover,.day-count[aria-pressed=true] { outline:2px solid #304c76; outline-offset:0; }
 .calendar-key { display:flex; gap:4px; align-items:center; flex-wrap:wrap; margin-top:22px; color:#51697b; font:13px var(--type); }
 .calendar-key span:first-child { margin-right:12px; }
 .calendar-key span:nth-child(2) { margin-right:4px; }
@@ -2184,7 +2184,7 @@ html[data-paper=true] .sampling { padding:clamp(16px,1.85vw,36px); border:0; bac
 }
 .calendar-phase .revision-link .icon { flex:none; width:16px; height:16px; }
 .calendar-phase>div { display:flex; align-items:baseline; gap:9px; }
-.calendar-phase :is(time,span) { color:#805126; font-variant-numeric:tabular-nums; }
+.calendar-phase :is(time,span) { color:#495e85; font-variant-numeric:tabular-nums; }
 .calendar-gaps {
   display:flex; flex-wrap:wrap; align-items:center; gap:10px clamp(20px,3vw,56px);
   list-style:none; margin:22px 0 0; padding:0 0 15px; border-bottom:1px solid #7195aa59;
@@ -2207,11 +2207,11 @@ html[data-paper=true] .sampling .day-count.trial-start {
 .trial-ledger .trial-row>span:first-child { overflow-wrap:anywhere; }
 .day-count.milestone:after {
   content:""; position:absolute; top:1px; right:1px; width:5px; height:5px; border-radius:50%;
-  background:#8f531e; box-shadow:0 0 0 1px #fff;
+  background:#364874; box-shadow:0 0 0 1px #fff;
 }
 .sampling .calendar-grid .day-count.service,.calendar-gaps .service i {
-  background:repeating-linear-gradient(135deg,#ba8a451c 0 1px,transparent 1px 5px),#f6e8ce;
-  box-shadow:inset 0 0 0 1px #be914953; color:#774810;
+  background:repeating-linear-gradient(135deg,#586da420 0 1px,transparent 1px 5px),#e1e6f7;
+  box-shadow:inset 0 0 0 1px #7386b859; color:#394c77;
 }
 .sampling .calendar-grid .day-count.interruption,.calendar-gaps .interruption i {
   background:linear-gradient(140deg,#f3f6f9,#d6e0e9); color:#45586a;
@@ -3114,7 +3114,7 @@ html[data-paper=true] .trial-plot>div:last-child span { color:#85491f; }
     box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #0b31452e,0 1px 0 #fff;
   }
   html[data-paper=true] .sampling .day-count:is(:hover,[aria-pressed=true]) {
-    outline-offset:0; position:relative; z-index:1; box-shadow:0 2px 6px #673e235c;
+    outline-offset:0; position:relative; z-index:1; box-shadow:0 2px 6px #142f555c;
   }
   html[data-paper=true] .calendar-key { color:#345166; }
 
@@ -3286,7 +3286,7 @@ html[data-paper=true] .trial-plot>div:last-child span { color:#85491f; }
   background:linear-gradient(#b3e4fd29 1px,transparent 1px) top/100% 50%; border-bottom:1px solid #b3e4fd54;
 }
 .volume-plot svg { width:100%; height:100%; display:block; fill:#91d4da; }
-.volume-plot .service { stroke:#f6c889; stroke-width:4; }
+.volume-plot .service { stroke:#bfcaef; stroke-width:4; }
 .volume-plot .interruption { stroke:#acbdc7; stroke-width:4; }
 .volume-plot i { position:absolute; top:0; bottom:0; width:1px; background:#f8fffe; }
 .volume-plot i:before {
