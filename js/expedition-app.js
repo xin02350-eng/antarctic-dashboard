@@ -172,23 +172,20 @@
     // Legacy site e5b1462ef, July 24–August 4. Its outside sensor was j.
     // Daily aggregates only; these records are separate from the current A01 feed.
     const days=historyBook.benchDays;
-    const counts=days.reduce((s,d)=>s+d[1],0),valid=days.reduce((s,d)=>s+d[2],0);
-    const low=Math.min(...days.map(d=>d[3]).filter(Number.isFinite));
-    const temp=v=>Number.isFinite(v)?n(v,1):'—';
+    const count=days.reduce((sum,day)=>sum+day[1],0);
+    const low=Math.min(...days.map(day=>day[3]).filter(Number.isFinite));
+    const stat=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
+    const minimum=t('最低环境温度','Minimum air temperature');
     return `<div class="lab-runs">
       <article><header><h3>${t('面包板原型 · 低温测试','Breadboard · Cold testing')}</h3><time>2026.07.24 – 08.04</time></header>
         <strong>${t('累计十余天','Over 10 days')}</strong>
-        <p>${t('在实验室复现面包板原型，检查防潮封装、传感器采集与无线回传。低温箱试验中，444 条环境温度读数低于 −25 °C。','Cold-chamber tests checked moisture protection, sensing and radio transmission. There were 444 air temperature readings below −25 °C.')}</p>
-        <details><summary>${t('每日记录','Daily log')} · ${counts}${t(' 条',' records')} &nbsp; / &nbsp; ${t('最低环境温度','Lowest air temperature')} ${temp(low)} °C</summary>
-        <table><thead><tr>${[t('日期','Date'),t('记录数','Records'),t('温度读数','Readings'),t('最低 °C','Min °C'),t('最高 °C','Max °C')].map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead>
-        <tbody>${days.map(([day,count,readings,min,max])=>`<tr><th scope="row">${day}</th><td>${count}</td><td>${readings}</td><td>${temp(min)}</td><td>${temp(max)}</td></tr>`).join('')}</tbody></table>
-        <small>${t('共 '+valid+' 条环境温度读数，缺测以横线表示。',valid+' air temperature readings. Dashes indicate missing values.')}</small></details>
+        <p>${t('低温箱内完成传感器采集与无线回传，444 条环境温度读数低于 −25 °C。','The prototype collected and transmitted data in a cold chamber, recording 444 air temperature readings below −25 °C.')}</p>
+        <dl>${stat(t('试验记录','Test records'),count+t(' 条',''))}${stat(minimum,n(low,1).replace('-','−')+' °C')}</dl>
       </article>
       <article><header><h3>${t('PCB 原型 · 长期放电测试','PCB prototype · Discharge test')}</h3><time>2026.08.25 – 10.21</time></header>
         <strong>56 ${t('天','days')}</strong>
-        <p>${t('实验室长测期间，环境温度最低达 −31.3 °C。结合任务电流和休眠时长，估算整机累计耗电量。','The lowest ambient reading was −31.3 °C. Task currents and sleep intervals were used to estimate total charge consumption.')}</p>
-        <details><summary>${t('完整放电报告 15,079 条','15,079 discharge reports')} &nbsp; / &nbsp; ${t('估算耗电量','Estimated charge used')} 34.92 Ah</summary>
-        <p>${t('8 月 25 日 10:34 至 10 月 21 日 04:31，按每轮任务的电流和时长积分，休眠电流按 18.005 mA 计。','From 25 Aug 10:34 to 21 Oct 04:31, each task’s current and duration were integrated with an assumed sleep current of 18.005 mA.')}</p></details>
+        <p>${t('覆盖唤醒、采样、无线发送与休眠全周期，估算整机累计耗电量为 34.92 Ah。','Across wake-up, sampling, radio transmission and sleep, estimated charge consumption totaled 34.92 Ah.')}</p>
+        <dl>${stat(t('完整放电报告','Discharge reports'),t('15,079 条','15,079'))}${stat(minimum,'−31.3 °C')}</dl>
       </article>
     </div>`;
   }
