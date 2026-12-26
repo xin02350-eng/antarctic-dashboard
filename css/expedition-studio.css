@@ -3462,6 +3462,30 @@ html[data-client=mobile] .calendar-key { padding-bottom:12px; }
   html[data-paper=true] .analysis-body .coverage-row { min-height:24px; }
 }
 
+.archive-notice {
+  display:flex; align-items:center; gap:clamp(12px,1.8vw,32px);
+  margin:0 var(--gutter) 12px; padding:12px clamp(14px,1.7vw,30px);
+  border-radius:8px; color:#eef7ff; background:var(--polar-shine),var(--contour-panel);
+  box-shadow:var(--deep-edge),var(--deep-shadow); line-height:1.5;
+}
+.archive-notice strong,.archive-notice span { display:flex; align-items:center; gap:12px; }
+.archive-notice strong { font-size:clamp(17px,1.36vw,23px); font-weight:550; white-space:nowrap; }
+.archive-notice strong svg { width:1.24em; height:1.24em; color:#c7d5ff; }
+.archive-notice span { flex-wrap:wrap; gap:2px 14px; padding-left:clamp(12px,1.8vw,32px); border-left:1px solid #e5f4ff54; font-size:clamp(15px,1.15vw,20px); }
+.archive-notice time { color:#c5d8fa; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.archive-notice b { margin-left:auto; display:flex; color:#c4e9f8; }
+.archive-notice:hover b { color:white; transform:translateX(2px); }
+.archive-notice:focus-visible { outline:3px solid #587fab; outline-offset:3px; }
+html[data-paper=true] .archive-notice+.archive-toolbar #recordCount { padding-left:0; border:0; }
+html[data-client=mobile] .archive-notice { background:linear-gradient(115deg,#2c506c,#143449); box-shadow:inset 0 1px #ffffff52; }
+@media(max-height:720px) {
+  .archive-notice { padding-block:8px; margin-bottom:9px; }
+}
+@media(max-width:600px) {
+  .archive-notice { display:grid; grid-template-columns:1fr auto; gap:4px; }
+  .archive-notice span { grid-row:2; padding:0; border:0; font-size:14px; }
+  .archive-notice b { grid-column:2; grid-row:1/3; }
+}
 .field-status { line-height:1.5; white-space:normal; pointer-events:auto; }
 .field-status:hover { text-decoration:underline; text-underline-offset:4px; }
 .field-status i { flex:none; }
