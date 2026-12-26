@@ -1,7 +1,7 @@
 html, body {
   margin: 0; width: 100%; height: 100%; overflow: hidden;
   background: transparent; color: #dbe4eb;
-  font: 1rem/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; color-scheme: dark;
+  font: 1rem/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; color-scheme: normal;
 }
 .earth-aura {
   position: absolute; inset: 0; pointer-events: none;
@@ -229,4 +229,15 @@ html[data-client=mobile] #globeFallback {
 }
 @media (max-height: 320px) {
   html[data-client=mobile] .earth-touch-hint { display: none; }
+}
+
+
+@media(max-width:665px) {
+  html:not([data-client=mobile]) .earth-toolbar { right:50%; bottom:10px; width:max-content; flex-wrap:nowrap; transform:translateX(50%); white-space:nowrap; border-radius:4px; padding:2px; gap:2px; }
+  html:not([data-client=mobile]) .earth-toolbar button { min-height:36px; font-size:12px; padding-inline:10px; }
+  html:not([data-client=mobile]) .earth-caption { display:none; }
+  html:not([data-client=mobile]).earth-unavailable .earth-caption { display:flex; bottom:60px; }
+  html:not([data-client=mobile]) .earth-label { padding:3px 5px; }
+  html:not([data-client=mobile]) .earth-label b { font-size:11px; }
+  html:not([data-client=mobile]) .earth-label em { font-size:9px; }
 }

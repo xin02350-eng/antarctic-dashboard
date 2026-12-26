@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.761d64d46354.js",
-      "src": "./assets/runtime/app.761d64d46354.js",
-      "url": "./assets/runtime/app.761d64d46354.js",
-      "sha256": "761d64d463541b79d0aca4013173e1a19eca1ebb5d498a33b6ef806927d3a7d8",
-      "bytes": 148810,
-      "gzipBytes": 46466,
+      "file": "assets/runtime/app.9ad24a7c0b0d.js",
+      "src": "./assets/runtime/app.9ad24a7c0b0d.js",
+      "url": "./assets/runtime/app.9ad24a7c0b0d.js",
+      "sha256": "9ad24a7c0b0dd98b4fe2cc782860dd9bfbecfed0c577e2ff118b43b383b8fc0d",
+      "bytes": 162721,
+      "gzipBytes": 51300,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -29,8 +29,8 @@
         },
         {
           "file": "js/expedition-data.js",
-          "sha256": "f5a6ec4b4e4021107e9a7e27036ce1c3496afd3efec1f17dfb97e2642c8887dc",
-          "bytes": 7699
+          "sha256": "300788f3ed868b2795ecb0f760dd8be47415e1443b51085f2f77b5cbebeced78",
+          "bytes": 8361
         },
         {
           "file": "js/telemetry-access.js",
@@ -39,8 +39,8 @@
         },
         {
           "file": "js/observation-loader.js",
-          "sha256": "8b70fa537455c3ed2c3cd228b3a025990d0a1490df402bfbdbb39b14690b583d",
-          "bytes": 6243
+          "sha256": "fed923b1da0a75374713ba5134a6f4b61b33154fc43aaad7c487367fe4c53ec3",
+          "bytes": 7069
         },
         {
           "file": "js/scene-cache-registration.js",
@@ -59,8 +59,8 @@
         },
         {
           "file": "js/expedition-charts.js",
-          "sha256": "ef15d65279aa910f4b7611ef36b056140d20ec6ba906913e3fab80fa25bff610",
-          "bytes": 16583
+          "sha256": "fa6705597b237444eca4a7ee3b6eacb8d0727c95b8bc3a4703dc49820c44534f",
+          "bytes": 19297
         },
         {
           "file": "js/expedition-atmosphere.js",
@@ -89,18 +89,18 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "6ad6bce4d5b91556db7ee596acfa9f2941356a24f094b5c78968a494983b43f9",
-          "bytes": 69817
+          "sha256": "bc14bc6995109e3be4124ba3255387d9186b075553462096c81852fd1a066dec",
+          "bytes": 81786
         }
       ]
     },
     "field": {
-      "file": "assets/runtime/field.84c12b0c66d1.js",
-      "src": "./assets/runtime/field.84c12b0c66d1.js",
-      "url": "./assets/runtime/field.84c12b0c66d1.js",
-      "sha256": "84c12b0c66d1dc5633b4fa7a08b3440b4a77ba904b71a974ebb634fc038caffd",
-      "bytes": 94693,
-      "gzipBytes": 27253,
+      "file": "assets/runtime/field.eeb87b015ca4.js",
+      "src": "./assets/runtime/field.eeb87b015ca4.js",
+      "url": "./assets/runtime/field.eeb87b015ca4.js",
+      "sha256": "eeb87b015ca4cf3b1c9d178f334f7b2bb82839d33e0728ed5dc71879c2234c8a",
+      "bytes": 94876,
+      "gzipBytes": 27289,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -149,18 +149,18 @@
         },
         {
           "file": "js/polar-environment.js",
-          "sha256": "8b8b30c4d714959fe3447eb7bfb78c9ca0a1ca0252419cb3e1bb289617b4212b",
-          "bytes": 24128
+          "sha256": "97a0fa35d48753c1b937381eef54b8cdf9b28926aa4f9f3a73a97452212afc93",
+          "bytes": 24134
         },
         {
           "file": "js/polar-camera.js",
-          "sha256": "72889757b8b2baaf5fe4696c6d24b2d9f17910653d53cbaf1bc297a80bec81fe",
-          "bytes": 2829
+          "sha256": "42f605c273392ffcf19c1237e5f3d826cfa0f3202536a4290ca839952e4ab7f4",
+          "bytes": 2882
         },
         {
           "file": "js/polar-scene.js",
-          "sha256": "9b8c4913e14a7a7759eeb899cbc9c98a34bb76bac19623fba734df374916b28d",
-          "bytes": 41195
+          "sha256": "81517db0a99eb7cf8119f93425fc636b9994d97b0056df87a42acd38f2fd1a60",
+          "bytes": 41315
         },
         {
           "file": "js/field-frame.js",
@@ -195,12 +195,12 @@
       ]
     },
     "earth": {
-      "file": "assets/runtime/earth.8bfeed8eea31.js",
-      "src": "./assets/runtime/earth.8bfeed8eea31.js",
-      "url": "./assets/runtime/earth.8bfeed8eea31.js",
-      "sha256": "8bfeed8eea3159f9d69a61e74fefdff73252566ed8858aa2e8e1d25ba0c7f6b3",
-      "bytes": 48374,
-      "gzipBytes": 15399,
+      "file": "assets/runtime/earth.8db827132416.js",
+      "src": "./assets/runtime/earth.8db827132416.js",
+      "url": "./assets/runtime/earth.8db827132416.js",
+      "sha256": "8db827132416568a1e1ea714415438cd5e8b40dab4552dd9bbd58d51f0ab2502",
+      "bytes": 48446,
+      "gzipBytes": 15426,
       "sources": [
         {
           "file": "js/render-budget.js",
@@ -244,8 +244,8 @@
         },
         {
           "file": "js/expedition-globe.js",
-          "sha256": "773bef60736cf280ce7c5080138709fd2a6a52488be5499bd34c28d96844dbcc",
-          "bytes": 30967
+          "sha256": "8033d31e476da8c80b363e53dc817a23a8f51f7fee49745fda2a9fb9aef50617",
+          "bytes": 31039
         }
       ]
     }
@@ -262,11 +262,11 @@
     },
     "scenePreload": {
       "file": "js/scene-preload.js",
-      "sourceSha256": "4de4009751407a4ae415238ec31bff4cb4b00e27a4f0e0fba7aff04c95b4840e",
-      "sourceBytes": 3388,
-      "resolvedSha256": "2d269b26041794fe82eb8dbb6d3815d0e3d2c4f93ddf88b1aa1239c6f0492b49",
-      "outputSha256": "cb792230db9f27f964b45ee1d3803b8547b72c0af164e03be292e4f05ca75bc0",
-      "outputBytes": 2429,
+      "sourceSha256": "145598837b3054b3b56fe51248f8edd4ba708d4d8be69dcb0adbf61ffd3e83d1",
+      "sourceBytes": 3390,
+      "resolvedSha256": "7cc84a8966e85fb63bf871ad3a346459bacd341e8be69e22d854b2c2d48b943c",
+      "outputSha256": "4ed6bc89a5753f8ac616c730d9ca43c3e4af83201d345f451073b83aea863ccf",
+      "outputBytes": 2431,
       "classic": false
     },
     "appRecovery": {

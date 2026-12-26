@@ -9,7 +9,7 @@
   const excluded = ['2026-09-03 20:43', '2026-09-03 20:37', '2026-09-03 20:27'];
   const valid = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
   const time = value => typeof value === 'string' ? Date.parse(value.trim().replace(' ', 'T')) : NaN;
-  const snapshotSummaries=new WeakMap();
+  const snapshotSummaries=new WeakMap(),calendarCache=new WeakMap();
   const rowTimes=new WeakMap(),summaryCache=new WeakMap(),columnCache=new WeakMap(),valueCache=new WeakMap();
   function timestamp(row){if(!row||typeof row!=='object')return NaN;let value=rowTimes.get(row);if(value===undefined){value=time(row.time);if(Number.isFinite(value))rowTimes.set(row,value);}return value;}
   function normalize(data) {
@@ -76,6 +76,20 @@
     const snapshot=snapshotSummaries.get(rows);if(snapshot?.station===station&&Array.isArray(snapshot.summary.groupCoverage))return snapshot.summary.groupCoverage.slice();
     return analysisGroups(station).map(group=>rows.filter(row=>group.keys.some(key=>valid(row[key]))).length);
   }
+  // Keep calendar dates as recorded; do not infer a deployment time zone.
+  function dailyCounts(rows,station){
+    const feed=snapshotSummaries.get(rows);
+    if(feed?.station===station)return feed.summary.dailyCounts||null;
+    if(calendarCache.has(rows))return calendarCache.get(rows);
+    const counts=new Map();
+    for(const row of rows){
+      const day=String(row.time).slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))continue;
+      counts.set(day,(counts.get(day)||0)+1);
+    }
+    const calendar=[...counts].sort(([a],[b])=>a.localeCompare(b));
+    calendarCache.set(rows,calendar);return calendar;
+  }
   function tableKeys(rows, station) {
     const snapshot=snapshotSummaries.get(rows);if(snapshot?.station===station&&Array.isArray(snapshot.summary.tableKeys))return snapshot.summary.tableKeys.slice();
     const cached=columnCache.get(rows)?.get(station);if(cached&&cached.length===rows.length)return cached.keys.slice();
@@ -91,5 +105,5 @@
     if (!['dashboard','location','network','sensors','telemetry','hardware','analysis','download','globe'].includes(view)) return null;
     return {view,station:/a02/.test(file)?'a02':/a03/.test(file)?'a03':'a01'};
   }
-  return {sources,valid,time,normalize,channels,summary,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange,analysisGroups,groupCoverage};
+  return {sources,valid,time,normalize,channels,summary,dailyCounts,voltageToSoc,tableKeys,route,attachSummary,isSnapshot,timestamp,valueRange,analysisGroups,groupCoverage};
 });

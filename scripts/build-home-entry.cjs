@@ -8,8 +8,7 @@ function entranceFor(file='index.html'){
   return `  <script id="${network?'network':'home'}-compatibility-entry">
   (function(){
     var query=new URLSearchParams(location.search);
-    var mobile=query.get('client')==='mobile'||(window.matchMedia('(pointer: coarse)').matches&&Math.min(window.innerWidth,window.innerHeight)<=768);
-    if(query.get('legacy')==='1'||(!window.matchMedia('(min-width: 769px)').matches&&!mobile)){
+    if(query.get('legacy')==='1'){
       if(typeof location.replace==='function')location.replace('./${network?'network':'index'}-legacy.html'+location.search+location.hash);
     }${network?"else window.ExpeditionEntry={file:'network.html',view:'network'};":''}
   })();

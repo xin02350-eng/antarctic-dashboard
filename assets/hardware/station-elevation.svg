@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 460" width="360" height="460" fill="none" stroke="#203f59" stroke-linejoin="round" stroke-linecap="round">
+  <title>单轴极地观测装置轴测示意图</title>
+  <desc>上方为通信天线、风速仪与环境传感器。三面光伏板和斜顶长方体监测舱围绕同一根立柱，底部采用法兰和三条张拉索锚固。示意图不作施工尺寸依据。</desc>
+  <defs>
+    <pattern id="hatch" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path d="M0 0V3.4" stroke="#7796ad" stroke-width=".7"/>
+    </pattern>
+    <pattern id="fine" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+      <path d="M0 0V2.6" stroke="#7691a5" stroke-width=".48"/>
+    </pattern>
+    <pattern id="cells" width="18" height="10" patternUnits="userSpaceOnUse">
+      <path d="M1.3 .6H16.7L17.5 1.4V8.6L16.7 9.4H1.3L.5 8.6V1.4Z" stroke="#2c4f69" stroke-width=".61"/>
+      <path d="M4.6 1V9M9 1V9M13.4 1V9" stroke="#6c8da5" stroke-width=".47"/>
+      <path d="M1 3.5H17M1 6.5H17" stroke="#9cb3c3" stroke-width=".27"/>
+    </pattern>
+    <g id="panel">
+      <path d="M0 0H100V90H0Z" fill="#f7fafb" stroke-width="1.35"/>
+      <path d="M2.8 2.8H97.2V87.2H2.8Z" stroke-width=".8"/>
+      <g transform="translate(5 5)">
+        <path d="M0 0H90V80H0Z" fill="currentColor" stroke-width=".86"/>
+        <path d="M0 0H90V80H0Z" fill="url(#cells)" stroke="none"/>
+      </g>
+      <path d="M3.8 3.8H96.2V86.2H3.8Z" stroke="#7893a9" stroke-width=".5"/>
+      <g stroke-width="1.25">
+        <path d="M4 1.4h.2m22.8 0h.2m22.8 0h.2m22.8 0h.2m22.8 0h.2"/>
+        <path d="M4 88.6h.2m22.8 0h.2m22.8 0h.2m22.8 0h.2m22.8 0h.2"/>
+      </g>
+    </g>
+    <g id="collar">
+      <path d="M-10-1.6V2C-10 5 10 5 10 2V-1.6Z" fill="#89a4b6" stroke-width="1.08"/>
+      <ellipse cy="-1.6" rx="10" ry="2.1" fill="#f5f9fb" stroke-width=".9"/>
+      <path d="M-7 1.3Q0 3 7 1.3" stroke="#fff" stroke-width=".72"/>
+      <path d="M4 .6V3.4M7 .1V3" stroke-width=".53"/>
+    </g>
+    <g id="shield">
+      <path d="M-9.5-1.5-12 1.4C-9.8 4.6 9.8 4.6 12 1.4L9.5-1.5Z" fill="#f5f8fa" stroke-width=".87"/>
+      <path d="M-11 1.2Q0 4.1 11 1.2" stroke="#6c8aa1" stroke-width=".52"/>
+    </g>
+    <g id="foot">
+      <path d="M-4.3-5.6-2.3-7.3H2.4L4.1-5.6V2.4L2.3 4.2H-2.3L-4.3 2.4Z" fill="#d9e4eb" stroke-width="1.06"/>
+      <path d="M-3.9-5.5-1.7-3.9H2.4L4-5.5M-1.7-3.9V3.6M2.4-3.9V3.6" stroke-width=".65"/>
+      <path d="M-4.6 4.8H4.6" stroke="#8aa2b3" stroke-width=".7"/>
+      <circle cy="-5.4" r="1.35" fill="#fff" stroke-width=".85"/>
+    </g>
+    <g id="fastener" stroke-width=".6">
+      <circle r="1.45" fill="#fafdff"/>
+      <path d="m-.65 .55 1.3-1.1"/>
+    </g>
+    <g id="door">
+      <rect width="100" height="61" fill="currentColor" stroke-width="1.45"/>
+      <rect x="4.3" y="5.4" width="91.4" height="50.2" rx="1" stroke-width=".82"/>
+      <rect x="6.2" y="7.1" width="87.6" height="46.8" rx=".8" fill="#f9fbfc" stroke-width=".8"/>
+      <path d="M6.7 53.1H93L95 55.3H4.7Z" fill="#b2c7d4" stroke-width=".45"/>
+      <path d="M93.7 7.5V53.7L95.8 55.4V5.6Z" fill="#9fb8c9" stroke-width=".43"/>
+      <path d="M8.5 9.1H91.5M8.3 10V50.8" stroke="#90a9bb" stroke-width=".4"/>
+      <use xlink:href="#fastener" x="11" y="12"/>
+      <use xlink:href="#fastener" x="89" y="12"/>
+      <use xlink:href="#fastener" x="11" y="49"/>
+      <use xlink:href="#fastener" x="89" y="49"/>
+      <rect x="45" y="48.7" width="10" height="1.75" rx=".5" fill="#49667c" stroke-width=".52"/>
+      <path d="M45.6 51.4H54.4" stroke="#809bae" stroke-width=".55"/>
+    </g>
+  </defs>
+
+  <!-- Construction axes are discontinuous wherever the solid assembly occludes them. -->
+  <g stroke="#93adbf" stroke-width=".57">
+    <path d="M176 14V434M18 390.5 334 405M99 428 263 363" stroke-dasharray="11 4 2 4"/>
+    <path d="M170 18H182M176 12V24M170 426H182M176 420V432"/>
+    <ellipse cx="176" cy="396" rx="148" ry="38" stroke-dasharray="3 4"/>
+    <path d="M26 396h7m286 0h7M176 355v6m0 70v6"/>
+  </g>
+  <!-- Three small ground pins and actual tension lines, not support legs. -->
+  <g stroke-width=".95">
+    <path d="M174 357 32 388M177 357 290 373" stroke="#294d68"/>
+    <path d="m54 383 10.4-2.3m199.8-11.4 9.6 1.4" stroke-width="2.4"/>
+    <path d="m54 383 10.4-2.3m199.8-11.4 9.6 1.4" stroke="#f5f9fa" stroke-width=".8"/>
+    <use xlink:href="#foot" transform="translate(32 393) rotate(-12)"/>
+    <use xlink:href="#foot" transform="translate(290 378.5) rotate(11)"/>
+  </g>
+  <!-- Foundation flange, collar and fasteners. -->
+  <path d="M153 393.8v5.5c0 8.4 46 8.4 46 0v-5.5" fill="#99b1c2" stroke-width="1.25"/>
+  <ellipse cx="176" cy="393.8" rx="23" ry="6.3" fill="#f6fafb" stroke-width="1.3"/>
+  <path d="M154.5 397.8q21.5 8.1 43 0" stroke="#eef5f8" stroke-width=".7"/>
+  <g fill="#42637b" stroke-width=".52">
+    <ellipse cx="157.6" cy="393.6" rx="1.6" ry="1.05"/>
+    <ellipse cx="162.6" cy="396.5" rx="1.6" ry="1.05"/>
+    <ellipse cx="175.8" cy="398.2" rx="1.6" ry="1.05"/>
+    <ellipse cx="189.2" cy="396.5" rx="1.6" ry="1.05"/>
+    <ellipse cx="194.5" cy="393.6" rx="1.6" ry="1.05"/>
+  </g>
+  <path d="M164 377H188V393Q176 398.5 164 393Z" fill="#55758e" stroke-width="1.2"/>
+  <path d="M165.5 379H186.5V393L181 394.2H168.4Z" fill="url(#fine)" stroke="none"/>
+  <path d="M166.5 379V392M169 380V393M183 380V393" stroke="#f1f6f8" stroke-width=".72"/>
+  <path d="M165.5 374 159.8 379C160.7 383.3 191.3 383.3 192.2 379L186.5 374Z" fill="#d3e0e9" stroke-width="1.1"/>
+  <ellipse cx="176" cy="374" rx="10.5" ry="2.45" fill="#f3f7f9" stroke-width="1"/>
+  <path d="M167.8 343H184.2V374Q176 377 167.8 374Z" fill="#f5f9fa" stroke-width="1.25"/>
+  <path d="M177 350H183.7V374L177 375Z" fill="url(#hatch)" stroke="none"/>
+  <use xlink:href="#collar" x="176" y="360"/>
+  <path d="M185 361 203.4 427.5" stroke-width="1"/>
+  <path d="m199.8 414.3 1.9 6.9" stroke-width="2.65"/>
+  <path d="m199.8 414.3 1.9 6.9" stroke="#fff" stroke-width=".78"/>
+  <use xlink:href="#foot" transform="translate(205 433) rotate(-14)"/>
+
+  <!-- Rectangular instrument housing, two visible doors and four pitched roof facets. -->
+  <path d="m99 349 99 16 54-20v5l-54 20-99-16Z" fill="#57758b" stroke-width="1.35"/>
+  <path d="m99 351 99 16 54-20" stroke="#d6e4eb" stroke-width=".6"/>
+  <use xlink:href="#door" color="#ebf2f6" transform="matrix(.99 .16 0 1 99 289)"/>
+  <use xlink:href="#door" color="#c2d5e1" transform="matrix(.54 -.20 0 1 198 305)"/>
+  <path d="m201.5 311 47.1-17.5v46.6L201.5 357Z" fill="url(#hatch)" stroke="none" opacity=".56"/>
+  <path d="M198 305V366M196 306V365M200 305V364" stroke-width=".75"/>
+  <path d="m94 289 105 17 58-21v2.7L199 309 94 291.7Z" fill="#9ab2c2" stroke-width="1.1"/>
+  <path d="M94 289 151 269 257 285 199 306Z" fill="#f5f8fa" stroke-width="1.35"/>
+  <path d="m151 269 20-5.6 24.5 3.8L257 285Z" fill="#e1edf3" stroke-width="1"/>
+  <path d="m94 289 63.5-20.3 13.5-5.3-20 5.6Z" fill="#dbe8f0" stroke-width=".84"/>
+  <path d="m94 289 63.5-20.3 24.5 3.2 17 34.1Z" fill="#f9fbfc" stroke-width="1.05"/>
+  <path d="m199 306-17-34.1 13.5-4.7L257 285Z" fill="#d5e3ec" stroke-width="1.05"/>
+  <path d="m199 306-17-34.1 13.5-4.7L257 285Z" fill="url(#hatch)" stroke="none"/>
+  <path d="m99.5 288.4 95.5 15.4m6.1-1.1 51-18.2m-94.6-14-55 17.1m78-14.7L196.2 302" stroke="#7997ac" stroke-width=".56"/>
+  <path d="M157.5 268.7 171 263.4 195.5 267.2 182 271.9Z" fill="#dceaf3" stroke-width=".96"/>
+  <path d="M152 268.7Q176 279.6 200 268.7L185.4 261.3H166.6Z" fill="#54748a" stroke-width="1.04"/>
+  <path d="M157 268.8Q175 275.2 195 268.8M162 267Q176 271.4 190 267" stroke="#e6eff4" stroke-width=".72"/>
+  <ellipse cx="176" cy="261.3" rx="9.4" ry="2.3" fill="#f6fafc"/>
+  <path d="M169 234H183V261.3Q176 264 169 261.3Z" fill="#eef5f8" stroke-width="1.05"/>
+  <use xlink:href="#collar" x="176" y="255"/>
+
+  <!-- The triangular PV array is open at the top. The mast is continuous through its centre. -->
+  <path d="m96 161 143-7v84L96 246Z" fill="#bdd0dc" stroke-width="1.25"/>
+  <path d="m96 161 143-7v84L96 246Z" fill="url(#fine)" stroke="none"/>
+  <path d="m97 165 141-7M98 168 237 161" stroke-width=".7"/>
+  <path d="m98 164 75 4 64-12m-64 12 20 16" stroke-width="2.2"/>
+  <path d="m98 164 75 4 64-12m-64 12 20 16" stroke="#f4fafc" stroke-width=".85"/>
+  <path d="m174 255-77-9m80 9 61-16 1-5" stroke-width="3.5"/>
+  <path d="m174 255-77-9m80 9 61-16 1-5" stroke="#bed1dc" stroke-width="1.45"/>
+  <path d="M170 90 169 173 182.8 175 182 90Z" fill="#f5f9fa" stroke-width="1.25"/>
+  <path d="M177.6 91 178 174 182.4 174V91Z" fill="url(#hatch)" stroke="none"/>
+  <path d="M172 92 171.5 172M179.6 91 180 173" stroke="#5d8098" stroke-width=".58"/>
+  <use xlink:href="#collar" x="176" y="161"/>
+  <path d="M175 168 193.5 185" stroke-width="2.9"/>
+  <path d="M175 168 193.5 185" stroke="#f4fafc" stroke-width="1.1"/>
+  <use xlink:href="#panel" color="#dae8ef" transform="matrix(.98 .24 0 .96 95 161)"/>
+  <use xlink:href="#panel" color="#aec6d7" transform="matrix(.465 -.31 0 .96 193 185)"/>
+  <path d="m95 161 1.7-2.4 142-7.3 1 2.7-46.7 31Z" fill="none" stroke-width=".94"/>
+  <path d="m95 161 1.7-2.4 73.2-3.8v2.8L95 161Zm87-6.8 56.7-2.9 1 2.7-57.7 3Z" fill="#f5fafb" stroke-width=".83"/>
+  <path d="m95 161 2-2 96.3 23.1 43.5-29.8 2.8 1.6L193 185Z" fill="#f8fbfc" stroke-width=".93"/>
+  <path d="M193 185V271.4M195 185V270.2" stroke-width="1.22"/>
+  <path d="M95 247.4 193 271.4 239.5 240.4" stroke-width="1.45"/>
+
+  <!-- Mast head: whip antenna, three-cup anemometer, shield and radiation dome. -->
+  <use xlink:href="#collar" x="176" y="108"/>
+  <path d="m171 115-32-9.2v-3.1l32 8.2Z" fill="#c0d2df" stroke-width="1"/>
+  <path d="m142.5 104.2 1.3-57.3h3l1.4 57.3Z" fill="#45647b" stroke-width="1.04"/>
+  <path d="M145.3 46.6V20.2" stroke-width="1.45"/>
+  <path d="M144.4 50 144 100" stroke="#e9f2f6" stroke-width=".59"/>
+  <path d="M142.1 98.6H148.6V104.6H142.1Z" fill="#eaf3f7" stroke-width=".88"/>
+  <ellipse cx="145.3" cy="19" rx="1.65" ry="1.65" fill="#fff" stroke-width="1.08"/>
+  <path d="M169.4 89.5V92Q176 95.5 182.6 92V89.5Z" fill="#55748c" stroke-width="1"/>
+  <ellipse cx="176" cy="89.4" rx="6.7" ry="1.9" fill="#f5f9fb" stroke-width="1"/>
+  <path d="m182.5 111.5 32.4 5V113L182.5 108Z" fill="#cedee8" stroke-width="1"/>
+  <path d="M209.4 113.5V96.7H214.6V114Q212 115.5 209.4 113.5Z" fill="#f4f8fa" stroke-width="1.04"/>
+  <path d="M209 110.8H215M208.3 108.4H215.7M212.8 99V108" stroke-width=".78"/>
+  <path d="m212 98 15.8-3.4m-15.8 3.4-12.2-6.6m12.2 6.6-3.9 8.1" stroke-width="1.35"/>
+  <g fill="#5c7a91" stroke-width="1">
+    <path d="M227 89.1C236.4 88.3 238.1 99.3 228.7 100Z"/>
+    <ellipse cx="227.9" cy="94.5" rx="2.1" ry="5.6" transform="rotate(-9 227.9 94.5)" fill="#dce9f1"/>
+    <path d="M193.9 93.5C188.5 86.8 197.1 80.4 202.5 87Z"/>
+    <ellipse cx="198.2" cy="90.2" rx="5.5" ry="2.35" transform="rotate(-37 198.2 90.2)" fill="#c7dce8"/>
+    <path d="M203.6 102.3C197 110.4 207.1 116.3 212.8 108Z"/>
+    <ellipse cx="208.2" cy="105.2" rx="5.5" ry="2.4" transform="rotate(29 208.2 105.2)" fill="#dce9f1"/>
+  </g>
+  <path d="M209 95H215V101Q212 102.5 209 101Z" fill="#3d6079" stroke-width="1"/>
+  <ellipse cx="212" cy="95" rx="3" ry="1.2" fill="#fff" stroke-width=".84"/>
+  <path d="m169.8 134.2-36.1-5.9v-3.6l36.1 5.6Z" fill="#d4e3eb" stroke-width="1.06"/>
+  <path d="M133.5 132V123" stroke-width="2.2"/>
+  <g transform="translate(133.5 119.7)">
+    <use xlink:href="#shield" y="27.8"/>
+    <use xlink:href="#shield" y="24"/>
+    <use xlink:href="#shield" y="20.2"/>
+    <use xlink:href="#shield" y="16.4"/>
+    <use xlink:href="#shield" y="12.6"/>
+    <use xlink:href="#shield" y="8.8"/>
+    <use xlink:href="#shield" y="5"/>
+    <use xlink:href="#shield" y="1.2"/>
+    <ellipse rx="12.1" ry="2.65" fill="#f8fbfc" stroke-width="1.02"/>
+  </g>
+  <path d="M182.4 150.5 195.8 154m-13.4-6.1 13.4 3.5" stroke-width=".98"/>
+  <path d="M189 149.2V152C189 154.3 204.8 154.3 204.8 152V149.2Z" fill="#cddee9" stroke-width="1"/>
+  <ellipse cx="196.9" cy="149.2" rx="7.9" ry="2" fill="#f2f8fa" stroke-width="1.02"/>
+  <path d="M192.6 149Q192.7 144 196.9 144Q201.1 144 201.2 149Q197 151 192.6 149Z" fill="#55748a" stroke-width=".9"/>
+  <path d="M194.3 147.9Q194.8 145.9 196.3 145.7" stroke="#fff" stroke-width=".8"/>
+
+  <!-- The three keys correspond to the adjacent figure legend. -->
+  <g stroke="#45647c" stroke-width=".86">
+    <path d="M122 207H79L56 184H25M224 321H265L290 296H332M198.8 411H264L280 426H325"/>
+    <g fill="#fff" stroke="#203f59" stroke-width="1.05">
+      <circle cx="122" cy="207" r="2.65"/>
+      <circle cx="224" cy="321" r="2.65"/>
+      <circle cx="198.8" cy="411" r="2.65"/>
+    </g>
+  </g>
+  <g font-family="Consolas, 'Liberation Mono', monospace" font-size="13" fill="#203f59" stroke="none" letter-spacing="1">
+    <text x="25" y="178">01</text>
+    <text x="332" y="290" text-anchor="end">02</text>
+    <text x="325" y="420" text-anchor="end">03</text>
+  </g>
+</svg>

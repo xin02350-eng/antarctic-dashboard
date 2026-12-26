@@ -17,7 +17,7 @@ const original={
 test('legacy pages change only library delivery URLs, preserving all layout/copy/handlers',()=>{
   for(const [file,digest] of Object.entries(original)){
     const source=read(file);assert.doesNotMatch(source,/https:\/\/unpkg\.com\/leaflet|https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js/);
-    const restored=source.replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.css','https://unpkg.com/leaflet/dist/leaflet.css').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.js','https://unpkg.com/leaflet/dist/leaflet.js').replaceAll('./assets/vendor/chart-4.6.2/chart.umd.min.js','https://cdn.jsdelivr.net/npm/chart.js');
+    const restored=source.replaceAll('./js/polar-shell.js?v=20261226s','./js/polar-shell.js?v=20261005b').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.css','https://unpkg.com/leaflet/dist/leaflet.css').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.js','https://unpkg.com/leaflet/dist/leaflet.js').replaceAll('./assets/vendor/chart-4.6.2/chart.umd.min.js','https://cdn.jsdelivr.net/npm/chart.js');
     assert.equal(hash(restored),digest,file+' retains the original page apart from delivery URLs');
   }
 });

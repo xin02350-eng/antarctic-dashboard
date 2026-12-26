@@ -121,15 +121,15 @@
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   host.appendChild(renderer.domElement);
-  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0x657f96).convertSRGBToLinear(), 0.014);
+  var scene = new T.Scene(); scene.background = new T.Color(0x283c51); scene.fog = new T.FogExp2(new T.Color(0xb1c8d8).convertSRGBToLinear(), 0.014);
   var camera = new T.PerspectiveCamera(36, 1, 0.1, 600);
-  scene.add(new T.HemisphereLight(0xc2d3e5, 0x202e3b, 0.44));
-  var sun = new T.DirectionalLight(0xe8f6ff, 1.55); sun.position.set(-5, 12, -10); sun.castShadow = true;
+  scene.add(new T.HemisphereLight(0xdce7ef, 0x374550, 0.65));
+  var sun = new T.DirectionalLight(0xfffdf8, 1.65); sun.position.set(-5, 12, -10); sun.castShadow = true;
   sun.shadow.mapSize.set(quality.profile().shadowSize, quality.profile().shadowSize); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 12, bottom: -8, near: 0.5, far: 55 });
   sun.shadow.bias = -0.00015; sun.shadow.normalBias = 0.008; sun.shadow.radius = 2; scene.add(sun);
   var rim = new T.DirectionalLight(0xbcd9e6, 1.1); rim.position.set(6, 5, -10); scene.add(rim);
-  // A cool sky-side bounce separates the two front faces without turning the storm into daylight.
-  var fill = new T.DirectionalLight(0xc7d8e5, 0.66); fill.position.set(3, 8, 10); scene.add(fill);
+  // Diffuse light from the snow field separates the two service panels.
+  var fill = new T.DirectionalLight(0xe4f1ff, 0.78); fill.position.set(3, 8, 10); scene.add(fill);
   function mat(hex, metalness, roughness) { return new T.MeshStandardMaterial({ color: new T.Color(hex).convertSRGBToLinear(), metalness: metalness, roughness: roughness, envMapIntensity: 0.75 }); }
   var m = { white: mat(0xcbd3d7, 0.04, 0.54), silver: mat(0xc5cfd7, 0.88, 0.38), dark: mat(0x162029, 0.34, 0.48),
     rubber: mat(0x101923, 0.04, 0.88), orange: mat(0xbe7746, 0.35, 0.48), frost: mat(0xb9c9dc, 0.01, 0.96), trace: mat(0x8ba3b7, 0.72, 0.4) };
@@ -250,7 +250,7 @@
   scene.add(new T.Points(driftGeometry, new T.PointsMaterial({ color: 0xaccce6, size: 1.3, map: particleTexture, transparent: true, opacity: 0.16, depthWrite: false })));
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)'), paused = reduced.matches, showSignals = true;
-  var composition = window.PolarCamera && window.PolarCamera.profile(cameraProfile, window.innerWidth, window.innerHeight);
+  var composition = window.PolarCamera && window.PolarCamera.profile(cameraProfile, window.innerWidth, window.innerHeight, window.innerWidth < 665 && document.documentElement.dataset.client !== 'mobile');
   var presets = composition ? composition.presets : { wide: { azimuth: 0.65, elevation: 0.10, radius: 19.8, targetY: 3.15 },
     close: { azimuth: 0.77, elevation: 0.16, radius: 15.8, targetY: 3.25 },
     top: { azimuth: 0.72, elevation: 0.86, radius: 19.8, targetY: 3.15 } };
@@ -264,7 +264,7 @@
     var offset = Number(host.dataset.horizontalOffset || 0.065);
     var verticalOffset = -0.015;
     if (composition && (composition.name === 'hero' || composition.name === 'instrument')) {
-      composition = window.PolarCamera.profile(cameraProfile, w, h); presets = composition.presets;
+      composition = window.PolarCamera.profile(cameraProfile, w, h, w < 665 && document.documentElement.dataset.client !== 'mobile'); presets = composition.presets;
       offset = composition.horizontalOffset; verticalOffset = composition.verticalOffset;
       if (selectedPreset) destination = Object.assign({}, presets[selectedPreset]);
     }

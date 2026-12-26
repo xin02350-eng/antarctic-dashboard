@@ -28,6 +28,7 @@ function readRules(source, conditions = []) {
     while (end < source.length && depth) { if (source[end] === '{') depth++; if (source[end] === '}') depth--; end++; }
     assert.equal(depth, 0, 'all CSS declaration blocks close');
     const body = source.slice(open + 1, end - 1);
+    if (header === '@font-face') { cursor = end; continue; }
     if (header.startsWith('@')) rules.push(...readRules(body, [...conditions, header]));
     else {
       const entries = splitTop(body, ';').filter(Boolean).map(part => {
@@ -66,10 +67,10 @@ test('responsive refinement adds no external request and uses the same compresse
     assert.ok(match[1].startsWith('./') || match[1] === 'data:,', 'entry assets stay local: ' + match[1]);
   }
   const stage = rule('.mission-stage', rules).declarations;
-  assert.match(stage.background, /antarctic-aurora-v1\.webp/);
+  assert.match(stage.background, /antarctic-daylight-v1\.webp/);
   assert.doesNotMatch(JSON.stringify(stage), /\.png\b|image-set\(/);
-  assert.doesNotMatch(css, /antarctic-aurora-v1\.png/);
-  assert.ok(fs.existsSync(path.join(__dirname, '../assets/polar/antarctic-aurora-v1.webp')));
+  assert.doesNotMatch(css, /antarctic-daylight-v1\.png/);
+  assert.ok(fs.existsSync(path.join(__dirname, '../assets/polar/antarctic-daylight-v1.webp')));
 });
 
 test('short desktop rules are explicitly isolated from the landscape phone client', () => {

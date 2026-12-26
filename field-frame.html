@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN" data-scene-runtime="field"><head><meta charset="utf-8"><meta name="renderer" content="webkit"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>极地监测装置 · 交互场景</title>
 <script id="scene-client">if(/(?:^|[?&])client=mobile(?:&|$)/.test(location.search))document.documentElement.setAttribute('data-client','mobile');</script>
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18232d;color:#deedf0;font:12px system-ui}#polarScene{position:absolute;inset:0}canvas{display:block;touch-action:none}.controls{position:absolute;right:24px;bottom:22px;display:flex;gap:5px}.controls button{background:#0a151acc;color:#dce9ec;border:1px solid #b5d0dc30;padding:0 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(10px)}button[aria-pressed=true]{border-color:#b8e4d5;background:#243c43}button:focus-visible{outline:2px solid #b8e4d5}#sceneFallback{position:absolute;top:30%;left:20%;max-width:55%;padding:24px;background:#09141c}#environmentStatus{position:absolute;bottom:24px;left:24px}#antennaLabel,#sensorLabel,#powerLabel{display:none}</style>
-<link rel="stylesheet" href="./css/field-finish.css?v=20261226a">
-<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="./assets/polar/antarctic-aurora-v1.webp">
+<link rel="stylesheet" href="./css/field-finish.css?v=20261226s">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="./assets/polar/antarctic-daylight-v1.webp">
 <link rel="preload" as="image" type="image/webp" fetchpriority="low" href="./assets/polar/compacted-snow-crust-v2.webp">
 <link rel="preload" as="image" type="image/webp" fetchpriority="low" href="./assets/polar/wind-carved-snow-v1.webp">
 <!-- recovery:scene -->
@@ -12,6 +12,6 @@
 <!-- /recovery:scene -->
 <script id="dmsThreeRuntime" defer src="./assets/three.min.js"></script>
 <!-- runtime:field -->
-<script id="dmsSceneRuntime" defer src="./assets/runtime/field.84c12b0c66d1.js"></script>
+<script id="dmsSceneRuntime" defer src="./assets/runtime/field.eeb87b015ca4.js"></script>
 <!-- /runtime:field -->
 </head><body><div id="polarScene" data-horizontal-offset="0.18"></div><div id="sceneFallback" data-zh="三维场景暂不可用。观测记录与数据功能仍可正常使用。" data-en="3D is temporarily unavailable. Observation records and data remain accessible." hidden>三维场景暂不可用。观测记录与数据功能仍可正常使用。</div><span id="antennaLabel"></span><span id="sensorLabel"></span><span id="powerLabel"></span><span id="environmentStatus">正在加载环境…</span><div class="controls view-controls"><button data-view="wide" data-zh="全景" data-en="Wide" aria-pressed="true">全景</button><button data-view="close" data-zh="近景" data-en="Detail" aria-pressed="false">近景</button><button data-view="top" data-zh="俯瞰" data-en="Above" aria-pressed="false">俯瞰</button></div></body></html>

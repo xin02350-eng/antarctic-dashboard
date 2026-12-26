@@ -84,6 +84,6 @@ test('field markup removes pause and play while keeping accessible view controls
   assert.match(css, /button:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(source, /setInterval|setTimeout|requestAnimationFrame|MutationObserver|innerHTML/);
-  assert.ok(html.includes('field-finish.css?v=20261226a'));
+  assert.ok(html.includes('field-finish.css?v=20261226s'));
   assert.ok(assertCurrentBundle('field-frame.html', 'field').sources.some(file => file.file === 'js/field-frame.js'));
 });

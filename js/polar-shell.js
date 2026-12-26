@@ -103,7 +103,7 @@
     function adapt() {
       var mobile = isMobileClient(win);
       var destination = desktopRoute(win.location.pathname.split('/').pop(), win.location.search, mobile);
-      if ((desktop.matches || mobile) && destination && typeof win.location.replace === 'function') { win.location.replace(destination); return; }
+      if (destination && typeof win.location.replace === 'function') { win.location.replace(destination); return; }
       if (desktop.matches && !dispose) dispose = mount(doc, win);
       else if (!desktop.matches && dispose) { dispose(); dispose = null; }
     }

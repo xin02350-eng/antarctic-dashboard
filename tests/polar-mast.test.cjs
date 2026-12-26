@@ -155,7 +155,7 @@ test('all view angles retain the same opaque depth-writing ground and real shado
   assert.ok(plumes.children.every(plume => plume.material.uniforms.time.value === 10), 'paused scene time freezes every plume');
 });
 test('published environment assets are actual local PNGs with bounded download and texture sizes', () => {
-  for (const filename of ['wind-carved-snow-v1.png', 'compacted-snow-crust-v2.png', 'antarctic-aurora-v1.png']) {
+  for (const filename of ['wind-carved-snow-v1.png', 'compacted-snow-crust-v2.png', 'antarctic-daylight-v1.png']) {
     const bytes = fs.readFileSync(path.join(__dirname, '../assets/polar', filename));
     assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
     const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);

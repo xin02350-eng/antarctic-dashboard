@@ -42,7 +42,7 @@ html[data-client-incompatible="true"] #appFooter { visibility: hidden; }
 html[data-client-portrait="true"] .skip, html[data-client-incompatible="true"] .skip { display: none; }
 /* WebView 90 supports WebP but not image-set(type()). Keep the bundled
    first-frame plate independent of desktop's uncompressed PNG fallback. */
-html[data-native-client="true"] .mission-stage { background-image: url('../assets/polar/antarctic-aurora-v1.webp'); }
+html[data-native-client="true"] .mission-stage { background-image: url('../assets/polar/antarctic-daylight-v1.webp'); }
 html[data-client="mobile"] .offline-banner {
   display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem;
   margin: .5rem var(--gutter); padding: .25rem .75rem; border: 1px solid #b7d0e333;

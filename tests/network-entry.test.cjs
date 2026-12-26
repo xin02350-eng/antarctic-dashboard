@@ -99,15 +99,14 @@ test('early network routing agrees with the shared shell across device and query
   }
 });
 
-test('short-screen redirected clients cannot bounce back from expedition to the old network', () => {
-  const destination = new URL(route({ width: 393, height: 852, coarse: true }).calls[0], 'https://example.test/antarctic-dashboard/');
-  assert.equal(destination.searchParams.get('client'), 'mobile');
+test('a narrow browser bookmark resolves to the same research view without a resize loop', () => {
   const app = fs.readFileSync(path.join(__dirname, '../js/expedition-app.js'), 'utf8');
-  const callback = app.slice(app.indexOf('  function useMobileLayout()'), app.indexOf('  readRoute();if(useMobileLayout())'));
-  const redirects = [];
-  vm.runInNewContext(callback + ';useMobileLayout();', {
-    client: { mobile: true }, window: { matchMedia: () => ({ matches: false }) },
-    location: { replace: value => redirects.push(value) }
-  });
-  assert.deepEqual(redirects, []);
+  assert.doesNotMatch(app,/location\.replace\(['"]\.\/['"]\+destination/);
+  for(const file of ['dashboard','hardware','analysis','sensors','telemetry','location']){
+    const calls=[],media={matches:false,addEventListener(){},removeEventListener(){}};
+    const win={matchMedia:()=>media,innerWidth:304,innerHeight:820,location:{pathname:'/app/'+file+'.html',search:'?station=a03',replace:url=>calls.push(url)}};
+    shell.start({},win);
+    assert.deepEqual(calls,['./expedition.html?view='+file+'&station=a03']);
+    calls.length=0;win.location.search='?legacy=1';shell.start({},win);assert.deepEqual(calls,[]);
+  }
 });

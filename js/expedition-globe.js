@@ -144,7 +144,7 @@
       item.top=Math.max(top,item.top);
     }
   }
-  function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);if(!parentVisibilityKnown)inView=frameBoundsVisible();labels.forEach(label=>{label.width=0;label.height=0;});camera.aspect=w/h;camera.setViewOffset(w,h,-w*.16,0,w,h);camera.updateProjectionMatrix();applyRenderSize(w,h);resetClock();flushPreparation();wake();}
+  function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);if(!parentVisibilityKnown)inView=frameBoundsVisible();labels.forEach(label=>{label.width=0;label.height=0;});camera.aspect=w/h;const compact=w<665&&q.get('client')!=='mobile';camera.setViewOffset(w,h,compact?0:-w*.16,compact?h*.06:0,w,h);camera.updateProjectionMatrix();applyRenderSize(w,h);resetClock();flushPreparation();wake();}
   function focusView(view){target=view==='polar'?{x:-1.43,y:-1.22}:{x:.48,y:-2.05};const delta=target.y-earth.rotation.y;target.y=earth.rotation.y+Math.atan2(Math.sin(delta),Math.cos(delta));distance=390;document.querySelectorAll('[data-earth-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.earthView===view)));wake();}
   document.querySelectorAll('[data-earth-view]').forEach(b=>b.addEventListener('click',()=>focusView(b.dataset.earthView)));
   const canvas=renderer.domElement;

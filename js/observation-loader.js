@@ -29,6 +29,19 @@
       if(payload.formatVersion!==1||payload.station!==station||payload.source!==D.sources[station]||!Array.isArray(payload.records)||payload.records.length>100||!payload.summary||!Number.isInteger(payload.summary.total)||payload.summary.total<payload.records.length)throw Error('Invalid observation feed');
       const columns=payload.summary.tableKeys;if(columns!==undefined&&(!Array.isArray(columns)||columns.some(key=>typeof key!=='string'||['time','g','_order'].includes(key))||new Set(columns).size!==columns.length))throw Error('Invalid observation columns');
       const coverage=payload.summary.groupCoverage;if(coverage!==undefined&&(!Array.isArray(coverage)||coverage.length!==D.analysisGroups(station).length||coverage.some(count=>!Number.isInteger(count)||count<0||count>payload.summary.total)))throw Error('Invalid observation coverage');
+      const days=payload.summary.dailyCounts;
+      // An older or incomplete calendar must not force a multi-megabyte
+      // archive download. Keep the validated observations and omit that figure.
+      if(days!==undefined){
+        const invalidDay=(day,index)=>{
+          if(!Array.isArray(day)||day.length!==2||typeof day[0]!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day[0]))return true;
+          const midnight=Date.parse(day[0]+'T00:00:00Z');
+          return !Number.isFinite(midnight)||new Date(midnight).toISOString().slice(0,10)!==day[0]||
+            !Number.isSafeInteger(day[1])||day[1]<=0||(index>0&&day[0]<=days[index-1][0]);
+        };
+        if(!Array.isArray(days)||days.some(invalidDay)||days.reduce((sum,day)=>sum+day[1],0)!==payload.summary.total)
+          delete payload.summary.dailyCounts;
+      }
       rows=D.normalize(payload.records);
       if(rows.length!==payload.records.length||String(rows[0]?.time||'')!==String(payload.summary.latest?.time||''))throw Error('Inconsistent observation feed');
       if(rows.length&&!Number.isFinite(D.time(payload.summary.first?.time)))throw Error('Invalid observation span');

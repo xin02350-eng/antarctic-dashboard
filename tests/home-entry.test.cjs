@@ -16,8 +16,8 @@ test('the original home including all interactions is preserved across platform 
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'0e1a45edd21e420be8b872117b31dc5eafea8e12c5beb843a2dd99108818afd7');
   assert.match(bytes.toString('utf8'),/id="desktop-entry"/);assert.match(bytes.toString('utf8'),/three-globe\.min\.js/);
 });
-test('the previous narrow mouse policy and exact legacy opt-out retain query and fragment',()=>{
-  for(const width of [360,640,768])assert.deepEqual(route({width,search:'?station=a02',hash:'#existing'}),['./index-legacy.html?station=a02#existing']);
+test('narrow desktop uses the research portal and exact legacy opt-out retains query and fragment',()=>{
+  for(const width of [304,360,640,768])assert.deepEqual(route({width,search:'?station=a02',hash:'#existing'}),[]);
   for(const options of [{},{width:393,height:852,coarse:true},{width:640}])assert.deepEqual(route({...options,search:'?station=a03&client=mobile&legacy=1'}),['./index-legacy.html?station=a03&client=mobile&legacy=1']);
   for(const search of ['?legacy=0','?legacy=01','?notlegacy=1'])assert.deepEqual(route({search}),[]);
 });
@@ -32,7 +32,7 @@ test('network bookmarks have the same current body and no legacy map dependencie
   const retained=read('network-legacy.html').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.css','https://unpkg.com/leaflet/dist/leaflet.css').replaceAll('./assets/vendor/leaflet-1.9.4/leaflet.js','https://unpkg.com/leaflet/dist/leaflet.js');
   assert.equal(crypto.createHash('sha256').update(retained).digest('hex'),'ba13456af919d466b71f2e2ae07c16699470248cfa93dd3400429feb3cc5a69a');
   assert.deepEqual(route({file:'network.html',search:'?station=a02'}),[]);
-  assert.deepEqual(route({file:'network.html',width:640,search:'?station=a03'}),['./network-legacy.html?station=a03']);
+  assert.deepEqual(route({file:'network.html',width:640,search:'?station=a03'}),[]);
 });
 
 test('the bookmark view applies only at its own URL and cannot pin later navigation',()=>{
