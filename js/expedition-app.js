@@ -68,7 +68,7 @@
     const next=Math.max(0,Math.min(limit,current+delta));
     if(next!==current)nav.scrollLeft=next;
   }
-  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226z" loading="eager"></iframe>`;}
+  function scene(profile='instrument',hidden=false) {return `<iframe class="field-frame"${hidden?' hidden':''} title="${t('原创极地监测装置交互场景','Interactive polar instrument scene')}" src="./field-frame.html?station=${station}&lang=${lang}&profile=${profile}${clientQuery}&v=20261226zc" loading="eager"></iframe>`;}
   function earthScene(){return `<iframe class="earth-frame" title="${t('蓝线三维地球，可旋转与缩放','Interactive blue-line Earth, rotate and zoom')}" src="./globe-frame.html?lang=${lang}${clientQuery}&v=20261226z" loading="eager"></iframe>`;}
   function orbitalNetwork(){return `${earthScene()}<div class="orbital-copy"><div class="orbital-heading"><span class="scene-kicker" aria-hidden="true">POLAR NETWORK</span><h1>${t('观测<em>网络</em>','Observation<em>network</em>')}</h1></div><div class="orbital-actions">${link('location',t('实际定位','Location')+' →','solid-link')}</div><small>${t('南京 → 东北（哈尔滨）→ 南极<br>示意链路 · 非实际部署','Nanjing → Northeast China → Antarctica<br>Illustrative route · Not actual deployment')}</small></div>`;}
   // A compact trace of recent measured values. Missing observations and time
@@ -403,7 +403,7 @@
     const photoName=i=>i===0?t('实物全貌','Exterior view'):t('内部细节','Interior detail');
     const photoSource=i=>'./assets/hardware/01-'+(i===0?'2':'3')+'.jpg';
     const drawing=client?.mobile?'':`<figure class="assembly-plate">
-      <img src="./assets/hardware/station-elevation.svg" alt="${t('三面光伏、环境监测舱和地面锚定结构示意','Concept drawing of the solar array, instrument enclosure and foundation')}" width="360" height="460" decoding="async">
+      <img src="./assets/hardware/station-elevation.svg?v=2#blueprint" alt="${t('三面光伏、环境监测舱和地面锚定结构示意','Concept drawing of the solar array, instrument enclosure and foundation')}" width="360" height="460" decoding="async">
       <figcaption><span>Fig. 02</span>${t('结构示意 · 非比例图','Schematic · not to scale')}</figcaption>
       <ol class="drawing-key"><li>${t('三面光伏','Solar array')}</li><li>${t('监测舱','Enclosure')}</li><li>${t('锚固','Anchor')}</li></ol>
     </figure>`;

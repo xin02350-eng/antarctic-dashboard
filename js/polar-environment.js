@@ -83,10 +83,19 @@
         '#include <map_fragment>\nfloat y = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = mix(vec3(y), diffuseColor.rgb, 0.86);');
     };
     var skyGeometry = new T.SphereGeometry(450, 64, 40), skyUV = skyGeometry.attributes.uv;
-    // The generated plate is a wide-angle panorama, not a calibrated 180-degree vertical capture.
-    // Align the distant valley with the fading apron of wind-packed snow.
+    // The ridge is a single wide photograph-like plate, not a 360° capture.
+    // Preserve its central framing, compress only the peripheral view and
+    // never reach a texture edge, even in an ultra-wide instrument viewport.
+    function ridgeU(u) {
+      var center = 0.535, offset = (0.5 - u) * 4.15;
+      var shoulder = 0.34, excess = Math.abs(offset) - shoulder;
+      if (excess <= 0) return center + offset;
+      var margin = (offset < 0 ? center : 1 - center) - shoulder - 0.004;
+      var distance = shoulder + excess / Math.sqrt(1 + excess * excess / (margin * margin));
+      return center + (offset < 0 ? -distance : distance);
+    }
     for (var skyVertex = 0; skyVertex < skyUV.count; skyVertex++) {
-      skyUV.setXY(skyVertex, (0.5 - skyUV.getX(skyVertex)) * 4.15 + 0.535, (skyUV.getY(skyVertex) - 0.5) * 7.4 + 0.305);
+      skyUV.setXY(skyVertex, ridgeU(skyUV.getX(skyVertex)), (skyUV.getY(skyVertex) - 0.5) * 7.4 + 0.305);
     }
     var sky = new T.Mesh(skyGeometry, skyMaterial);
     // Opaque foreground depth rejects covered panorama samples. Keep the
@@ -156,7 +165,7 @@
       } finally { if (pmrem) pmrem.dispose(); if (reducedInput) reducedInput.dispose(); }
     }
     loadTexture('antarctic-ridge-v1', function (texture) {
-      texture.encoding = T.sRGBEncoding; texture.wrapS = T.MirroredRepeatWrapping; panoramaTexture = texture;
+      texture.encoding = T.sRGBEncoding; texture.wrapS = T.ClampToEdgeWrapping; panoramaTexture = texture;
       skyMaterial.color.setHex(0xf4fbff); skyMaterial.map = texture; skyMaterial.needsUpdate = true;
       uploadReadyTexture(texture);
       reflectionPending = true; status('panorama', 'ready');
@@ -321,6 +330,11 @@
     return { group: group, heightAt: heightAt, prepare: prepare, afterFrame: afterFrame, presentationReady: presentationReady,
       degraded: function () { return reflectionFailed || resources.panorama === 'error' || resources.snow === 'error' || resources.crust === 'error'; },
       pendingWork: function () { return !detailStarted || reflectionPending; }, restore: restoreReflection, update: function (time, camera) {
+      // Follow yaw only: the sphere seam stays behind the lens. The bounded
+      // offset is continuous across the atan2 cut and returns after one orbit.
+      // Pitch, foreground terrain, snow, lighting and occlusion stay in world space.
+      var yaw = Math.atan2(camera.position.x, camera.position.z);
+      sky.rotation.y = Math.PI / 2 + yaw - 0.18 * Math.sin(yaw - 0.65);
       sky.position.copy(camera.position); haze.material.uniforms.time.value = time; plumeTime.value = time;
     } };
   }

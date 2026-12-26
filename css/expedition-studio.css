@@ -2003,7 +2003,12 @@ html[data-paper=true] .has-photos .hardware-file dl>div dt { flex-shrink:0; }
 html[data-paper=true] .has-photos .hardware-file dl>div+div { padding-bottom:9px; }
 html[data-paper=true] .has-photos .hardware-telemetry { grid-row:2; grid-column:1/-1; }
 html[data-paper=true] .assembly-plate { margin:0; grid-column:2; grid-row:1; display:flex; flex-direction:column; height:var(--gallery-height); align-items:stretch; gap:10px; }
-html[data-paper=true] .assembly-plate img { width:100%; object-fit:contain; height:calc(100% - 94px); background:#fff; border:1px solid #d4dfe5; }
+html[data-paper=true] .assembly-plate img {
+  width:100%; object-fit:contain; height:calc(100% - 94px); border:1px solid #36556d;
+  background-color:#0e2a40;
+  background-image:linear-gradient(#a1d5ec0d 1px,transparent 1px),linear-gradient(90deg,#a1d5ec0d 1px,transparent 1px);
+  background-size:20px 20px;
+}
 html[data-paper=true] .assembly-plate figcaption { font-size:13px; color:#37566c; line-height:1.6; }
 html[data-paper=true] .assembly-plate figcaption span { font:400 14px var(--type); padding-right:10px; }
 html[data-paper=true] .has-photos .photo-stage .photo-original,
@@ -2071,7 +2076,7 @@ html[data-paper=true] .coverage-row:hover { background-color:#edf3f6; }
 
 html[data-paper=true] .drawing-key { list-style:none; margin:0; padding:0; display:flex; gap:5px 12px; flex-wrap:wrap; color:#455e71; font-size:12px; counter-reset:part; }
 html[data-paper=true] .drawing-key li { counter-increment:part; }
-html[data-paper=true] .drawing-key li:before { content:counter(part,decimal-leading-zero); margin-right:4px; font:11px var(--type); color:#496c82; }
+html[data-paper=true] .drawing-key li:before { content:counter(part,decimal-leading-zero); margin-right:4px; font:500 11px var(--type); color:#865820; }
 html[data-paper=true] .has-photos .photo-caption { color:#314c60; }
 html[data-paper=true] .assembly-plate img { flex-shrink:0; box-shadow:var(--shelf); border-radius:4px; }
 html[data-paper=true] .has-photos .hardware-file dl>div:last-child dd { text-align:right; }
@@ -2130,7 +2135,7 @@ html[data-paper=true] .range-control button[aria-pressed=true]:hover { backgroun
   html[data-paper=true] .chart-maintenance-period { opacity:1; }
   html[data-paper=true] .page-node { display:block; }
   html[data-paper=true] :is(.chart-box,.featured-chart) { min-height:240px; }
-  html[data-paper=true] .assembly-plate img { border:0; }
+  html[data-paper=true] .assembly-plate img { background:#fff; border:0; }
   html[data-paper=true] :is(.analysis-summary,.energy-ring>div,.photo-layout .hardware-file,.table-scroll table thead th,.trial-head,.trial-note) {
     background:white !important; border-color:#b8c4cb !important; box-shadow:none;
   }

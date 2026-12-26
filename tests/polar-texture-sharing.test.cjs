@@ -121,6 +121,37 @@ test('custom hooks that replace map includes keep their original shader without 
   const h=harness();h.accumulation.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','/* custom map */');};h.finish();const shader=standardShader();h.accumulation.onBeforeCompile(shader,{});assert.ok(shader.fragmentShader.includes('/* custom map */'));assert.ok(!shader.fragmentShader.includes('polarSharedBumpRed'));
 });
 
+test('a full orbit keeps the camera on one continuous, non-mirrored ridge', () => {
+  const h=harness(); h.finish();
+  const sky=h.api.group.getObjectByName('original-polar-panorama');
+  const camera=new T.PerspectiveCamera(36,1,.1,600);
+  const ray=new T.Raycaster(), uv=sky.geometry.attributes.uv;
+  for(let i=0;i<uv.count;i++)assert.ok(uv.getX(i)>0 && uv.getX(i)<1);
+  for(const [aspect,offset] of [[2,.16],[3.8,.015],[1,.18],[5,.16]]){
+    camera.aspect=aspect; camera.setViewOffset(1000*aspect,1000,-1000*aspect*offset,0,1000*aspect,1000);
+    let first,previous;
+    for(let step=0;step<=72;step++){
+      const a=.65+step*Math.PI/36;
+      camera.position.set(16*Math.sin(a),4.8,16*Math.cos(a));
+      camera.lookAt(0,3.15,0); camera.updateMatrixWorld();
+      h.api.update(0,camera);sky.updateMatrixWorld(true);
+      const samples=[];
+      for(let x=-1;x<=1;x+=.125){
+        ray.setFromCamera({x,y:.66},camera);
+        const hit=ray.intersectObject(sky)[0];
+        assert.ok(hit);
+        const u=hit.uv.x;
+        if(samples.length)assert.ok(u>samples.at(-1) && u-samples.at(-1)<.17,'no fold or seam across the horizon');
+        if(previous)assert.ok(Math.abs(previous[samples.length]-u)<.02,'no jump through the back of the orbit');
+        samples.push(u);
+      }
+      if(!step)first=samples;
+      previous=samples;
+    }
+    first.forEach((u,i)=>assert.ok(Math.abs(previous[i]-u)<1e-6));
+  }
+});
+
 test('r128 polar color and bump reuse exactly three unchanged source texture objects', () => {
   const h = harness(); h.finish();
   assert.equal(h.requests.length, 3); assert.equal(h.sourceTextures().size, 3,
@@ -140,7 +171,7 @@ test('r128 polar color and bump reuse exactly three unchanged source texture obj
     assert.ok(material.map.version > 0);
   }
   assert.equal(h.sky.map.encoding, T.sRGBEncoding);
-  assert.equal(h.sky.map.wrapS, T.MirroredRepeatWrapping);
+  assert.equal(h.sky.map.wrapS, T.ClampToEdgeWrapping);
   assert.equal(h.sky.map.wrapT, T.ClampToEdgeWrapping);
   assert.equal(h.sky.map.flipY, true);
   assert.deepEqual(h.sky.map.repeat.toArray(), [1, 1]);
@@ -189,7 +220,7 @@ test('ready textures upload only after final color and sampling configuration, o
   assert.deepEqual(crust.repeat, [2.5, 2.5]); assert.deepEqual(snow.repeat, [23, 31]);
   for (const upload of [crust, snow]) { assert.equal(upload.anisotropy, 8); assert.equal(upload.wrapS, T.RepeatWrapping); assert.equal(upload.wrapT, T.RepeatWrapping); }
   const sky = h.uploads.find(upload => upload.texture === h.sky.map);
-  assert.equal(sky.wrapS, T.MirroredRepeatWrapping); assert.equal(sky.wrapT, T.ClampToEdgeWrapping);
+  assert.equal(sky.wrapS, T.ClampToEdgeWrapping); assert.equal(sky.wrapT, T.ClampToEdgeWrapping);
   h.api.restore(); assert.equal(h.uploads.length, 3); assert.equal(h.api.degraded(), false);
 });
 
