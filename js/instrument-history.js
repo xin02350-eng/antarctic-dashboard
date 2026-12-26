@@ -13,31 +13,48 @@
   // discusses radio sleep and fault isolation, but gives no changeover date.
   const versions=[
     {id:'V0.1',date:['原理验证','Proof of concept'],name:['基础原型','First prototype'],
-      text:['主控读取传感器数据，再通过无线模块把读数发回接收端。','The controller reads the sensors and sends the measurements to a receiver by radio.'],
-      events:[]},
+      text:['在面包板上搭建采集与通信电路，验证传感器读数能否通过 LoRa 发回接收端。','The breadboard prototype tested sensor acquisition and LoRa transmission to a receiver.'],
+      events:[['01',['采集','Acquisition'],['逐路检查传感器供电、接线与读数。','Check power, wiring and readings for each sensor.']],
+              ['02',['回传','Radio link'],['对照发送与接收的数据包，核对各通道读数。','Compare transmitted and received packets for each channel.']]]},
     {id:'V0.2',date:['2025.12.19','19 Dec 2025'],name:['光伏自供电','Solar supply'],
       text:['光伏板和电池为原型机供电。加装保险丝与接线端子，恢复供电后可自动重启。','A solar panel and battery powered the prototype. The team added fuses, terminal blocks and automatic restart after a power outage.'],
-      events:[['2025.12.19',['户外运行','Outdoor test'],['整机连续运行 72 小时。','The prototype ran for 72 hours outdoors.']],
+      events:[['2025.12.19',['实验室测试','Lab test'],['实验室内连续运行 72 小时，检查供电和数据回传。','A 72-hour laboratory run checked power delivery and data transmission.']],
               ['2026.02.05',['定位与休眠','GPS and sleep'],['加装 GPS，每 20 分钟采样一次，其余时间休眠。','The GPS-equipped unit slept between samples taken every 20 minutes.']]]},
     {id:'V0.3',date:['2026.03.26','26 Mar 2026'],name:['PCB 集成','PCB integration'],
-      text:['用印制电路板替代面包板。LoRa 无线模块与主控分开供电，加装稳压电容。整机在户外连续测试 72 小时。','A printed circuit board replaced the breadboard. The LoRa radio and controller used separate power supplies with stabilizing capacitors. Outdoor testing lasted 72 hours.'],
+      text:['用印制电路板替代面包板。LoRa 无线模块与主控分开供电，加装稳压电容。整机在实验室连续测试 72 小时。','A printed circuit board replaced the breadboard. The LoRa radio and controller used separate power supplies with stabilizing capacitors. The system ran for 72 hours in the laboratory.'],
       events:[['2026.07.12',['电路改进','Circuit update'],['加装耐低温电池与外壳。无线模块随主控休眠，各路传感器可独立隔离故障。','Cold-rated cells and housing were added. The RA-08 sleeps with the controller. A sensor fault can be isolated.']],
               ['2026.07.20',['低温试验','Cold testing'],['主控、通信模块与传感器在 −30 °C 下连续测试一周。','Controller, radio and sensors were tested at −30 °C for one week.']],
+              ['2026.08–10',['整机长测','Endurance'],['PCB 原型运行跨度 56.75 天，定期检查电池、传感器和接收日志。','The PCB run spanned 56.75 days, with regular checks of the battery, sensors and receiver logs.']],
               ['2026.12',['温度循环','Thermal cycling'],['反复降温、回温，观察材料的变化。','The team cooled and warmed the prototype repeatedly to check for changes in its materials.']]]},
     {id:'V0.4',date:['设计方案','Design stage'],name:['低功耗协同','Power management'],
-      text:['面向极寒和弱信号环境，改进供电与数据回传。','The design addresses cold-weather power and intermittent radio links.'],
+      text:['计划让主控按采集任务切换外设供电，降低休眠期间的耗电。','The proposed controller switches peripheral power by task to reduce sleep current.'],
       events:[['01',['低温供电','Cold operation'],['选用钛酸锂电池，支持低温充电。','The design specifies lithium titanate cells for charging in the cold.']],
               ['02',['数据补发','Retransmission'],['断联时保存数据，恢复通信后补发。','Store unsent observations locally and retry when the link recovers.']]]}
   ];
+  // e5b1462ef:data.json, archived j (outside temperature). Day, packets, valid readings, min, max.
+  const benchDays=[
+    ["07-24",6,6,27.6,28.3],
+    ["07-25",20,20,-29.6,14.1],
+    ["07-26",83,83,-30.5,-29.7],
+    ["07-27",86,86,-30.5,-28.1],
+    ["07-28",85,85,-30.6,-29.8],
+    ["07-29",55,55,-30.8,-28.9],
+    ["07-30",28,28,-30.6,-27.8],
+    ["07-31",29,29,-28.5,-26.8],
+    ["08-01",28,28,-28.3,-26.1],
+    ["08-02",32,31,-28.2,-25.8],
+    ["08-03",13,0,null,null],
+    ["08-04",11,0,null,null]
+  ];
   const periods=[
     {id:'assembly',start:'2026-08-25',end:'2026-09-01',label:['8 月','Aug'],title:['PCB 联调','PCB commissioning'],
-      detail:['检查电路板供电和耐低温线材。8 月 25 日，A01 首次记录观测数据。','In August, the team checked the power supply and cold-rated wiring on the two-layer board. The first A01 record dates to 25 August.']},
+      detail:['按耐寒要求选配器件与线材，检查电路板供电。8 月 25 日，A01 开始长期放电测试。','In August, the team checked the power supply and cold-rated wiring on the two-layer board. The first A01 record dates to 25 August.']},
     {id:'endurance',start:'2026-09-01',end:'2026-11-01',label:['9–10 月','Sep–Oct'],title:['低温长测','Cold endurance'],
-      detail:['9 月底至 10 月初测试光伏板。','Solar panel tests ran from late September to early October.']},
+      detail:['9 月底至 10 月初测试光伏板。接收端断电后曾出现串口阻塞，修复后增加了自动恢复机制。','Solar panels were tested in late September and early October. After a power loss stalled serial reception, the team restored the link and added automatic recovery.']},
     {id:'revision',start:'2026-11-01',end:'2026-12-01',label:['11 月','Nov'],title:['电路修订','Circuit revision'],
       detail:['重新布置电路板上的元件。A01 本月没有观测记录。','The board layout changed. A01 recorded no observations this month.']},
     {id:'cycle',prototype:'V0.3',start:'2026-12-01',end:'2026-12-27',label:['12.01–26','1–26 Dec'],title:['温度循环','Thermal cycling'],
-      detail:['12 月 5 日，A01 恢复采集。','A01 resumed sampling on 5 December.']},
+      detail:['12 月 5 日，A01 恢复采集。用 V0.3 原型反复降温、回温，检查材料耐受性。','A01 resumed sampling on 5 December. Repeated cooling and warming tested material durability on V0.3.']},
     {id:'field',start:'2026-12-27',end:null,label:['12.27 起','From 27 Dec'],title:['野外测试与硬件升级','Field testing and hardware upgrades'],
       detail:['12 月 27 日起，监测装置进入野外测试阶段，同步开展硬件升级。','Field testing of the monitoring station began on 27 December, alongside hardware upgrades.']}
   ];
@@ -142,5 +159,5 @@
     });
     memo.set(rows,groups);return groups;
   }
-  return {versions,periods,period,currentTrial,lookup,power,powerCases,summarize,gapReason,monthlyNotes,maintenanceDay,milestones};
+  return {versions,benchDays,periods,period,currentTrial,lookup,power,powerCases,summarize,gapReason,monthlyNotes,maintenanceDay,milestones};
 });

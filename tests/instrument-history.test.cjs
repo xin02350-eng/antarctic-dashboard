@@ -3,6 +3,18 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const book=require('../js/instrument-history.js');
 
+test('archived breadboard temperatures and PCB discharge use separate intervals',()=>{
+  assert.equal(book.benchDays.reduce((n,d)=>n+d[1],0),476);
+  assert.equal(book.benchDays.reduce((n,d)=>n+d[2],0),451);
+  assert.equal(Math.min(...book.benchDays.map(d=>d[3]).filter(Number.isFinite)),-30.8);
+  assert.deepEqual(book.benchDays.at(-1),['08-04',11,0,null,null]);
+  const D=require('../js/expedition-data.js'),rows=D.normalize(require('../data.json'));
+  const run=rows.filter(r=>r.time<'2026-10-22'&&D.chargeAt(rows,'a01',r)!=null);
+  assert.equal(run.length,15079);
+  const ms=r=>Date.parse(r.time.replace(' ','T')+'Z');
+  assert.equal(((ms(run[0])-ms(run.at(-1)))/86400000).toFixed(2),'56.75');
+  assert.equal(Math.min(...run.map(r=>r.t).filter(Number.isFinite)),-31.3);
+});
 test('daily low trace skips missing days and preserves zeroes and isolated points',()=>{
   const vm=require('node:vm'),source=require('node:fs').readFileSync(require.resolve('../js/expedition-app.js'),'utf8');
   const ctx=vm.createContext({date:String,n:(x,d)=>x.toFixed(d),t:zh=>zh});

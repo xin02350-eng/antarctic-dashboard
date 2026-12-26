@@ -120,7 +120,7 @@
       <li><div><span>${stamp}</span><strong>${localize(title)}</strong></div><p>${localize(detail)}</p></li>`).join('')}</ol>`:'';
     return `<div class="revision-copy"><div class="revision-description"><p>${localize(version.text)}</p></div>${events}</div>
       <figure class="revision-study">
-        <img width="520" height="360" src="./assets/hardware/revision-studies.svg#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
+        <img width="520" height="360" src="./assets/hardware/revision-studies.svg?v=2#${drawings[activeVersion]}" alt="${localize(version.name)} · ${t('原理示意','Concept illustration')}">
         <figcaption>${version.id} &nbsp; / &nbsp; ${t('原理示意','Concept illustration')}</figcaption>
       </figure>`;
   }
@@ -158,6 +158,30 @@
       <div><time>${points[0][0].slice(5)}</time><span>${t('最低值','Minimum')} · ${date(summary.low.time).slice(5)}</span><time>${points[points.length-1][0].slice(5)}</time></div>
     </div>`;
   }
+  function labRuns(){
+    // Legacy site e5b1462ef, July 24–August 4. Its outside sensor was j.
+    // Daily aggregates only; these records are separate from the current A01 feed.
+    const days=historyBook.benchDays;
+    const counts=days.reduce((s,d)=>s+d[1],0),valid=days.reduce((s,d)=>s+d[2],0);
+    const low=Math.min(...days.map(d=>d[3]).filter(Number.isFinite));
+    const temp=v=>Number.isFinite(v)?n(v,1):'—';
+    return `<div class="lab-runs">
+      <article><header><h3>${t('面包板原型 · 低温测试','Breadboard · Cold testing')}</h3><time>2026.07.24 – 08.04</time></header>
+        <strong>${t('累计十余天','Over 10 days')}</strong>
+        <p>${t('在实验室复现面包板原型，检查防潮封装、传感器采集与无线回传。低温箱试验中，444 条环境温度读数低于 −25 °C。','Cold-chamber tests checked moisture protection, sensing and radio transmission. There were 444 air temperature readings below −25 °C.')}</p>
+        <details><summary>${t('每日记录','Daily log')} · ${counts}${t(' 条',' records')} &nbsp; / &nbsp; ${t('最低环境温度','Lowest air temperature')} ${temp(low)} °C</summary>
+        <table><thead><tr>${[t('日期','Date'),t('记录数','Records'),t('温度读数','Readings'),t('最低 °C','Min °C'),t('最高 °C','Max °C')].map(v=>`<th scope="col">${v}</th>`).join('')}</tr></thead>
+        <tbody>${days.map(([day,count,readings,min,max])=>`<tr><th scope="row">${day}</th><td>${count}</td><td>${readings}</td><td>${temp(min)}</td><td>${temp(max)}</td></tr>`).join('')}</tbody></table>
+        <small>${t('共 '+valid+' 条环境温度读数，缺测以横线表示。',valid+' air temperature readings. Dashes indicate missing values.')}</small></details>
+      </article>
+      <article><header><h3>${t('PCB 原型 · 长期放电测试','PCB prototype · Discharge test')}</h3><time>2026.08.25 – 10.21</time></header>
+        <strong>56.75 ${t('天','days')}</strong>
+        <p>${t('实验室长测期间，环境温度最低达 −31.3 °C。结合任务电流和休眠时长，估算整机累计耗电量。','The lowest ambient reading was −31.3 °C. Task currents and sleep intervals were used to estimate total charge consumption.')}</p>
+        <details><summary>${t('完整放电报告 15,079 条','15,079 discharge reports')} &nbsp; / &nbsp; ${t('估算耗电量','Estimated charge used')} 34.92 Ah</summary>
+        <p>${t('8 月 25 日 10:34 至 10 月 21 日 04:31，按每轮任务的电流和时长积分，休眠电流按 18.005 mA 计。','From 25 Aug 10:34 to 21 Oct 04:31, each task’s current and duration were integrated with an assumed sleep current of 18.005 mA.')}</p></details>
+      </article>
+    </div>`;
+  }
   function trialPanel(){
     if(station!=='a01')return `<section class="trial-report"><h2>${t('本站暂无试验记录','No trials for this station')}</h2><a class="revision-link" data-route="evolution" data-node="a01" href="${url('evolution','a01')}">${t('查看 A01 记录','See A01 records')} →</a></section>`;
     const byPeriod=trialData(),highlight=historyBook.periods.find(p=>p.id===activeTrial)||historyBook.currentTrial(station)||historyBook.periods[3];
@@ -169,8 +193,9 @@
     const watts=x=>Number.isFinite(x)?n(x,3):'—';
     const chartUrl=url('sensors')+'&sensor=power&range=all';
     return `<section class="trial-report">
-      <header class="research-heading"><div><span class="research-index">02 / A01 &nbsp; · &nbsp; 2026</span><h2>${t('试验与功率记录','Trials and power observations')}</h2></div>
+      <header class="research-heading"><div><span class="research-index">02 / 2026</span><h2>${t('试验与功率记录','Trials and power observations')}</h2></div>
       <a href="${chartUrl}" data-route="sensors" data-sensor="power" data-range="all" class="revision-link">${t('查看功率曲线','View power series')} →</a></header>
+      ${labRuns()}
       <div class="trial-compose">
         <div class="trial-ledger">
           <div class="trial-head"><span>${t('时段','Period')}</span><span>${t('同期试验','Trial')}</span><span>${t('有效样本','Samples')}</span><span>${t('功率中位数','Median power')}</span></div>
@@ -194,7 +219,7 @@
     ['prototype-wiring.jpg','原型接线','Prototype wiring','逐一检查传感器接线、供电和无线回传。','Checking sensor wiring, power and radio telemetry.'],
     ['moisture-barrier.jpg','防潮封装','Moisture protection','用密封袋和干燥剂隔离水汽。','A sealed bag and desiccant limit moisture during cold testing.'],
     ['cold-chamber.jpg','低温箱测试','Chamber testing','降温后检查接线和传感器读数。','Checking connections and sensor readings inside the cold chamber.'],
-    ['power-bench.png','功耗测试','Power testing','用示波器测量唤醒和发送数据时的电流。','Measuring current during wake-up and transmission.']
+    ['power-bench.png','功耗测试','Power testing','用示波器观察唤醒与发送过程，以 50 Hz 采集电压和电流。','Observing wake-up and transmission on an oscilloscope and sampling voltage and current at 50 Hz.']
   ];
   function labFocus(){
     const [src,zh,en,cn,eng]=fieldPhotos[activePhoto];
@@ -1135,7 +1160,7 @@
   }
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-route]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(a.dataset.sensor&&a.dataset.route==='sensors'){channel=a.dataset.sensor;compareKey=null;range=a.dataset.range==='all'?'all':'100';}if(a.dataset.route==='evolution')activeTrial=a.dataset.phase||null;navigate(a.dataset.route,a.dataset.node||station,a.dataset.sensor,a.dataset.phase);
-      if(a.dataset.phase)viewQuery('.trial-report')?.scrollIntoView({block:'start',behavior:'instant'});return;}
+      if(a.dataset.phase)viewQuery('.trial-compose')?.scrollIntoView({block:'start',behavior:'instant'});return;}
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.action==='station-details'){
       stationExpanded=!stationExpanded;
