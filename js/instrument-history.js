@@ -20,7 +20,7 @@
       events:[['2025.12.19',['实验室测试','Lab test'],['实验室内连续运行 72 小时，检查供电和数据回传。','A 72-hour laboratory run checked power delivery and data transmission.']],
               ['2026.02.05',['定位与休眠','GPS and sleep'],['加装 GPS，每 20 分钟采样一次，其余时间休眠。','The GPS-equipped unit slept between samples taken every 20 minutes.']]]},
     {id:'V0.3',date:['2026.03.26','26 Mar 2026'],name:['PCB 集成','PCB integration'],
-      text:['实验室放电试验历时 56.75 天，获得 15,079 条完整放电报告，最低环境温度为 −31.3 °C。','The PCB prototype produced 15,079 complete discharge reports over a 56.75-day laboratory test. Ambient temperature reached a low of −31.3 °C.'],
+      text:['实验室放电试验历时 56 天，获得 15,079 条完整放电报告，最低环境温度为 −31.3 °C。','The PCB prototype produced 15,079 complete discharge reports over a 56-day laboratory test. Ambient temperature reached a low of −31.3 °C.'],
       events:[['01',['低温供电','Cold operation'],['选用钛酸锂电池，支持低温充电。','Lithium titanate cells support charging at low temperatures.']],
               ['02',['数据补发','Retransmission'],['断联时保存数据，恢复通信后补发。','The station stores readings during outages and resends them when the link returns.']],
               ['2026.03.26',['整机验证','System test'],['PCB 取代面包板，LoRa 与主控独立供电。整机在实验室连续测试 72 小时。','The PCB replaced the breadboard, with separate supplies for LoRa and the controller. The system ran for 72 hours in the laboratory.']],

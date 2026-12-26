@@ -185,7 +185,7 @@
         <small>${t('共 '+valid+' 条环境温度读数，缺测以横线表示。',valid+' air temperature readings. Dashes indicate missing values.')}</small></details>
       </article>
       <article><header><h3>${t('PCB 原型 · 长期放电测试','PCB prototype · Discharge test')}</h3><time>2026.08.25 – 10.21</time></header>
-        <strong>56.75 ${t('天','days')}</strong>
+        <strong>56 ${t('天','days')}</strong>
         <p>${t('实验室长测期间，环境温度最低达 −31.3 °C。结合任务电流和休眠时长，估算整机累计耗电量。','The lowest ambient reading was −31.3 °C. Task currents and sleep intervals were used to estimate total charge consumption.')}</p>
         <details><summary>${t('完整放电报告 15,079 条','15,079 discharge reports')} &nbsp; / &nbsp; ${t('估算耗电量','Estimated charge used')} 34.92 Ah</summary>
         <p>${t('8 月 25 日 10:34 至 10 月 21 日 04:31，按每轮任务的电流和时长积分，休眠电流按 18.005 mA 计。','From 25 Aug 10:34 to 21 Oct 04:31, each task’s current and duration were integrated with an assumed sleep current of 18.005 mA.')}</p></details>
