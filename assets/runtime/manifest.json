@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.c9dc1fd2ed19.js",
-      "src": "./assets/runtime/app.c9dc1fd2ed19.js",
-      "url": "./assets/runtime/app.c9dc1fd2ed19.js",
-      "sha256": "c9dc1fd2ed19a8ed090ddcb4995d27b9ca39f23b3b5a22fcbbf09089bcf855db",
-      "bytes": 183143,
-      "gzipBytes": 59371,
+      "file": "assets/runtime/app.dd249fb21cac.js",
+      "src": "./assets/runtime/app.dd249fb21cac.js",
+      "url": "./assets/runtime/app.dd249fb21cac.js",
+      "sha256": "dd249fb21cac73250c70204b133c905e6defd22e3d1ff5f42779803c6f42e993",
+      "bytes": 183157,
+      "gzipBytes": 59390,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -64,8 +64,8 @@
         },
         {
           "file": "js/expedition-charts.js",
-          "sha256": "fb2b1b9e821b1b25d41bdcdbdf25179d9fd25cd28e5894d81f22f8abdf0552ee",
-          "bytes": 20490
+          "sha256": "b6e5879000f57a1f1b35826395d92ea8a856fc924725847b3b3302406cc196cb",
+          "bytes": 20504
         },
         {
           "file": "js/expedition-atmosphere.js",
@@ -94,7 +94,7 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "0c2decebf72ab943c16225ba33a4e70e8a16c3e0cf6608ed1815ef87ab57b334",
+          "sha256": "901c333c05f58e41cee59fd2590163b7d1fa261de7fecf20e2c9f36cc5ff29eb",
           "bytes": 94370
         }
       ]
@@ -267,10 +267,10 @@
     },
     "scenePreload": {
       "file": "js/scene-preload.js",
-      "sourceSha256": "457c207e14ecae13c03633a7cc679a37d9f7e3c63b675f6eec37ae660687bb8a",
+      "sourceSha256": "37428ba36e2ff48465dc88904764a5a5cb6e5db4654824777a47256c3491ea81",
       "sourceBytes": 3387,
-      "resolvedSha256": "acf4fb1bf6591b1c1f1d6ca3fd2a73c0c28ed817c679825bc5280a46e41824c4",
-      "outputSha256": "4c9f007c7735adcac4548a224b6e0e2999ad7505e0a5b4d8dd0eeacec505d3b7",
+      "resolvedSha256": "00e75f4b09e295a0ba8c1fd5b1baef283685c91cabcca69f126865176cb96166",
+      "outputSha256": "ef1a2240d9442f10c0847640dd7bf9d8ee5a18af089c4a895de55d4001a7c9bf",
       "outputBytes": 2428,
       "classic": false
     },

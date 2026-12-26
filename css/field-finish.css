@@ -183,14 +183,14 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
 /* Notebook plate controls */
 @media (min-width:640px) {
   html:not([data-client=mobile]) .controls {
-    background:#fbfdfee8; color:#142d45; border:1px solid #738d9f7a; padding:3px;
-    border-radius:4px; box-shadow:0 4px 16px #253c5112; -webkit-backdrop-filter:none; backdrop-filter:none;
+    background:#f5fbffed; color:#142d45; border:1px solid #738d9f7a; padding:3px;
+    border-radius:4px; box-shadow:0 5px 18px #0b30432e; -webkit-backdrop-filter:none; backdrop-filter:none;
   }
   html:not([data-client=mobile]) .controls:before,
   html:not([data-client=mobile]) .controls button[aria-pressed=true]:after { content:none; }
   html:not([data-client=mobile]) .controls button { color:#354e64; border-radius:2px; font-weight:400; }
   html:not([data-client=mobile]) .controls button:hover:not(:disabled) { color:#1b405d; background-color:#e1ebf2; }
-  html:not([data-client=mobile]) .controls button[aria-pressed=true] { background:#193d56; color:#fff; box-shadow:none; }
+  html:not([data-client=mobile]) .controls button[aria-pressed=true] { background:#0d354b; color:#a7efef; box-shadow:none; }
   html:not([data-client=mobile]) .controls button:focus-visible { outline:2px solid #357095; }
   html[data-profile=hero]:not([data-client=mobile]) .controls { right:clamp(30px,5.8vw,160px); bottom:clamp(64px,8.3vh,99px); }
   html[data-profile=hero]:not([data-client=mobile]) #environmentStatus { color:#233f54; background:#f6f9fcdf; left:auto; right:5.8vw; bottom:88px; }
@@ -200,7 +200,7 @@ html[data-client=mobile][data-profile=hero] #sceneFallback {
 @media(max-width:664px) {
   html:not([data-client=mobile]) .controls { right:50%; bottom:9px; transform:translateX(50%); background:#f9fcffec; border-radius:3px; border:1px solid #a7baca; padding:2px; gap:2px; }
   html:not([data-client=mobile]) .controls button { padding:0 12px; min-height:34px; white-space:nowrap; color:#1c435f; font-size:12px; border-radius:2px; }
-  html:not([data-client=mobile]) .controls button[aria-pressed=true] { background:#193d56; color:#fff; }
+  html:not([data-client=mobile]) .controls button[aria-pressed=true] { background:#0d354b; color:#a7efef; }
   html:not([data-client=mobile]) .controls button:before,html:not([data-client=mobile]) .controls button:after { display:none; }
   html:not([data-client=mobile]) #sceneFallback { top:16%; left:12px; right:12px; background:#fff; color:#183d56; }
 }

@@ -3,7 +3,7 @@
   'use strict';
   // Field screens and compact context charts sit on dark scene backgrounds.
   const palette=Object.freeze({t:'#add9eb',j:'#add9eb',k:'#a4c6e0',h:'#a4c6e0',s:'#d6efff',l:'#d6efff',a:'#b6c9dd',v:'#aedacc',wind:'#9fcbe1',b:'#a5ccff',d:'#c3dbe8'});
-  const printInk=Object.freeze({t:'#215985',j:'#215985',k:'#286678',h:'#286678',s:'#665b46',l:'#665b46',a:'#465a76',v:'#206962',wind:'#305c7c',b:'#365574',d:'#475e73'});
+  const printInk=Object.freeze({t:'#116e80',j:'#156477',k:'#315d8c',h:'#315d8c',s:'#815628',l:'#815628',a:'#45568a',v:'#24618e',wind:'#526493',b:'#365574',d:'#475e73',power:'#146e62'});
   const typeface='"Polar Sans","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   const gradients=new WeakMap(),resizeJobs=new WeakMap();
   const color=value=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:'#b8d2df';
@@ -134,7 +134,7 @@
     for(const [index,dataset] of datasets.entries()){
       if(!dataset||typeof dataset!=='object')continue;
       const reference=paired&&index===1,stroke=reference?(paper?'#9d542e':'#ffc593'):ink;
-      Object.assign(dataset,{borderColor:stroke,backgroundColor:paper||paired?stroke:context=>fill(context,ink,mini),borderWidth:mini?1.4:reference?1.6:paper?1.7:1.9,borderCapStyle:'round',borderJoinStyle:'round',pointRadius:0,pointHoverRadius:mini?0:3.5,pointHoverBackgroundColor:paper?'#fff':'#07131f',pointHoverBorderColor:paper||paired?stroke:'#edf6fc',pointHoverBorderWidth:1.8,pointHitRadius:12});
+      Object.assign(dataset,{borderColor:stroke,backgroundColor:paper||paired?stroke:context=>fill(context,ink,mini),borderWidth:mini?1.4:reference?1.6:paper?2:1.9,borderCapStyle:'round',borderJoinStyle:'round',pointRadius:0,pointHoverRadius:mini?0:3.5,pointHoverBackgroundColor:paper?'#fff':'#07131f',pointHoverBorderColor:paper||paired?stroke:'#edf6fc',pointHoverBorderWidth:1.8,pointHitRadius:12});
       // Joining measurements directly avoids spline overshoot. No baseline fill
       // suggests a physical zero where the visible y axis starts above/below it.
       if(paper||paired){dataset.tension=0;dataset.fill=false;}
@@ -209,7 +209,7 @@
       for(const [index,period] of periods.entries()){
         const x=Math.max(area.left,axis.getPixelForValue(period.from)),end=Math.min(area.right,axis.getPixelForValue(period.to));
         if(end<=x)continue;
-        ctx.fillStyle=index%2?'#c4d7e4':'#dce8ef';
+        ctx.fillStyle=index%2?'#bfdfe3':'#dfebf2';
         ctx.fillRect(x,area.top-24,Math.max(0,end-x-1),20);
         const label=end-x>ctx.measureText(period.label).width+9?period.label:period.short;
         if(label&&end-x>ctx.measureText(label).width+3){

@@ -119,7 +119,7 @@ html.earth-unavailable .earth-caption { visibility: visible; }
     color: #f2fbff; letter-spacing: .05em; font-weight: 500; line-height: 1.6;
   }
   html:not([data-client=mobile]) .earth-label em {
-    color: #abd2de; font-family: var(--type);
+    color: #9be3e3; font-family: var(--type);
     font-size: .71875rem; line-height: 1.55; letter-spacing: .01em;
   }
   html:not([data-client=mobile]) .earth-label:before {
@@ -161,14 +161,14 @@ html.earth-unavailable .earth-caption { visibility: visible; }
     }
   }
   html:not([data-client=mobile]) .earth-toolbar button[aria-pressed=true] {
-    color: #e1f0f8; background: #c3deed1c;
+    color: #09293b; background: #afe4e7;
     box-shadow: inset 0 0 0 1px #c8deef2e, inset 0 1px #c1f7fe12;
   }
   html:not([data-client=mobile]) .earth-toolbar button[aria-pressed=true]:after {
     bottom: 0; left: 28%; width: 44%; height: 1px;
     background: linear-gradient(90deg, transparent, #b9d6e6 32% 68%, transparent);
   }
-  html:not([data-client=mobile]) .earth-toolbar button:hover:not(:disabled) {
+  html:not([data-client=mobile]) .earth-toolbar button:hover:not(:disabled,[aria-pressed=true]) {
     color: #f7fdff; background-color: #b3ecff1f;
   }
   html:not([data-client=mobile]) .earth-toolbar button:focus-visible {
