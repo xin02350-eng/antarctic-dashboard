@@ -15,12 +15,12 @@
   },
   "bundles": {
     "app": {
-      "file": "assets/runtime/app.ed70cf67fc3f.js",
-      "src": "./assets/runtime/app.ed70cf67fc3f.js",
-      "url": "./assets/runtime/app.ed70cf67fc3f.js",
-      "sha256": "ed70cf67fc3f94880021100d994c78373bb83d2ff5a79e8e5f3bf31430cb0c27",
-      "bytes": 203627,
-      "gzipBytes": 65830,
+      "file": "assets/runtime/app.c3e27521ef87.js",
+      "src": "./assets/runtime/app.c3e27521ef87.js",
+      "url": "./assets/runtime/app.c3e27521ef87.js",
+      "sha256": "c3e27521ef870b1b617809f19f08c233defbc0373ace72e954f43fdc46967f89",
+      "bytes": 198987,
+      "gzipBytes": 64054,
       "sources": [
         {
           "file": "js/expedition-dependencies.js",
@@ -34,8 +34,8 @@
         },
         {
           "file": "js/telemetry-access.js",
-          "sha256": "975439d67b07e2dd5517872710542f5bca06aa5571fbc91c0df28630c4edd7f3",
-          "bytes": 3542
+          "sha256": "87fc4013d7bd9aa84c07b9d1978b3d73c25cd568d2e23ecc95972b5c2fa6a61e",
+          "bytes": 172
         },
         {
           "file": "js/instrument-history.js",
@@ -44,8 +44,8 @@
         },
         {
           "file": "js/observation-loader.js",
-          "sha256": "bc2c7236df3fa4f43dc149fe106418e060e4a0444385ae450192b777ff301910",
-          "bytes": 7257
+          "sha256": "d99c19b625b21ecd01bf4d2dc30a29f02a186f2da5870c2a33544b97f9d8ba2d",
+          "bytes": 7450
         },
         {
           "file": "js/scene-cache-registration.js",
@@ -94,8 +94,8 @@
         },
         {
           "file": "js/expedition-app.js",
-          "sha256": "bd950236f153c7a2c113c67ee37e9fc436ce20d97e050fb1278f8b8b27b525a4",
-          "bytes": 110550
+          "sha256": "5fc92d93010eb2c52dcf6d0425f7e5e24eb0c022ae4498713bf9f52c4d172bad",
+          "bytes": 108477
         }
       ]
     },

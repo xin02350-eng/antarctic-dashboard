@@ -8,12 +8,10 @@ test('archived breadboard temperatures and PCB discharge use separate intervals'
   assert.equal(book.benchDays.reduce((n,d)=>n+d[2],0),451);
   assert.equal(Math.min(...book.benchDays.map(d=>d[3]).filter(Number.isFinite)),-30.8);
   assert.deepEqual(book.benchDays.at(-1),['08-04',11,0,null,null]);
-  const D=require('../js/expedition-data.js'),rows=D.normalize(require('../data.json'));
-  const run=rows.filter(r=>r.time<'2026-10-22'&&D.chargeAt(rows,'a01',r)!=null);
-  assert.equal(run.length,15079);
-  const ms=r=>Date.parse(r.time.replace(' ','T')+'Z');
-  assert.equal(((ms(run[0])-ms(run.at(-1)))/86400000).toFixed(2),'56.75');
-  assert.equal(Math.min(...run.map(r=>r.t).filter(Number.isFinite)),-31.3);
+  const feed=require('../assets/observations/a01.latest.json');
+  assert.equal(feed.summary.dailyCounts.reduce((n,d)=>n+d[1],0),feed.summary.total);
+  assert.ok(feed.summary.trend.length<feed.summary.total/5);
+  assert.ok(feed.summary.trials.some(stage=>stage.id==='endurance'));
 });
 test('V0.3 has cold charging and store-and-forward, V0.4 remains a modular concept',()=>{
   const [,,pcb,modular]=book.versions;

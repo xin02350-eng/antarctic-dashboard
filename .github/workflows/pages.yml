@@ -14,7 +14,8 @@ on:
       - 'assets/hardware/**'
       - 'assets/fonts/**'
       - 'assets/polar/**'
-      - 'apk/**'
+      - 'assets/observations/**'
+      - 'scripts/stage-snapshots.cjs'
       - 'manifest.webmanifest'
       - 'tests/research-workspace.test.cjs'
       - 'tests/instrument-history.test.cjs'
@@ -113,12 +114,12 @@ jobs:
       - name: Stage public site only
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          cp -R apk assets css js "$RUNNER_TEMP/site/"
+          cp -R assets css js "$RUNNER_TEMP/site/"
           for entry in *.html; do
             if [ "$entry" != test.html ]; then cp "$entry" "$RUNNER_TEMP/site/"; fi
           done
-          cp data.json data02.json data03.json manifest.webmanifest scene-cache-worker.js "$RUNNER_TEMP/site/"
-          node scripts/build-observation-feeds.cjs --public "$RUNNER_TEMP/site"
+          cp manifest.webmanifest scene-cache-worker.js "$RUNNER_TEMP/site/"
+          node scripts/stage-snapshots.cjs "$RUNNER_TEMP/site"
           test -s "$RUNNER_TEMP/site/assets/observations/a01.latest.json"
 
       - name: Upload Pages artifact

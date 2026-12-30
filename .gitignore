@@ -43,3 +43,7 @@ assets/observations/*.latest.json
 
 # Pinned build tools are installed locally, never published with the website.
 /node_modules/
+
+/data*.json
+*.apk
+*.bundle

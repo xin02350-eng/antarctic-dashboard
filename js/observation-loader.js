@@ -84,5 +84,8 @@
     if(warming.has(station)){try{return await follow(warming.get(station),signal);}catch(error){if(signal?.aborted)throw error;}}
     return requestFull(station,signal);
   }
+  if(typeof window!=='undefined'&&window.document){
+    return Object.freeze({publicOnly:true,read:(station,{signal}={})=>observations(station,{signal}),warm:async()=>null,peek:()=>null});
+  }
   return Object.freeze({read:observations,warm,peek});
 });

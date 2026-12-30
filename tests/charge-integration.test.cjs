@@ -26,15 +26,13 @@ test('no voltage fallback, no fresh full charge after missing samples, and a rep
   }
   assert.equal(D.summary(D.normalize([{...next,soc:0}]),'a02').soc,0);
 });
-test('the historical run and December restart use independent charge budgets',()=>{
-  const rows=D.normalize(require('../data.json'));
-  const samples=new Map(rows.map(r=>[r.time,D.chargeAt(rows,'a01',r)]));
-  near(samples.get('2026-08-25 10:34:55'),99.99552872024788);
-  near(samples.get('2026-10-08 21:55:26'),33.52453154894725);
-  near(samples.get('2026-10-21 04:31:24'),0);
-  assert.equal(samples.get('2026-10-27 20:49:19'),null);
-  near(samples.get(start.time),percent(146*32.5));
-  near(samples.get('2026-12-26 21:03:52'),73.35012768175046);
+test('public sample carries the precomputed charge without exposing full history',()=>{
+  const feed=require('../assets/observations/a01.latest.json');
+  const rows=D.attachSummary(D.normalize(feed.records),'a01',feed.summary);
+  assert.equal(rows.length,100);
+  near(D.chargeAt(rows,'a01',rows[0]),73.27873548340769);
+  assert.ok(feed.summary.trend.some(r=>r.soc!=null&&r.time<'2026-10-21'));
+  assert.ok(feed.summary.trend.some(r=>r.soc!=null&&r.time>'2026-12-05'));
 });
 test('recent feed preserves the full-history integral and ignores obsolete voltage-based summaries',async()=>{
   const raw=Array.from({length:126},(_,i)=>({...next,time:new Date(Date.UTC(2026,11,5,21,47,10)+i*1200000).toISOString().slice(0,19).replace('T',' ')}));
